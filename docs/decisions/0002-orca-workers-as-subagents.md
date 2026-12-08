@@ -1,5 +1,5 @@
 ---
-status: hypothesis
+status: verified
 date: 2026-12-08
 ---
 
@@ -19,5 +19,6 @@ pstack 스킬(swarm, arena, interrogate, recall)은 Cursor의 Task 도구로 sub
 ## Consequences
 
 - 확인됨(Issue #1, Run `run_c9d32ebe68a3`): 터미널 Coordinator에서 `--worktree current`가 동작한다. `worker_done`을 받으면 Coordinator가 깨어난다.
-- 아직 확인 안 됨: edit Worker의 commit 흐름, codex Worker. 그래서 status가 hypothesis다.
+- 확인됨(Issue #2, Run `run_7d981d7e6ca0`): edit Worker(`ctx_c5324c54024e`)가 Coordinator worktree에서 verify한 뒤 같은 브랜치에 commit했다(`ba197d8`). 그동안 Coordinator는 아무것도 하지 않았고, `worker_done`을 받고 깨어나 결과를 확인했다. review Worker 2개(claude, codex)를 한 셸 명령으로 동시에 시작했다. codex Worker도 정상 동작했다. 새 worktree는 하나도 만들어지지 않았다.
+- 남은 문제: Worker의 commit 작성자도 Coordinator와 같은 `root`로 기록되어 구분되지 않는다. 지금은 Report의 Workers 칸으로 누가 만들었는지 추적한다.
 - 같은 worktree이므로 edit Worker를 병렬로 돌리거나 arena 후보를 따로 만들 수 없다. 그런 경우가 실제로 생기면 child worktree용 kind를 다시 추가한다.

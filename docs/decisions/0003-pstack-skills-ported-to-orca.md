@@ -1,5 +1,5 @@
 ---
-status: hypothesis
+status: verified
 date: 2026-12-08
 ---
 
@@ -19,5 +19,7 @@ pstack(github.com/cursor/plugins `pstack/`, MIT)은 Cursor Task 도구, `~/.curs
 
 ## Consequences
 
-- status가 hypothesis인 이유: Coordinator가 `interrogate`를 실제로 불러 쓰는지, codex review Worker가 동작하는지 아직 확인하지 않았다(Issue #2에서 확인).
-- Codex가 repo 안의 `.agents/skills`를 직접 읽는지는 확인하지 않았다. 지금 구조에서는 Coordinator(claude)만 이 스킬을 읽으면 된다.
+- 확인됨(Issue #2): Coordinator가 `interrogate` 절차를 따랐다. 서로 다른 Agent(claude, codex) 검토자 2명을 동시에 시작했고, 보고된 결함을 직접 재현해서 판정했다. CommonMark상 올바른 동작 1건은 버리고, 원인이 같은 2건은 하나로 합쳤다. codex 검토자도 정상 동작했다.
+- 확인됨: Claude Code는 `.claude/skills/interrogate` 링크를 프로젝트 스킬로 인식한다(세션 스킬 목록에 나타남).
+- 주의: Coordinator는 Skill 도구로 스킬을 불러오지 않았다. AGENTS.md가 가리키는 `SKILL.md`를 직접 읽고 따랐다. 스킬 설명만 보고 자동으로 불려 오는지는 확인하지 않았다. 지금은 AGENTS.md의 경로 안내가 그 역할을 한다.
+- 확인하지 않음: Codex가 repo 안의 `.agents/skills`를 직접 읽는지. 지금 구조에서는 Coordinator(claude)만 이 스킬을 읽으면 된다.
