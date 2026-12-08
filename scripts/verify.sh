@@ -15,6 +15,11 @@ if command -v shellcheck >/dev/null; then
 else
   echo "skip shellcheck (not installed)"
 fi
+for d in .agents/skills/*/; do
+  name=$(basename "$d")
+  check test -f "$d/SKILL.md"
+  check test -f ".claude/skills/$name/SKILL.md"   # Claude reads skills through this link
+done
 check test -f AGENTS.md
 check grep -qx '@AGENTS.md' CLAUDE.md
 check scripts/check-issues.sh

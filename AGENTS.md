@@ -33,17 +33,16 @@ Worker는 Orca가 띄우는 별도 Agent 세션이다. 반드시 거쳐야 하�
 - 여러 가설이나 해결책을 따로 시도해야 할 때
 - 컨텍스트를 분리하는 것이 실제로 이득일 때
 
-pstack 스킬이 subagent를 띄우라고 하면(swarm의 worker, arena의 candidate, interrogate의 adversary, recall의 investigator) 그 자리에 Orca Worker를 쓴다.
+pstack 스킬이 subagent를 띄우라고 하면(swarm의 worker, arena의 candidate, interrogate의 adversary, recall의 investigator) 그 자리에 Orca Worker를 쓴다. Orca용으로 옮긴 스킬은 `.agents/skills/`에 있다. 독립 검토가 필요하면 `interrogate` 스킬을 따른다.
 
 사용 절차:
 
 1. `templates/worker-spec.md`를 `.work/<name>.md`로 복사해 채운다.
-2. `scripts/start-worker.sh <kind> .work/<name>.md [agent]`로 시작한다. `orca orchestration worker-start`를 직접 호출하지 않는다.
-   - `review`, `research`: 파일을 바꾸지 않는다. 지금 worktree를 함께 쓴다.
-   - `edit`: 파일을 바꾼다. 먼저 commit해야 하고, 지금 HEAD에서 갈라진 child worktree에서 일한다.
-   - 서로 독립적인 Worker는 최대 4개까지 한 번에 시작한다.
+2. `scripts/start-worker.sh <kind> .work/<name>.md [agent]`로 시작한다. `orca orchestration worker-start`를 직접 호출하지 않는다. 모든 Worker는 지금 worktree를 함께 쓴다.
+   - `review`, `research`: 파일을 바꾸지 않는다. 서로 독립적이면 최대 4개까지 한 번에 시작한다.
+   - `edit`: 파일을 바꾸고 지금 브랜치에 commit한다. 먼저 내 변경을 commit해야 한다. edit Worker는 한 번에 하나만 돌리고, 그동안 Coordinator는 파일을 수정하지 않는다.
 3. 시작한 뒤에는 turn을 끝낸다. polling하지 않는다. Worker가 끝나면 Orca가 `worker_done`으로 깨운다. 진행 상황을 봐야 할 때만 `orca orchestration worker-read --dispatch <id>`를 쓴다.
-4. 보고를 그대로 믿지 않는다. review/research 결과는 Worker가 적은 명령을 직접 다시 실행해 확인한다. edit 결과는 그 브랜치에서 `scripts/verify.sh`가 통과할 때만 `git merge <branch>`로 합친다.
+4. 보고를 그대로 믿지 않는다. review/research 결과는 Worker가 적은 명령을 직접 다시 실행해 확인한다. edit 결과는 Worker가 만든 commit(`git log <시작 전 SHA>..HEAD`)을 읽고 `scripts/verify.sh`를 실행해 확인한다. 받아들일 수 없으면 그 commit을 `git revert`한다.
 5. Report의 Workers 칸에 kind, dispatch id, 결과, 반영 여부를 적는다.
 6. 시작이 실패하거나 Worker가 응답하지 않으면 다시 시도하기 전에 `orca skills get orchestration`을 읽고 그 recovery 절차를 따른다.
 

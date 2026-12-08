@@ -16,6 +16,7 @@ source: decisions/0001
 | Issue 형식 검사 | `scripts/check-issues.sh` | `issues/` 아래 모든 `.md`에 `## Problem`, `## Acceptance Criteria`가 있는지 검사. code fence와 HTML 주석 안의 heading은 세지 않는다. `verify.sh`가 실행 (issue #1) |
 | Worker 시작 | `scripts/start-worker.sh <kind> <spec>` | Orca Worker를 정해진 옵션으로 시작. pstack의 subagent 자리에 쓰임 |
 | Worker spec | `templates/worker-spec.md` → `.work/` | Worker에게 넘기는 목표, 범위, 완료 증거, 보고 형식 |
+| 프로젝트 스킬 | `.agents/skills/<name>/` (Claude는 `.claude/skills/<name>` 링크로 읽음) | pstack을 Orca Worker 기반으로 옮긴 방법론. 현재 `interrogate`만 있음 |
 | Orca 스킬 | `~/.agents/skills/{orchestration,orca-cli}` | Worker 실행, worktree와 상태 관리 |
 
 ## 흐름
@@ -23,7 +24,8 @@ source: decisions/0001
 1. 사람이 Issue 파일을 작성하고 commit한다.
 2. `scripts/dispatch-issue.sh N`을 실행하면 `issue-N` worktree가 생기고 Coordinator가 시작된다.
 3. Coordinator는 직접 해결하거나, 필요할 때만 Worker를 쓴다. 그다음 `verify.sh`를 실행하고, commit하고, Report를 남긴다.
-   - review, research Worker는 Coordinator worktree를 함께 쓰고 파일을 바꾸지 않는다.
-   - edit Worker는 Coordinator HEAD에서 갈라진 child worktree에서 commit한다. Coordinator가 verify한 뒤 merge한다.
+   - 모든 Worker는 Coordinator worktree를 함께 쓴다. 새 worktree는 만들지 않는다.
+   - review, research Worker는 파일을 바꾸지 않는다.
+   - edit Worker는 한 번에 하나만 실행하고 같은 브랜치에 commit한다. Coordinator가 그 commit을 확인하고 verify를 돌린다. 받아들일 수 없으면 revert한다.
    - 결과는 `worker_done`으로 Coordinator에게 돌아오고, Orca가 Coordinator를 깨운다.
 4. 사람이 Report와 diff를 검토한 뒤 master에 merge한다.

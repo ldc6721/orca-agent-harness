@@ -12,9 +12,12 @@ pstack 스킬(swarm, arena, interrogate, recall)은 Cursor의 Task 도구로 sub
 ## Decision
 
 - pstack이 subagent를 띄우는 자리에는 Orca Worker를 쓴다.
-- Worker는 `scripts/start-worker.sh`로만 시작한다. 이 스크립트가 `--environment local`, `--spec-file`, 그리고 kind별 배치(`current` 또는 `new-child --base-branch HEAD --setup skip`)를 강제한다.
-- Worker 결과는 Coordinator가 다시 실행해 확인한 뒤에 반영한다.
+- Worker는 `scripts/start-worker.sh`로만 시작한다. 이 스크립트가 `--environment local`, `--spec-file`, `--worktree current`를 강제한다.
+- Coordinator는 Issue마다 이미 자기 worktree가 있으므로, Worker는 새 worktree를 만들지 않고 그 worktree를 함께 쓴다(2026-12-09 변경). edit Worker는 한 번에 하나만 돌리고, 시작 전에 작업 트리가 깨끗해야 한다.
+- Worker 결과는 Coordinator가 다시 실행해 확인한 뒤에 반영한다. edit 결과가 받아들일 수 없으면 revert한다.
 
 ## Consequences
 
-- status가 hypothesis인 이유: Issue #1 smoke test로 다음을 확인해야 한다. Coordinator chat에서 `--worktree current`가 동작하는지, `worker_done`이 Coordinator를 깨우는지, `new-child --base-branch`가 Coordinator HEAD에서 갈라지는지.
+- 확인됨(Issue #1, Run `run_c9d32ebe68a3`): 터미널 Coordinator에서 `--worktree current`가 동작한다. `worker_done`을 받으면 Coordinator가 깨어난다.
+- 아직 확인 안 됨: edit Worker의 commit 흐름, codex Worker. 그래서 status가 hypothesis다.
+- 같은 worktree이므로 edit Worker를 병렬로 돌리거나 arena 후보를 따로 만들 수 없다. 그런 경우가 실제로 생기면 child worktree용 kind를 다시 추가한다.
