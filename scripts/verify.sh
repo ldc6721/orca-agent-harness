@@ -17,5 +17,6 @@ else
 fi
 check test -f AGENTS.md
 check grep -qx '@AGENTS.md' CLAUDE.md
+check scripts/check-issues.sh
 
 exit "$fail"

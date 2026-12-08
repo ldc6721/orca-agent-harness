@@ -13,6 +13,7 @@ source: decisions/0001
 | Coordinator 지침 | `AGENTS.md` (`CLAUDE.md`가 가져옴) | 책임, Worker 사용 기준, 완료 조건, 금지 사항 |
 | Dispatch | `scripts/dispatch-issue.sh <N>` | Issue마다 Orca worktree를 새로 만들고 Coordinator Agent를 실행 |
 | 검증 | `scripts/verify.sh` | Coordinator와 사람이 같은 검사를 실행 |
+| Issue 형식 검사 | `scripts/check-issues.sh` | `issues/` 아래 모든 `.md`에 `## Problem`, `## Acceptance Criteria`가 있는지 검사. `verify.sh`가 실행 (issue #1) |
 | Worker 시작 | `scripts/start-worker.sh <kind> <spec>` | Orca Worker를 정해진 옵션으로 시작. pstack의 subagent 자리에 쓰임 |
 | Worker spec | `templates/worker-spec.md` → `.work/` | Worker에게 넘기는 목표, 범위, 완료 증거, 보고 형식 |
 | Orca 스킬 | `~/.agents/skills/{orchestration,orca-cli}` | Worker 실행, worktree와 상태 관리 |
