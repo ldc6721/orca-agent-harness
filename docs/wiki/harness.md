@@ -19,6 +19,13 @@ source: decisions/0001
 | 프로젝트 스킬 | `.agents/skills/<name>/` (Claude는 `.claude/skills/<name>` 링크로 읽음) | pstack을 Orca Worker 기반으로 옮긴 방법론. 현재 `interrogate`만 있음 |
 | Orca 스킬 | `~/.agents/skills/{orchestration,orca-cli}` | Worker 실행, worktree와 상태 관리 |
 
+### `check-issues.sh`의 알려진 한계
+
+issue #2 interrogate에서 실행으로 확인했다. 모두 issue #1의 heading parser(`headings()`)에서 온 것이고, issue #2 변경 전(`7988fbd`)에도 결과가 같다. 아직 고치지 않았다.
+
+- 열린 code fence 안의 `` ```js ``나 `~~~ text`처럼 뒤에 글이 붙은 fence 줄을 닫는 fence로 본다. CommonMark에서 닫는 fence 뒤에는 공백만 올 수 있다. 그래서 code block 안의 heading을 세고, 형식이 틀린 Issue가 통과한다.
+- `## Problem <!-- note -->`처럼 heading 끝에 inline 주석이 붙으면 heading 글자가 `Problem`과 같지 않다고 보고 거부한다. 안전한 쪽(dispatch 거부)으로 틀린다.
+
 ## 흐름
 
 1. 사람이 Issue 파일을 작성하고 commit한다.
