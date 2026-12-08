@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
-# Check that every issues/**/*.md file has the sections a Coordinator works from.
-# Usage: scripts/check-issues.sh [issues-dir]
-# Prints "<file>: missing <section>" for each gap and exits 1; exits 0 when all files pass.
+# Check that issue files have the sections a Coordinator works from.
+# Usage: scripts/check-issues.sh [issues-dir | issue-file.md]
+#   No argument: check every issues/**/*.md. A directory: check every *.md under it.
+#   One .md file: check only that file. Paths are relative to the repo root.
+# Prints "<file>: missing ## <section>" for each gap and exits 1; exits 0 when all files pass.
+# Exits 2 when the path is not a directory or an .md file.
 # Headings inside fenced code blocks or HTML comments do not count.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-dir=${1:-issues}
-[ -d "$dir" ] || { echo "issues directory not found: $dir" >&2; exit 2; }
+target=${1:-issues}
+if [ -d "$target" ]; then
+  list() { find "$target" -name '*.md' \( -type f -o -type l \) -print0 | sort -z; }
+elif [ -f "$target" ] && [[ $target == *.md ]]; then
+  list() { printf '%s\0' "$target"; }
+else
+  echo "issues directory or .md file not found: $target" >&2; exit 2
+fi
 
 required=("Problem" "Acceptance Criteria")
 
@@ -46,7 +55,7 @@ while IFS= read -r -d '' f; do
       fail=1
     fi
   done
-done < <(find "$dir" -name '*.md' \( -type f -o -type l \) -print0 | sort -z)
+done < <(list)
 
 if [ "$fail" -eq 0 ]; then
   echo "ok   $count issue file(s) have required sections"
