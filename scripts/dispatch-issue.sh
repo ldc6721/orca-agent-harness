@@ -14,6 +14,13 @@ files=("$root"/issues/"$(printf '%04d' "$num")"-*.md)
 [ ${#files[@]} -eq 1 ] || { echo "expected one issues/$(printf '%04d' "$num")-*.md, found ${#files[@]}" >&2; exit 1; }
 rel=${files[0]#"$root"/}
 
+# Check only the target issue, before anything else, so a malformed issue never reaches orca.
+if ! out=$(cd "$root" && scripts/check-issues.sh "$rel" 2>&1); then
+  printf '%s\n' "$out" >&2
+  echo "issue format check failed; fix $rel before dispatch" >&2
+  exit 1
+fi
+
 # A new worktree only sees committed files.
 git -C "$root" ls-files --error-unmatch "$rel" >/dev/null 2>&1 \
   || { echo "$rel is not committed; commit it before dispatch" >&2; exit 1; }
