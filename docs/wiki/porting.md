@@ -1,11 +1,11 @@
 ---
 status: verified
-source: onboard master b69f0e1, issue #1, issue #2
+source: onboard issue #1, issue #2, decisions/0004
 ---
 
 # 다른 프로젝트로 Coordinator 구조 옮기기
 
-onboard에서 동작을 확인한 Coordinator와 Orca Worker 구조를 다른 repo에 적용할 때 가져갈 것, 고칠 것, 두고 갈 것을 정의한다.
+onboard에서 동작을 확인한 Coordinator와 Orca Worker 구조를 다른 Git repo에 적용하는 방법이다. 복사는 `scripts/install-harness.sh`가 한다.
 
 ## 1. 대상 머신 전제 조건 (repo 밖)
 
@@ -16,50 +16,48 @@ onboard에서 동작을 확인한 Coordinator와 Orca Worker 구조를 다른 re
 | Agent CLI 설치와 로그인 | `orca agent installed` | Coordinator는 `claude`, 교차 검토는 `codex` |
 | Orca 스킬이 각 Agent에 연결됨 | `orca skills install --skill orchestration --skill orca-cli` | Claude는 `orca-cli`가 기본으로 연결되지 않았음(onboard에서 수동 연결) |
 | Agent 상태 hook | `orca agent hooks status` | Worker의 `worker_done`으로 Coordinator를 깨우는 데 필요 |
-| Orca repo setup 스크립트 | Orca 앱 → Repo 설정 | 새 worktree에서 실행됨. 대상 프로젝트의 의존성 설치 명령으로 맞춰 둠 |
+| Orca repo setup 스크립트 | Orca 앱 → Repo 설정 | `SETUP=run`일 때 새 worktree에서 실행됨. 대상 프로젝트의 의존성 설치 명령으로 맞춤 |
 
-## 2. 그대로 복사 (프로젝트와 무관)
+## 2. 설치
 
-| 파일 | 역할 |
-|---|---|
-| `scripts/start-worker.sh` | Worker 시작. `--environment local`, `--spec-file`, `--worktree current`를 강제하고, edit Worker는 깨끗한 작업 트리를 요구 |
-| `scripts/check-issues.sh` | Issue 파일 필수 섹션 검사 (로컬 Issue 파일을 쓸 때만) |
-| `templates/worker-spec.md` | Worker spec 형식과 kind별 brief |
-| `.agents/skills/interrogate/` (`SKILL.md`, `LICENSE-pstack`) | 적대적 검토 스킬 |
-| `.claude/skills/interrogate` → `../../.agents/skills/interrogate` | Claude용 symlink. 복사할 때 링크로 다시 만듦 |
-| `.gitignore`의 `.work/` 한 줄 | Worker spec 작업 폴더 |
+```sh
+scripts/install-harness.sh <target-repo> --dry-run   # 무엇이 바뀌는지만 출력
+scripts/install-harness.sh <target-repo>
+```
 
-## 3. 복사한 뒤 프로젝트에 맞게 고칠 것
+다시 실행하면 하네스 파일이 onboard 버전으로 갱신된다. 프로젝트 파일은 건드리지 않는다. commit은 하지 않는다.
 
-| 파일 | 고칠 부분 |
-|---|---|
-| `AGENTS.md` | 맨 위 프로젝트 소개. 기본 브랜치 이름(`master`). Issue 출처(로컬 파일인지 GitHub인지). 대상 repo에 AGENTS.md가 이미 있으면 Coordinator, Worker, 완료 조건, 지식 기록, 금지 섹션만 덧붙임 |
-| `CLAUDE.md` | `@AGENTS.md` 한 줄. 기존 CLAUDE.md가 있으면 이 줄만 추가 |
-| `scripts/verify.sh` | 대상 프로젝트의 build, test, lint를 넣음. 하네스 검사(스크립트 문법, 스킬 링크, `@AGENTS.md`, `check-issues.sh`)는 유지 |
-| `scripts/dispatch-issue.sh` | `--setup skip`을 대상 프로젝트에 맞게 바꿈(의존성 설치가 필요하면 `run`). GitHub Issue를 쓰면 Issue 파일 검사 대신 `--issue N`으로 연결 |
-| `templates/worker-spec.md`, `interrogate/SKILL.md` | `master`를 대상 기본 브랜치로 바꿈 |
-| `docs/wiki/index.md`, `harness.md` | 대상 프로젝트의 wiki에 하네스 항목으로 합침 |
+| 구분 | 파일 | 설치 동작 |
+|---|---|---|
+| 하네스 파일 (onboard가 원본) | `scripts/{start-worker,dispatch-issue,check-issues,harness-check,harness-config}.sh`, `templates/{worker-spec,agents-block}.md`, `.harness/coordinator.md`, `.agents/skills/*/` | 없으면 추가하고, 다르면 덮어씀 |
+| 스킬 링크 | `.claude/skills/<name>` → `../../.agents/skills/<name>` | symlink로 만듦. 링크가 아닌 파일이 있으면 중단 |
+| 프로젝트 파일 (대상이 소유) | `.harness/config`, `scripts/verify.sh`, `docs/wiki/index.md`, `docs/decisions/`, `docs/history/` | 없을 때만 만듦. config의 `BASE_BRANCH`는 대상의 `origin/HEAD`, 없으면 현재 브랜치. `SETUP=run` |
+| `AGENTS.md` | harness 블록 | 없으면 새로 만들고, 블록이 없으면 끝에 붙이고, 블록이 있으면 그 블록만 교체. 나머지 내용은 그대로 둠 |
+| `CLAUDE.md` | `@AGENTS.md` | 그 줄이 없으면 끝에 추가 |
+| `.gitignore` | `.work/` | 그 줄이 없으면 끝에 추가 |
+
+## 3. 설치한 뒤 직접 할 일
+
+1. `.harness/config`를 확인한다(`BASE_BRANCH`, `SETUP`, `COORDINATOR_AGENT`). `AGENTS.md` 맨 위에 프로젝트 소개를 쓴다.
+2. `scripts/verify.sh`에 프로젝트의 build, test, lint 검사를 넣고 실행한다.
+3. 로컬 Issue 파일을 쓰면 `issues/` 폴더를 만든다. GitHub Issue를 쓰려면 `dispatch-issue.sh`의 Issue 파일 처리를 `--issue N` 연결로 바꿔야 한다(아직 미구현).
+4. `BASE_BRANCH`에 commit한다.
 
 ## 4. 두고 갈 것 (onboard 전용)
 
-- `issues/0001-*`, `issues/0002-*`: onboard 하네스 시험용 Issue
-- `docs/decisions/0001`: GitHub 없이 로컬 Issue를 쓰기로 한 onboard의 결정. 같은 상황이면 새 번호로 다시 씀
-- `docs/decisions/0002`, `0003`: 그대로 복사하지 않음. 대상 프로젝트 ADR에 "onboard에서 검증됨"으로 근거만 링크
+- `issues/`: onboard 하네스 시험용 Issue
+- `scripts/install-harness.sh`: onboard에서 실행하는 도구
+- `docs/decisions/`: onboard의 결정. 대상 프로젝트 ADR에서는 "onboard에서 검증됨"으로 근거만 링크
 - Orca checkpoint ref(`refs/orca/checkpoints/*`): Orca chat이 자동으로 만든 것
 
 ## 5. 옮긴 뒤 동작 확인
 
 1. `scripts/verify.sh`가 exit 0인지 확인한다.
 2. `scripts/start-worker.sh review <spec> claude --dry-run`이 `--worktree current` 명령을 출력하는지 확인한다.
-3. 작은 시험 Issue 하나를 dispatch한다. Acceptance Criteria에 "edit Worker 1개로 구현, interrogate(claude, codex)로 검토"를 넣는다. onboard Issue #2와 같은 방식이다.
+3. 작은 시험 Issue 하나를 dispatch한다. Acceptance Criteria에 "edit Worker 1개로 구현, interrogate(claude, codex)로 검토"를 넣는다(onboard Issue #2와 같은 방식).
 4. Report에서 다음을 확인한다: edit Worker의 commit, 검토자 2명의 dispatch id, Coordinator가 결함을 다시 실행해서 판정한 기록.
 
-## 6. 이식을 쉽게 만들 개선 (미적용)
+## 6. 남은 이식 과제
 
-| 문제 | 개선안 |
-|---|---|
-| `master`가 4곳에 하드코딩됨 | 기본 브랜치를 한 곳에서 읽음(예: `git symbolic-ref refs/remotes/origin/HEAD`, 없으면 설정값) |
-| setup 정책이 고정됨 | `dispatch-issue.sh`에서 `HARNESS_SETUP=run|skip` 환경변수로 선택 |
-| `verify.sh`에 하네스 검사와 프로젝트 검사가 섞임 | 하네스 검사를 `scripts/harness-check.sh`로 분리하고, `verify.sh`는 프로젝트 검사와 그 호출만 가짐 |
-| AGENTS.md에 프로젝트 소개와 하네스 규칙이 섞임 | 하네스 규칙을 별도 파일로 분리하고, AGENTS.md에는 그 파일을 가리키는 한 줄만 둠 |
-| 복사 절차를 손으로 해야 함 | `scripts/install-harness.sh <target-repo>`로 2절 복사, 링크 생성, `.gitignore` 추가를 자동화 |
+- GitHub Issue 연동: `dispatch-issue.sh`가 로컬 Issue 파일만 지원한다.
+- Codex가 Coordinator일 때: Codex가 `.harness/coordinator.md`와 `.agents/skills`를 읽는지 확인하지 않았다. dispatch 프롬프트가 `coordinator.md`를 직접 가리키므로 읽을 가능성은 높다.

@@ -9,7 +9,7 @@ pstack `interrogate`(MIT, `LICENSE-pstack`)를 Orca Worker 기반으로 옮긴 �
 
 ## 1. Frame
 
-- 범위는 사용자나 Issue가 지정한 것이다. 지정이 없으면 `git diff master...HEAD`다.
+- 범위는 사용자나 Issue가 지정한 것이다. 지정이 없으면 `git diff "$(scripts/harness-config.sh BASE_BRANCH)"...HEAD`다.
 - 검토자는 commit된 상태만 본다. 시작하기 전에 commit한다. `git status --porcelain`이 비어 있어야 한다.
 - 의도(intent)를 자기 말로 다시 쓴다. Issue의 Problem과 Acceptance Criteria, commit 메시지를 근거로 한다. 판단할 수 없을 만큼 모호하면 Report에 질문을 남기고 멈춘다.
 

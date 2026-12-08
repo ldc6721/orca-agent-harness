@@ -12,7 +12,7 @@ Context:
 
 Scope:
 - 수정해도 되는 것: <경로, 또는 "없음(read-only)">
-- 하지 말 것: master에 commit, merge, push. 범위 밖 파일 수정.
+- 하지 말 것: 기본 브랜치(`scripts/harness-config.sh BASE_BRANCH`)에 commit이나 merge, push. 범위 밖 파일 수정.
 
 Done when:
 - <실행으로 확인할 수 있는 완료 조건>

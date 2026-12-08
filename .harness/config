@@ -1,0 +1,3 @@
+BASE_BRANCH=master
+SETUP=skip
+COORDINATOR_AGENT=claude
