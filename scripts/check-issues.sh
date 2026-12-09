@@ -22,12 +22,15 @@ required=("Problem" "Acceptance Criteria")
 
 # Print the text of every level-2 ATX heading outside code fences and HTML comments.
 headings() {
-  local line fence="" in_comment=0 re_fence='^ {0,3}(```+|~~~+)'
+  local line rest fence="" in_comment=0 re_fence='^ {0,3}(```+|~~~+)'
+  # A closing fence has nothing but spaces after it (CommonMark).
+  local re_close='^ {0,3}(```+|~~~+)[[:space:]]*$'
   local re_h2='^ {0,3}##[[:space:]]+(.*[^[:space:]#])([[:space:]]+#+)?[[:space:]]*$'
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line%$'\r'}
     if [ -n "$fence" ]; then
-      [[ $line =~ $re_fence ]] && [[ ${BASH_REMATCH[1]} == "$fence"* ]] && fence=""
+      # Same character, at least as long as the opening fence.
+      [[ $line =~ $re_close ]] && [[ ${BASH_REMATCH[1]} == "$fence"* ]] && fence=""
       continue
     fi
     if [ "$in_comment" -eq 1 ]; then
@@ -39,6 +42,11 @@ headings() {
       [[ ${line#*<!--} == *"-->"* ]] || in_comment=1
       continue
     fi
+    # Drop inline comments, so "## Problem <!-- note -->" is the heading "Problem".
+    while [[ $line == *"<!--"*"-->"* ]]; do
+      rest=${line#*<!--}
+      line=${line%%<!--*}${rest#*-->}
+    done
     if [[ $line =~ $re_h2 ]]; then printf '%s\n' "${BASH_REMATCH[1]}"; fi
   done < "$1"
   return 0
