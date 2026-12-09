@@ -5,7 +5,7 @@ kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
 updated: 2026-12-09
 sources: ["#1", "#2", INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
-related: [INTERNAL-agents-md-porting, INTERNAL-stage-branch-and-versioning]
+related: [INTERNAL-agents-md-porting]
 tags: [orca, harness, pstack]
 ---
 
