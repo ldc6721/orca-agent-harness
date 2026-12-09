@@ -11,5 +11,6 @@ check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 # Add build, test and lint commands here, for example: check npm test
 
 check scripts/harness-check.sh
+check scripts/check-issues-test.sh
 
 exit "$fail"
