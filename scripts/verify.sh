@@ -7,7 +7,7 @@ cd "$(git rev-parse --show-toplevel)"
 fail=0
 check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 
-# Project checks: onboard has no application code, so there are none yet.
+# Project checks: orca-agent-harness has no application code, so there are none yet.
 # Add build, test and lint commands here, for example: check npm test
 
 check scripts/harness-check.sh

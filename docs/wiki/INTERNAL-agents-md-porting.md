@@ -16,7 +16,7 @@ tags: [pstack, agents-md]
 ```mermaid
 flowchart LR
     subgraph machine["머신 전역 (한 번)"]
-        I[onboard/scripts/install-pstack.sh] --> P["~/.agents/plugins/pstack<br/>(배포본 원본)"]
+        I[orca-agent-harness/scripts/install-pstack.sh] --> P["~/.agents/plugins/pstack<br/>(배포본 원본)"]
         P -->|symlink| CX["~/.agents/skills/*<br/>Codex"]
         P -->|user 플러그인 pstack@agents-local| CC[Claude Code]
     end
@@ -28,9 +28,11 @@ flowchart LR
 
 ## 1. 머신에 pstack 설치 (머신마다 한 번)
 
+이 repo를 clone한 폴더에서 실행한다.
+
 ```sh
-/root/orca/projects/onboard/scripts/install-pstack.sh          # main
-/root/orca/projects/onboard/scripts/install-pstack.sh <ref>    # 특정 commit이나 branch
+scripts/install-pstack.sh          # main
+scripts/install-pstack.sh <ref>    # 특정 commit이나 branch
 ```
 
 | 결과 | 위치 |
@@ -49,16 +51,16 @@ flowchart LR
 3. Claude Code도 쓰면 `CLAUDE.md`에 `@AGENTS.md` 한 줄을 넣는다. Codex는 `AGENTS.md`를 직접 읽는다.
 4. `docs/index.md`, `docs/ADR/README.md`, `docs/wiki/README.md`를 만든다. 목차 표만 있으면 된다.
 5. Agent가 Issue를 읽고 댓글을 남길 수 있게 `gh auth status`를 확인한다.
-6. 문서 규칙을 기계로 검사하려면 onboard의 `scripts/check-docs.sh`를 복사해 검증 명령에 넣는다. 선택 사항이다.
+6. 문서 규칙을 기계로 검사하려면 orca-agent-harness의 `scripts/check-docs.sh`를 복사해 검증 명령에 넣는다. 선택 사항이다.
 
-블록을 갱신할 때는 onboard의 `templates/AGENTS.md`에서 블록만 다시 복사한다.
+블록을 갱신할 때는 orca-agent-harness의 `templates/AGENTS.md`에서 블록만 다시 복사한다.
 
-## 3. onboard에 두고 가는 것
+## 3. orca-agent-harness에 두고 가는 것
 
-- `scripts/dispatch-issue.sh`, `.harness/config`, `.github/ISSUE_TEMPLATE/task.md`: Orca에서 GitHub Issue마다 Coordinator 세션을 띄우는 onboard 시험 환경. Issue template은 원하면 함께 복사한다
-- `scripts/verify.sh`, `scripts/harness-check.sh`, `scripts/check-issues.sh`: onboard 검사
+- `scripts/dispatch-issue.sh`, `.harness/config`, `.github/ISSUE_TEMPLATE/task.md`: Orca에서 GitHub Issue마다 Coordinator 세션을 띄우는 orca-agent-harness 시험 환경. Issue template은 원하면 함께 복사한다
+- `scripts/verify.sh`, `scripts/harness-check.sh`, `scripts/check-issues.sh`: orca-agent-harness 검사
 - `scripts/install-pstack.sh`: 머신 설정 도구
-- `docs/`: onboard의 ADR과 wiki
+- `docs/`: orca-agent-harness의 ADR과 wiki
 
 ## 4. 남은 과제
 

@@ -1,5 +1,5 @@
 ---
-title: onboard Orca 개발 환경
+title: orca-agent-harness Orca 개발 환경
 issue: "INTERNAL"
 kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
@@ -9,7 +9,7 @@ related: [INTERNAL-agents-md-porting]
 tags: [orca, harness, pstack]
 ---
 
-# onboard Orca 개발 환경
+# orca-agent-harness Orca 개발 환경
 
 ## 구성 요소
 
@@ -18,10 +18,10 @@ tags: [orca, harness, pstack]
 | Issue | GitHub Issue (`ldc6721/orca-agent-harness`), 형식은 `.github/ISSUE_TEMPLATE/task.md` | Problem, Acceptance Criteria, Constraints. 단계 보고와 완료 보고는 Issue 댓글로 남는다. #1, #2는 예전 로컬 `issues/` 파일을 옮긴 것이다 |
 | 브랜치와 버전 | `master`(기본), 작업 브랜치, 태그 `v<VERSION>`, `VERSION` | 작업 브랜치는 `master`에서 만들고 PR로 merge. 릴리스는 태그로 표시. 브랜치 보호는 없고 약속으로 지킴 |
 | 하네스 설정 | `.harness/config`, `scripts/harness-config.sh <KEY>` | `BASE_BRANCH`(지금 `master`), `SETUP`(run, skip, inherit), `COORDINATOR_AGENT`. 환경변수 `HARNESS_<KEY>`로 한 번만 바꿀 수 있음 |
-| Agent 지침 | `AGENTS.md`의 `harness:begin`~`harness:end` 블록 (`CLAUDE.md`가 `@AGENTS.md`로 가져와 자동 로드) | 작업 흐름(GitHub Issue 분석), pstack 사용 방법, 규칙, 보고 규격(단계 보고, 완료 보고), 문서 규칙과 frontmatter 스키마. 원본은 새 repo에 복사하는 `templates/AGENTS.md`. 블록 밖 onboard 절은 로컬 Issue 파일, dispatch, Orca 상태 comment |
+| Agent 지침 | `AGENTS.md`의 `harness:begin`~`harness:end` 블록 (`CLAUDE.md`가 `@AGENTS.md`로 가져와 자동 로드) | 작업 흐름(GitHub Issue 분석), pstack 사용 방법, 규칙, 보고 규격(단계 보고, 완료 보고), 문서 규칙과 frontmatter 스키마. 원본은 새 repo에 복사하는 `templates/AGENTS.md`. 블록 밖 orca-agent-harness 절은 로컬 Issue 파일, dispatch, Orca 상태 comment |
 | pstack | 머신 전역 `~/.agents/plugins/pstack` (repo 밖) | `scripts/install-pstack.sh`로 설치. Codex는 `~/.agents/skills` 링크, Claude Code는 user 플러그인 `pstack@agents-local`. [INTERNAL-agents-md-porting](INTERNAL-agents-md-porting.md) |
 | Dispatch | `scripts/dispatch-issue.sh <N>` | GitHub Issue #N이 OPEN인지, 본문이 `check-issues.sh`를 통과하는지, 하네스 파일이 `BASE_BRANCH`에 commit되어 있는지 확인한다. 그다음 `BASE_BRANCH`에서 Orca worktree `issue-N`을 만들고(`--issue N`으로 연결) `COORDINATOR_AGENT`를 `SETUP` 정책으로 실행 |
-| 검증 | `scripts/verify.sh` | 프로젝트 검사(onboard에는 아직 없음) 다음에 `harness-check.sh`와 `check-issues-test.sh`를 실행. Coordinator와 사람이 같은 명령을 씀 |
+| 검증 | `scripts/verify.sh` | 프로젝트 검사(orca-agent-harness에는 아직 없음) 다음에 `harness-check.sh`와 `check-issues-test.sh`를 실행. Coordinator와 사람이 같은 명령을 씀 |
 | 하네스 검사 | `scripts/harness-check.sh` | 하네스 스크립트의 실행 권한과 문법, 설정 키, AGENTS.md 블록이 `templates/AGENTS.md` 블록과 같은지, `@AGENTS.md`, 전역 pstack 설치, Issue template 형식, `docs/`가 있으면 문서 규칙 |
 | 문서 규칙 검사 | `scripts/check-docs.sh [docs-dir]` | `docs/index.md`와 폴더 README가 있는지, 파일 이름 `<KEY>-<kebab-subject>.md`, 필수 frontmatter 필드, `issue`가 파일 키와 같은지, wiki `kind` 값, 두 목차에 모두 실렸는지. 새 repo에는 선택으로 복사 |
 | Issue 형식 검사 | `scripts/check-issues.sh <dir | file.md>` | `## Problem`, `## Acceptance Criteria`가 있는지 검사. code fence와 HTML 주석 안의 heading은 세지 않는다. dispatch가 Issue 본문에, `harness-check.sh`가 Issue template에 실행. 회귀 검사는 `scripts/check-issues-test.sh` (#1, #2, #3) |

@@ -1,8 +1,8 @@
-# onboard
+# orca-agent-harness
 
 Orca 기반 Agent 개발 환경을 만들고 시험하는 repo다. 다른 repo에는 `templates/AGENTS.md`만 복사한다(`docs/wiki/INTERNAL-agents-md-porting.md`). 검증 명령: `scripts/verify.sh`
 
-## onboard 개발 환경
+## orca-agent-harness 개발 환경
 
 아래 Agent 지침에 더하는 것만 적는다.
 
