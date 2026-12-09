@@ -1,0 +1,188 @@
+<div align="center">
+
+# orca-agent-harness
+
+**GitHub Issue 하나를 Agent 세션 하나가 분석, 구현, 검증, 보고까지 끝내게 하는 작업 하네스**
+
+[![version](https://img.shields.io/badge/version-0.1.0-blue)](VERSION)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-8A2BE2)](#요구-사항)
+[![orchestrator](https://img.shields.io/badge/orchestrator-Orca-orange)](#orca로-issue-dispatch)
+
+</div>
+
+---
+
+## 무엇을 하나
+
+- **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, [pstack](https://github.com/cursor/plugins/tree/main/pstack)으로 작업하고, 단계마다 규격에 맞춘 보고를 Issue 댓글로 남깁니다.
+- **pstack 전역 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
+- **문서 규칙과 검사**: `docs/index.md`, `docs/ADR/`, `docs/wiki/` 구조와 frontmatter 스키마. `scripts/check-docs.sh`가 규칙을 검사합니다.
+- **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 Issue #N마다 Orca worktree와 Coordinator 세션을 만듭니다.
+
+## 동작 방식
+
+```mermaid
+flowchart LR
+    I["GitHub Issue #N"] --> D["dispatch-issue.sh N<br/>(Orca worktree)"]
+    D --> A["Agent 세션<br/>AGENTS.md 로드"]
+    A --> R["요구사항 분석<br/>왜, 무엇을, 인수조건"]
+    R --> W["관련 wiki 확인<br/>frontmatter paths"]
+    W --> P["pstack poteto-mode<br/>playbook 단계"]
+    P -->|단계마다| C["단계 보고<br/>Issue 댓글"]
+    P --> F["검증, commit<br/>완료 보고"]
+    F --> H["사람이 검토 후<br/>PR merge"]
+```
+
+## 요구 사항
+
+| 도구 | 용도 | 확인한 버전 |
+|---|---|---|
+| [Claude Code](https://docs.claude.com/en/docs/claude-code) 또는 [Codex CLI](https://github.com/openai/codex) | Agent | 2.1.337, 0.174.0 |
+| [GitHub CLI](https://cli.github.com/) (`gh auth login` 완료) | Issue 읽기, 댓글 보고 | 2.4.0 |
+| Orca | Issue마다 worktree와 세션 만들기 (선택) | 1.4.299 |
+| git, bash | 스크립트 | |
+
+## 빠른 시작
+
+### 1. 머신에 pstack 설치
+
+머신마다 한 번 실행합니다. 다시 실행하면 최신 pstack으로 갱신합니다.
+
+```sh
+git clone https://github.com/ldc6721/orca-agent-harness.git
+cd orca-agent-harness
+scripts/install-pstack.sh
+```
+
+| 결과 | 위치 |
+|---|---|
+| pstack 원본 사본 | `~/.agents/plugins/pstack/` |
+| Codex 전역 스킬 | `~/.agents/skills/<name>` (symlink) |
+| Claude Code 플러그인 | `pstack@agents-local` (user scope) |
+
+### 2. 다른 repo에 지침 넣기
+
+```sh
+cp templates/AGENTS.md /path/to/your-repo/AGENTS.md
+echo '@AGENTS.md' >> /path/to/your-repo/CLAUDE.md   # Claude Code를 쓸 때
+```
+
+`AGENTS.md` 맨 위 두 줄에 프로젝트 이름, 소개, 검증 명령을 씁니다. `harness:begin`부터 `harness:end`까지의 블록은 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
+
+### 3. Issue를 Agent에게 맡기기
+
+Issue를 [task template](.github/ISSUE_TEMPLATE/task.md) 형식(Problem, Acceptance Criteria, Constraints)으로 씁니다. 그다음 Agent에게 Issue 번호를 줍니다.
+
+```text
+GitHub issue #42를 AGENTS.md에 따라 처리해.
+```
+
+## 보고 규격
+
+Agent는 playbook 단계가 끝날 때마다 단계 보고를, 작업이 끝나면 완료 보고를 Issue 댓글로 남깁니다.
+
+```markdown
+### [#42] 2/6 원인 찾기 — done
+- 작업 이름: 토큰 갱신 경쟁 조건 수정
+- 왜: 동시 요청 두 개가 같은 refresh token을 쓴다
+- 무엇을: src/auth/refresh.ts의 갱신 경로를 추적함
+- 인수조건: AC1 not met, AC2 n/a
+- 결과: `npm test -- refresh` 재현 성공 (2/2 실패)
+- 다음: 3/6 수정
+```
+
+완료 보고에는 인수조건 표(AC, 상태, 증거), 추가한 wiki와 ADR, 쓴 pstack 스킬, 열린 질문이 들어갑니다. 전체 규격은 [templates/AGENTS.md](templates/AGENTS.md)에 있습니다.
+
+## 문서 구조
+
+```
+docs/
+├── index.md        전체 문서 인덱스
+├── ADR/            결정 하나당 한 문서
+│   └── README.md
+└── wiki/           주제 하나당 한 문서
+    └── README.md
+```
+
+- 파일 이름은 `<issue-key>-<subject>.md`입니다. 예: `42-auth-token-refresh.md`, `INTERNAL-use-redis.md`.
+- wiki frontmatter: `title`, `issue`, `kind`, `paths`, `updated`, `sources` (필수), `related`, `tags` (선택).
+- ADR frontmatter: `title`, `issue`, `date`, `supersedes`, `superseded_by` (필수), `related` (선택).
+- `scripts/check-docs.sh [docs-dir]`가 이름, 필드, 목차 등록을 검사합니다.
+
+## Orca로 Issue dispatch
+
+```sh
+scripts/dispatch-issue.sh 42 --dry-run   # 실행할 orca 명령만 출력
+scripts/dispatch-issue.sh 42
+```
+
+dispatch는 다음을 확인한 뒤 `BASE_BRANCH`에서 worktree `issue-42`를 만듭니다. 브랜치 이름은 Orca가 정합니다(예: `ldc6721/issue-42`).
+
+1. Issue가 OPEN 상태입니다.
+2. 본문에 `## Problem`과 `## Acceptance Criteria`가 있습니다.
+3. 하네스 파일이 `BASE_BRANCH`에 commit되어 있습니다.
+
+설정은 `.harness/config`에 있습니다.
+
+| 키 | 값 | 뜻 |
+|---|---|---|
+| `BASE_BRANCH` | `stage` | worktree를 만들 브랜치 |
+| `SETUP` | `skip` (`run`, `inherit`도 가능) | Orca repo setup 스크립트 실행 여부 |
+| `COORDINATOR_AGENT` | `claude` | 세션을 시작할 Agent |
+
+## 브랜치 전략
+
+```mermaid
+%%{init: {'gitGraph': {'mainBranchName': 'master'}}}%%
+gitGraph
+    commit id: "v0.1.0" tag: "v0.1.0"
+    branch stage
+    checkout stage
+    branch issue-42
+    checkout issue-42
+    commit id: "fix"
+    checkout stage
+    merge issue-42 id: "PR #43"
+    checkout master
+    merge stage id: "release" tag: "v0.2.0"
+```
+
+| 브랜치 | 역할 | 변경 방법 |
+|---|---|---|
+| `master` | 릴리스 | `stage`에서 릴리스할 때만 merge |
+| `stage` | 통합. GitHub 기본 브랜치 | 작업 브랜치의 PR merge |
+| `<작업 브랜치>` | Issue 하나 | `stage`에서 만들기 |
+
+`master`와 `stage`에 직접 commit하지 않습니다. 이 repo는 private 무료 계정이라 GitHub 브랜치 보호를 쓸 수 없으므로, 지금은 이 규칙을 약속으로만 지킵니다.
+
+## Repo 구성
+
+```
+.
+├── AGENTS.md                    이 repo의 Agent 지침 (onboard 절 + 범용 블록)
+├── CLAUDE.md                    @AGENTS.md
+├── VERSION                      현재 버전
+├── templates/AGENTS.md          다른 repo에 복사하는 범용 지침
+├── .github/ISSUE_TEMPLATE/      Issue 형식
+├── .harness/config              dispatch 설정
+├── scripts/
+│   ├── install-pstack.sh        pstack 전역 설치
+│   ├── dispatch-issue.sh        Issue → Orca worktree + 세션
+│   ├── verify.sh                검증 명령 (harness-check 포함)
+│   ├── harness-check.sh         하네스 일관성 검사
+│   ├── check-docs.sh            문서 규칙 검사
+│   ├── check-issues.sh          Issue 본문 형식 검사
+│   └── harness-config.sh        설정 읽기
+└── docs/                        ADR과 wiki
+```
+
+## 검증
+
+```sh
+scripts/verify.sh
+```
+
+## 라이선스
+
+[MIT](LICENSE). pstack은 [cursor/plugins](https://github.com/cursor/plugins)의 MIT 라이선스(Lauren Tan)를 따르며, 이 repo에는 들어 있지 않습니다.

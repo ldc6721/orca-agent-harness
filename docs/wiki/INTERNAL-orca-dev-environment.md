@@ -4,7 +4,7 @@ issue: "INTERNAL"
 kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
 updated: 2026-12-09
-sources: ["#1", "#2", INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
+sources: ["#1", "#2", INTERNAL-dispatch-from-github-issues, INTERNAL-stage-branch-and-versioning, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
 related: [INTERNAL-agents-md-porting]
 tags: [orca, harness, pstack]
 ---
@@ -16,7 +16,8 @@ tags: [orca, harness, pstack]
 | 구성 요소 | 위치 | 역할 |
 |---|---|---|
 | Issue | GitHub Issue (`ldc6721/orca-agent-harness`), 형식은 `.github/ISSUE_TEMPLATE/task.md` | Problem, Acceptance Criteria, Constraints. 단계 보고와 완료 보고는 Issue 댓글로 남는다. #1, #2는 예전 로컬 `issues/` 파일을 옮긴 것이다 |
-| 하네스 설정 | `.harness/config`, `scripts/harness-config.sh <KEY>` | `BASE_BRANCH`, `SETUP`(run, skip, inherit), `COORDINATOR_AGENT`. 환경변수 `HARNESS_<KEY>`로 한 번만 바꿀 수 있음 |
+| 브랜치와 버전 | `stage`(통합, GitHub 기본), `master`(릴리스), `VERSION` | 작업 브랜치는 `stage`에서 만들고 PR로 merge. `master`는 릴리스 때만. 보호 기능은 없고 약속으로 지킴 |
+| 하네스 설정 | `.harness/config`, `scripts/harness-config.sh <KEY>` | `BASE_BRANCH`(지금 `stage`), `SETUP`(run, skip, inherit), `COORDINATOR_AGENT`. 환경변수 `HARNESS_<KEY>`로 한 번만 바꿀 수 있음 |
 | Agent 지침 | `AGENTS.md`의 `harness:begin`~`harness:end` 블록 (`CLAUDE.md`가 `@AGENTS.md`로 가져와 자동 로드) | 작업 흐름(GitHub Issue 분석), pstack 사용 방법, 규칙, 보고 규격(단계 보고, 완료 보고), 문서 규칙과 frontmatter 스키마. 원본은 새 repo에 복사하는 `templates/AGENTS.md`. 블록 밖 onboard 절은 로컬 Issue 파일, dispatch, Orca 상태 comment |
 | pstack | 머신 전역 `~/.agents/plugins/pstack` (repo 밖) | `scripts/install-pstack.sh`로 설치. Codex는 `~/.agents/skills` 링크, Claude Code는 user 플러그인 `pstack@agents-local`. [INTERNAL-agents-md-porting](INTERNAL-agents-md-porting.md) |
 | Dispatch | `scripts/dispatch-issue.sh <N>` | GitHub Issue #N이 OPEN인지, 본문이 `check-issues.sh`를 통과하는지, 하네스 파일이 `BASE_BRANCH`에 commit되어 있는지 확인한다. 그다음 `BASE_BRANCH`에서 Orca worktree `issue-N`을 만들고(`--issue N`으로 연결) `COORDINATOR_AGENT`를 `SETUP` 정책으로 실행 |
@@ -45,7 +46,7 @@ flowchart TD
     PM -->|subagent 필요| AG[Claude Code Agent 도구<br/>같은 세션, 같은 worktree]
     PM -->|playbook 단계마다| SR[단계 보고<br/>Issue 댓글]
     PM --> V[verify.sh, commit, 완료 보고]
-    V --> M[사람: 검토 후 BASE_BRANCH에 merge]
+    V --> M[사람: PR로 stage에 merge]
 ```
 
 1. 사람이 Issue template으로 GitHub Issue를 쓴다.
