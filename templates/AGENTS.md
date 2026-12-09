@@ -24,7 +24,7 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 
 ### 규칙
 
-- 기본 브랜치에 직접 commit하거나 merge하지 않는다. push하지 않는다. PR, push, CI 단계는 `Skipped:` 한 줄로 넘기고 지금 브랜치에 commit한다.
+- 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치와 릴리스 브랜치에 직접 commit하거나 merge하지 않는다. push하지 않는다. PR, push, CI 단계는 `Skipped:` 한 줄로 넘기고 지금 브랜치에 commit한다. merge는 사람이 PR로 한다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
 
 ### 보고 규격

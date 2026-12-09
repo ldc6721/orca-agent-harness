@@ -2,6 +2,7 @@
 
 - [ADR 목차](ADR/README.md): 기술적 결정과 이유
 - [wiki 목차](wiki/README.md): 구조, 규칙, 패턴, 사용 방법
+- [README](../README.md): repo 소개와 빠른 시작
 
 | 문서 | 종류 | 요약 |
 |---|---|---|
@@ -14,3 +15,4 @@
 | [ADR/INTERNAL-global-pstack-and-minimal-agents-md.md](ADR/INTERNAL-global-pstack-and-minimal-agents-md.md) | ADR | pstack 전역 설치와 최소 AGENTS.md |
 | [ADR/INTERNAL-github-issue-workflow-and-docs-schema.md](ADR/INTERNAL-github-issue-workflow-and-docs-schema.md) | ADR | GitHub Issue 작업 흐름, 보고 규격, 문서 스키마 |
 | [ADR/INTERNAL-dispatch-from-github-issues.md](ADR/INTERNAL-dispatch-from-github-issues.md) | ADR | dispatch 입력을 GitHub Issue로 바꿈 |
+| [ADR/INTERNAL-stage-branch-and-versioning.md](ADR/INTERNAL-stage-branch-and-versioning.md) | ADR | stage 통합 브랜치, master 릴리스, VERSION |
