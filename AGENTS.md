@@ -10,7 +10,7 @@ Orca 기반 Agent 개발 환경을 만들고 시험하는 repo다. 다른 repo�
 - Issue는 `.github/ISSUE_TEMPLATE/task.md` 형식(Problem, Acceptance Criteria, Constraints)으로 쓴다. dispatch가 이 형식을 검사한다.
 - Issue가 요구하지 않으면 `.harness/`, `.github/`, `scripts/`, `templates/`, 아래 harness 블록을 고치지 않는다.
 - pstack 전역 설치와 갱신은 `scripts/install-pstack.sh`로 한다.
-- 브랜치: `stage`가 통합 브랜치이자 GitHub 기본 브랜치다. 작업 브랜치는 `stage`에서 만들고 PR로 `stage`에 merge한다. `master`는 릴리스 브랜치이고 릴리스할 때만 `stage`에서 merge한다. 현재 버전은 `VERSION`에 있다.
+- 브랜치: `master`가 기본 브랜치다. 작업 브랜치는 `master`에서 만들고 PR로 merge한다. 릴리스는 `master`의 commit에 `v<VERSION>` 태그로 표시한다. 현재 버전은 `VERSION`에 있다.
 
 <!-- harness:begin -->
 ## Agent 지침
@@ -34,7 +34,7 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 
 ### 규칙
 
-- 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치와 릴리스 브랜치에 직접 commit하거나 merge하지 않는다. push하지 않는다. PR, push, CI 단계는 `Skipped:` 한 줄로 넘기고 지금 브랜치에 commit한다. merge는 사람이 PR로 한다.
+- 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치에 직접 commit하거나 merge하지 않는다. push하지 않는다. PR, push, CI 단계는 `Skipped:` 한 줄로 넘기고 지금 브랜치에 commit한다. merge는 사람이 PR로 한다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
 
 ### 보고 규격
