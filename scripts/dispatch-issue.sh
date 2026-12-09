@@ -29,10 +29,10 @@ fi
 # The new worktree starts from the base branch, so the issue and harness must be committed there.
 git cat-file -e "$base:$rel" 2>/dev/null \
   || { echo "$rel is not committed on $base; commit it there before dispatch" >&2; exit 1; }
-git diff --quiet "$base" -- "$rel" AGENTS.md CLAUDE.md .harness scripts templates .agents \
+git diff --quiet "$base" -- "$rel" AGENTS.md CLAUDE.md .harness scripts templates \
   || { echo "issue or harness files differ from $base; commit them on $base before dispatch" >&2; exit 1; }
 
-prompt="You are the Coordinator for issue #$num. Read AGENTS.md and .harness/coordinator.md, then resolve $rel. Follow .harness/coordinator.md for verification, commits and the Report."
+prompt="You are the Coordinator for issue #$num. Read AGENTS.md and follow it to resolve $rel."
 
 cmd=(orca worktree create --repo "path:$root" --name "issue-$num" --base-branch "$base"
   --no-parent --setup "$setup" --agent "$agent" --comment "issue #$num: coordinator started"

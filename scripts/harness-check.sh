@@ -6,8 +6,10 @@ cd "$(git rev-parse --show-toplevel)"
 fail=0
 check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 
-harness_scripts=(start-worker dispatch-issue check-issues harness-check harness-config verify)
-[ ! -f scripts/install-harness.sh ] || harness_scripts+=(install-harness)
+harness_scripts=(dispatch-issue check-issues check-docs harness-check harness-config verify)
+for opt in install-pstack; do
+  [ ! -f "scripts/$opt.sh" ] || harness_scripts+=("$opt")
+done
 harness_files=()
 for s in "${harness_scripts[@]}"; do
   f="scripts/$s.sh"
@@ -25,25 +27,23 @@ config_set() { scripts/harness-config.sh "$1" >/dev/null; }
 for key in BASE_BRANCH SETUP COORDINATOR_AGENT; do
   check config_set "$key"
 done
-check test -f .harness/coordinator.md
-check test -f templates/worker-spec.md
 
-# AGENTS.md carries the harness block exactly as templates/agents-block.md has it.
-block_matches() {
-  diff -q <(sed -n '/<!-- harness:begin -->/,/<!-- harness:end -->/p' AGENTS.md) templates/agents-block.md >/dev/null
-}
+# AGENTS.md carries the same harness block as templates/AGENTS.md, the file other repos copy.
+block() { sed -n '/<!-- harness:begin -->/,/<!-- harness:end -->/p' "$1"; }
+block_matches() { [ -n "$(block templates/AGENTS.md)" ] && diff -q <(block AGENTS.md) <(block templates/AGENTS.md) >/dev/null; }
 check block_matches
 check grep -qx '@AGENTS.md' CLAUDE.md
 
-for d in .agents/skills/*/; do
-  [ -d "$d" ] || continue
-  name=$(basename "$d")
-  check test -f "$d/SKILL.md"
-  check test -f ".claude/skills/$name/SKILL.md"   # Claude reads skills through this link
-done
+# pstack is installed per user (scripts/install-pstack.sh), not in this repo.
+check test -f "$HOME/.agents/plugins/pstack/skills/poteto-mode/SKILL.md"
+check test -f "$HOME/.agents/plugins/pstack/docs/harness/claude-code.md"
+check test -L "$HOME/.agents/skills/poteto-mode"
 
 if [ -d issues ]; then
   check scripts/check-issues.sh
+fi
+if [ -d docs ]; then
+  check scripts/check-docs.sh
 fi
 
 exit "$fail"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repository verification. Coordinators, Workers and humans run the same command.
+# Repository verification. Coordinators and humans run the same command.
 # Project checks go first; the harness checks run last.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"

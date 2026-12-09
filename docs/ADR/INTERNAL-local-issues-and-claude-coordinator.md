@@ -1,9 +1,12 @@
 ---
-status: verified
+title: 로컬 Issue 파일과 Claude Coordinator
+issue: "INTERNAL"
 date: 2026-12-08
+supersedes: []
+superseded_by: null
 ---
 
-# 0001 로컬 Issue 파일과 Claude Coordinator
+# 로컬 Issue 파일과 Claude Coordinator
 
 ## Context
 

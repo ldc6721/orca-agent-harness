@@ -1,0 +1,8 @@
+# wiki 목차
+
+주제 하나당 한 문서다. 코드 작업 전에 바꿀 경로와 각 문서의 `paths`를 맞춰 보고 관련 문서를 읽는다.
+
+| 문서 | 종류 | 내용 | paths |
+|---|---|---|---|
+| [INTERNAL-orca-dev-environment](INTERNAL-orca-dev-environment.md) | architecture | onboard 구성 요소, Issue dispatch 흐름, 검사 스크립트, `check-issues.sh`의 한계 | `scripts/**`, `.harness/**`, `issues/**`, `AGENTS.md` |
+| [INTERNAL-agents-md-porting](INTERNAL-agents-md-porting.md) | guide | 머신에 pstack 설치, 새 repo에 AGENTS.md 넣기, onboard에 두고 갈 것 | `templates/AGENTS.md`, `scripts/install-pstack.sh`, `scripts/check-docs.sh` |

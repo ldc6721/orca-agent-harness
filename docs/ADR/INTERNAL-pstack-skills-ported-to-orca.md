@@ -1,9 +1,12 @@
 ---
-status: verified
+title: pstack 스킬을 선별해 Orca용으로 옮김
+issue: "INTERNAL"
 date: 2026-12-08
+supersedes: []
+superseded_by: INTERNAL-global-pstack-and-minimal-agents-md
 ---
 
-# 0003 pstack 스킬을 선별해 Orca용으로 옮김
+# pstack 스킬을 선별해 Orca용으로 옮김
 
 ## Context
 

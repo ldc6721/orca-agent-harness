@@ -1,9 +1,12 @@
 ---
-status: verified
+title: Orca Worker를 subagent로 사용
+issue: "INTERNAL"
 date: 2026-12-08
+supersedes: []
+superseded_by: INTERNAL-global-pstack-and-minimal-agents-md
 ---
 
-# 0002 Orca Worker를 subagent로 사용
+# Orca Worker를 subagent로 사용
 
 ## Context
 

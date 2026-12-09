@@ -1,13 +1,16 @@
 ---
-status: verified
+title: 다른 repo로 옮길 수 있는 하네스 배치
+issue: "INTERNAL"
 date: 2026-12-09
+supersedes: []
+superseded_by: INTERNAL-global-pstack-and-minimal-agents-md
 ---
 
-# 0004 다른 repo로 옮길 수 있는 하네스 배치
+# 다른 repo로 옮길 수 있는 하네스 배치
 
 ## Context
 
-onboard의 하네스를 다른 repo로 옮기려면 네 가지가 문제였다(`docs/wiki/porting.md` 초판).
+onboard의 하네스를 다른 repo로 옮기려면 네 가지가 문제였다(`docs/wiki/INTERNAL-agents-md-porting.md`의 초판).
 
 - `master`가 4곳에 하드코딩되어 있었다.
 - `--setup skip`이 고정되어 있었다.
