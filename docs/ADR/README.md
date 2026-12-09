@@ -11,4 +11,5 @@
 | [INTERNAL-global-pstack-and-minimal-agents-md](INTERNAL-global-pstack-and-minimal-agents-md.md) | pstack은 전역에, 새 repo에는 최소 AGENTS.md만 | 2026-12-09 | |
 | [INTERNAL-github-issue-workflow-and-docs-schema](INTERNAL-github-issue-workflow-and-docs-schema.md) | GitHub Issue 작업 흐름, 단계별 보고 규격, 문서 스키마 | 2026-12-09 | |
 | [INTERNAL-dispatch-from-github-issues](INTERNAL-dispatch-from-github-issues.md) | dispatch 입력을 GitHub Issue로 바꿈 | 2026-12-09 | |
-| [INTERNAL-stage-branch-and-versioning](INTERNAL-stage-branch-and-versioning.md) | stage 통합 브랜치, master 릴리스 브랜치, VERSION | 2026-12-09 | |
+| [INTERNAL-stage-branch-and-versioning](INTERNAL-stage-branch-and-versioning.md) | stage 통합 브랜치, master 릴리스 브랜치, VERSION | 2026-12-09 | INTERNAL-trunk-based-branching-and-tags |
+| [INTERNAL-trunk-based-branching-and-tags](INTERNAL-trunk-based-branching-and-tags.md) | master 하나와 작업 브랜치, 태그로 릴리스 | 2026-12-09 | |

@@ -127,34 +127,31 @@ dispatch는 다음을 확인한 뒤 `BASE_BRANCH`에서 worktree `issue-42`를 �
 
 | 키 | 값 | 뜻 |
 |---|---|---|
-| `BASE_BRANCH` | `stage` | worktree를 만들 브랜치 |
+| `BASE_BRANCH` | `master` | worktree를 만들 브랜치 |
 | `SETUP` | `skip` (`run`, `inherit`도 가능) | Orca repo setup 스크립트 실행 여부 |
 | `COORDINATOR_AGENT` | `claude` | 세션을 시작할 Agent |
 
-## 브랜치 전략
+## 브랜치와 릴리스
 
 ```mermaid
 %%{init: {'gitGraph': {'mainBranchName': 'master'}}}%%
 gitGraph
-    commit id: "v0.1.0" tag: "v0.1.0"
-    branch stage
-    checkout stage
+    commit id: "..."
     branch issue-42
     checkout issue-42
     commit id: "fix"
-    checkout stage
-    merge issue-42 id: "PR #43"
     checkout master
-    merge stage id: "release" tag: "v0.2.0"
+    merge issue-42 id: "PR #43"
+    commit id: "bump VERSION" tag: "v0.2.0"
 ```
 
 | 브랜치 | 역할 | 변경 방법 |
 |---|---|---|
-| `master` | 릴리스 | `stage`에서 릴리스할 때만 merge |
-| `stage` | 통합. GitHub 기본 브랜치 | 작업 브랜치의 PR merge |
-| `<작업 브랜치>` | Issue 하나 | `stage`에서 만들기 |
+| `master` | 기본 브랜치 | 작업 브랜치의 PR merge |
+| `<작업 브랜치>` | Issue 하나 | `master`에서 만들기 |
 
-`master`와 `stage`에 직접 commit하지 않습니다. 이 repo는 private 무료 계정이라 GitHub 브랜치 보호를 쓸 수 없으므로, 지금은 이 규칙을 약속으로만 지킵니다.
+- `master`에 직접 commit하지 않습니다. 이 repo는 private 무료 계정이라 GitHub 브랜치 보호를 쓸 수 없으므로, 지금은 이 규칙을 약속으로만 지킵니다.
+- 릴리스는 `VERSION`을 올린 commit에 `v<VERSION>` 태그를 붙여 표시합니다.
 
 ## Repo 구성
 
@@ -173,6 +170,7 @@ gitGraph
 │   ├── harness-check.sh         하네스 일관성 검사
 │   ├── check-docs.sh            문서 규칙 검사
 │   ├── check-issues.sh          Issue 본문 형식 검사
+│   ├── check-issues-test.sh     check-issues.sh 회귀 검사
 │   └── harness-config.sh        설정 읽기
 └── docs/                        ADR과 wiki
 ```

@@ -3,7 +3,7 @@ title: stage 통합 브랜치, master 릴리스 브랜치, VERSION 파일
 issue: "INTERNAL"
 date: 2026-12-09
 supersedes: []
-superseded_by: null
+superseded_by: INTERNAL-trunk-based-branching-and-tags
 related: [INTERNAL-dispatch-from-github-issues, INTERNAL-orca-dev-environment]
 ---
 
