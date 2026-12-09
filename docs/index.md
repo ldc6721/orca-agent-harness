@@ -6,7 +6,7 @@
 
 | 문서 | 종류 | 요약 |
 |---|---|---|
-| [wiki/INTERNAL-orca-dev-environment.md](wiki/INTERNAL-orca-dev-environment.md) | wiki | onboard Orca 개발 환경의 구성과 흐름 |
+| [wiki/INTERNAL-orca-dev-environment.md](wiki/INTERNAL-orca-dev-environment.md) | wiki | orca-agent-harness Orca 개발 환경의 구성과 흐름 |
 | [wiki/INTERNAL-agents-md-porting.md](wiki/INTERNAL-agents-md-porting.md) | wiki | 새 repo에 Agent 지침 적용하기 |
 | [ADR/INTERNAL-local-issues-and-claude-coordinator.md](ADR/INTERNAL-local-issues-and-claude-coordinator.md) | ADR | 로컬 Issue 파일과 Claude Coordinator (대체됨) |
 | [ADR/INTERNAL-orca-workers-as-subagents.md](ADR/INTERNAL-orca-workers-as-subagents.md) | ADR | Orca Worker를 subagent로 사용 (대체됨) |

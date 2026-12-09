@@ -157,7 +157,7 @@ gitGraph
 
 ```
 .
-├── AGENTS.md                    이 repo의 Agent 지침 (onboard 절 + 범용 블록)
+├── AGENTS.md                    이 repo의 Agent 지침 (orca-agent-harness 절 + 범용 블록)
 ├── CLAUDE.md                    @AGENTS.md
 ├── VERSION                      현재 버전
 ├── templates/AGENTS.md          다른 repo에 복사하는 범용 지침
