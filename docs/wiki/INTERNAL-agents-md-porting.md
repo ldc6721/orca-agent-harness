@@ -55,7 +55,7 @@ flowchart LR
 
 ## 3. onboard에 두고 가는 것
 
-- `issues/`, `scripts/dispatch-issue.sh`, `.harness/config`: Orca에서 Issue마다 Coordinator 세션을 띄우는 onboard 시험 환경
+- `scripts/dispatch-issue.sh`, `.harness/config`, `.github/ISSUE_TEMPLATE/task.md`: Orca에서 GitHub Issue마다 Coordinator 세션을 띄우는 onboard 시험 환경. Issue template은 원하면 함께 복사한다
 - `scripts/verify.sh`, `scripts/harness-check.sh`, `scripts/check-issues.sh`: onboard 검사
 - `scripts/install-pstack.sh`: 머신 설정 도구
 - `docs/`: onboard의 ADR과 wiki
@@ -64,4 +64,4 @@ flowchart LR
 
 - AGENTS.md만 있는 repo에서 Agent가 poteto-mode를 실제로 따르는지 확인한다.
 - Codex에는 pstack 어댑터가 없다. Cursor 전용 단계를 Codex가 어떻게 처리하는지 확인하지 않았다.
-- onboard에는 GitHub remote가 없어서 Issue 댓글 보고를 onboard에서 시험할 수 없다. 실제 GitHub repo에서 확인해야 한다.
+- Issue 댓글 보고는 #3에서 처음 시험한다.

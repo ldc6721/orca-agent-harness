@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start a Coordinator for a local issue file in its own Orca worktree.
+# Start a Coordinator for a GitHub issue in its own Orca worktree.
 # Usage: scripts/dispatch-issue.sh <issue-number> [--dry-run]
 # Settings come from .harness/config (BASE_BRANCH, SETUP, COORDINATOR_AGENT);
 # HARNESS_<KEY> in the environment overrides one for a single run.
@@ -7,6 +7,7 @@ set -euo pipefail
 
 num=${1:?usage: dispatch-issue.sh <issue-number> [--dry-run]}
 dry=${2:-}
+[[ $num =~ ^[0-9]+$ ]] || { echo "issue number must be digits: $num" >&2; exit 1; }
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 base=$(scripts/harness-config.sh BASE_BRANCH)
@@ -14,29 +15,28 @@ setup=$(scripts/harness-config.sh SETUP)
 agent=$(scripts/harness-config.sh COORDINATOR_AGENT)
 case "$setup" in run|skip|inherit) ;; *) echo "SETUP must be run, skip or inherit, not '$setup'" >&2; exit 1 ;; esac
 
-shopt -s nullglob
-files=(issues/"$(printf '%04d' "$num")"-*.md)
-[ ${#files[@]} -eq 1 ] || { echo "expected one issues/$(printf '%04d' "$num")-*.md, found ${#files[@]}" >&2; exit 1; }
-rel=${files[0]}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
-# Check only the target issue, before anything else, so a malformed issue never reaches orca.
-if ! out=$(scripts/check-issues.sh "$rel" 2>&1); then
-  printf '%s\n' "$out" >&2
-  echo "issue format check failed; fix $rel before dispatch" >&2
+# The issue must be open and carry the sections a Coordinator works from.
+state=$(gh issue view "$num" --json state --jq .state) || { echo "cannot read GitHub issue #$num" >&2; exit 1; }
+[ "$state" = OPEN ] || { echo "issue #$num is $state, not OPEN" >&2; exit 1; }
+gh issue view "$num" --json body --jq .body > "$tmp/issue-$num.md"
+if ! out=$(scripts/check-issues.sh "$tmp/issue-$num.md" 2>&1); then
+  printf '%s\n' "${out//$tmp\//}" >&2
+  echo "issue #$num format check failed; edit the issue before dispatch" >&2
   exit 1
 fi
 
-# The new worktree starts from the base branch, so the issue and harness must be committed there.
-git cat-file -e "$base:$rel" 2>/dev/null \
-  || { echo "$rel is not committed on $base; commit it there before dispatch" >&2; exit 1; }
-git diff --quiet "$base" -- "$rel" AGENTS.md CLAUDE.md .harness scripts templates \
-  || { echo "issue or harness files differ from $base; commit them on $base before dispatch" >&2; exit 1; }
+# The new worktree starts from the base branch, so the harness must be committed there.
+git diff --quiet "$base" -- AGENTS.md CLAUDE.md .harness .github scripts templates \
+  || { echo "harness files differ from $base; commit them on $base before dispatch" >&2; exit 1; }
 
-prompt="You are the Coordinator for issue #$num. Read AGENTS.md and follow it to resolve $rel."
+prompt="You are the Coordinator for GitHub issue #$num. Read AGENTS.md and follow it. Start with: gh issue view $num --comments"
 
 cmd=(orca worktree create --repo "path:$root" --name "issue-$num" --base-branch "$base"
-  --no-parent --setup "$setup" --agent "$agent" --comment "issue #$num: coordinator started"
-  --prompt "$prompt" --json)
+  --no-parent --setup "$setup" --agent "$agent" --issue "$num"
+  --comment "issue #$num: coordinator started" --prompt "$prompt" --json)
 
 if [ "$dry" = "--dry-run" ]; then
   printf '%q ' "${cmd[@]}"; echo

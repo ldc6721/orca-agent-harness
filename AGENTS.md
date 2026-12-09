@@ -4,11 +4,11 @@ Orca 기반 Agent 개발 환경을 만들고 시험하는 repo다. 다른 repo�
 
 ## onboard 개발 환경
 
-아래 Agent 지침과 다른 점만 적는다.
+아래 Agent 지침에 더하는 것만 적는다.
 
-- GitHub remote가 없다. GitHub Issue 대신 `issues/NNNN-<slug>.md` 파일을 읽는다. `gh`를 부르지 않는다. 단계 보고와 완료 보고는 Issue 댓글 대신 그 파일 끝에 덧붙이고 commit한다.
-- `scripts/dispatch-issue.sh <N>`이 Issue마다 Orca worktree와 Coordinator 세션 하나를 만든다. 설정은 `.harness/config`(`scripts/harness-config.sh <KEY>`)에 있다. 끝나면 `orca worktree set --worktree current --comment "issue #N: <status>"`로 상태를 남긴다.
-- Issue가 요구하지 않으면 `.harness/`, `scripts/`, `templates/`, 아래 harness 블록을 고치지 않는다.
+- `scripts/dispatch-issue.sh <N>`이 GitHub Issue #N마다 Orca worktree와 Coordinator 세션 하나를 만든다. 설정은 `.harness/config`(`scripts/harness-config.sh <KEY>`)에 있다. 끝나면 `orca worktree set --worktree current --comment "issue #N: <status>"`로 상태를 남긴다.
+- Issue는 `.github/ISSUE_TEMPLATE/task.md` 형식(Problem, Acceptance Criteria, Constraints)으로 쓴다. dispatch가 이 형식을 검사한다.
+- Issue가 요구하지 않으면 `.harness/`, `.github/`, `scripts/`, `templates/`, 아래 harness 블록을 고치지 않는다.
 - pstack 전역 설치와 갱신은 `scripts/install-pstack.sh`로 한다.
 
 <!-- harness:begin -->

@@ -3,7 +3,7 @@ title: 로컬 Issue 파일과 Claude Coordinator
 issue: "INTERNAL"
 date: 2026-12-08
 supersedes: []
-superseded_by: null
+superseded_by: INTERNAL-dispatch-from-github-issues
 ---
 
 # 로컬 Issue 파일과 Claude Coordinator

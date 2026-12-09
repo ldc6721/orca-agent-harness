@@ -39,9 +39,8 @@ check test -f "$HOME/.agents/plugins/pstack/skills/poteto-mode/SKILL.md"
 check test -f "$HOME/.agents/plugins/pstack/docs/harness/claude-code.md"
 check test -L "$HOME/.agents/skills/poteto-mode"
 
-if [ -d issues ]; then
-  check scripts/check-issues.sh
-fi
+# The issue template must pass the same check dispatch-issue.sh runs on issue bodies.
+check scripts/check-issues.sh .github/ISSUE_TEMPLATE/task.md
 if [ -d docs ]; then
   check scripts/check-docs.sh
 fi

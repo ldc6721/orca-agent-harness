@@ -4,5 +4,5 @@
 
 | 문서 | 종류 | 내용 | paths |
 |---|---|---|---|
-| [INTERNAL-orca-dev-environment](INTERNAL-orca-dev-environment.md) | architecture | onboard 구성 요소, Issue dispatch 흐름, 검사 스크립트, `check-issues.sh`의 한계 | `scripts/**`, `.harness/**`, `issues/**`, `AGENTS.md` |
+| [INTERNAL-orca-dev-environment](INTERNAL-orca-dev-environment.md) | architecture | onboard 구성 요소, Issue dispatch 흐름, 검사 스크립트, `check-issues.sh`의 한계 | `scripts/**`, `.harness/**`, `.github/**`, `AGENTS.md` |
 | [INTERNAL-agents-md-porting](INTERNAL-agents-md-porting.md) | guide | 머신에 pstack 설치, 새 repo에 AGENTS.md 넣기, onboard에 두고 갈 것 | `templates/AGENTS.md`, `scripts/install-pstack.sh`, `scripts/check-docs.sh` |

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Check that issue files have the sections a Coordinator works from.
-# Usage: scripts/check-issues.sh [issues-dir | issue-file.md]
-#   No argument: check every issues/**/*.md. A directory: check every *.md under it.
-#   One .md file: check only that file. Paths are relative to the repo root.
+# Check that issue bodies have the sections a Coordinator works from.
+# Usage: scripts/check-issues.sh <issues-dir | issue-file.md>
+#   A directory: check every *.md under it. One .md file: check only that file.
+#   scripts/dispatch-issue.sh saves a GitHub issue body to a .md file and checks it here.
 # Prints "<file>: missing ## <section>" for each gap and exits 1; exits 0 when all files pass.
 # Exits 2 when the path is not a directory or an .md file.
 # Headings inside fenced code blocks or HTML comments do not count.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-target=${1:-issues}
+target=${1:?usage: check-issues.sh <issues-dir | issue-file.md>}
 if [ -d "$target" ]; then
   list() { find "$target" -name '*.md' \( -type f -o -type l \) -print0 | sort -z; }
 elif [ -f "$target" ] && [[ $target == *.md ]]; then

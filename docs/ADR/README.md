@@ -4,9 +4,10 @@
 
 | 문서 | 결정 | 날짜 | 대체됨 |
 |---|---|---|---|
-| [INTERNAL-local-issues-and-claude-coordinator](INTERNAL-local-issues-and-claude-coordinator.md) | 로컬 Issue 파일과 Claude Coordinator | 2026-12-08 | |
+| [INTERNAL-local-issues-and-claude-coordinator](INTERNAL-local-issues-and-claude-coordinator.md) | 로컬 Issue 파일과 Claude Coordinator | 2026-12-08 | INTERNAL-dispatch-from-github-issues |
 | [INTERNAL-orca-workers-as-subagents](INTERNAL-orca-workers-as-subagents.md) | Orca Worker를 subagent로 사용 | 2026-12-08 | INTERNAL-global-pstack-and-minimal-agents-md |
 | [INTERNAL-pstack-skills-ported-to-orca](INTERNAL-pstack-skills-ported-to-orca.md) | pstack 스킬을 선별해 Orca용으로 옮김 | 2026-12-08 | INTERNAL-global-pstack-and-minimal-agents-md |
 | [INTERNAL-portable-harness-layout](INTERNAL-portable-harness-layout.md) | 다른 repo로 옮길 수 있는 하네스 배치 | 2026-12-09 | INTERNAL-global-pstack-and-minimal-agents-md |
 | [INTERNAL-global-pstack-and-minimal-agents-md](INTERNAL-global-pstack-and-minimal-agents-md.md) | pstack은 전역에, 새 repo에는 최소 AGENTS.md만 | 2026-12-09 | |
 | [INTERNAL-github-issue-workflow-and-docs-schema](INTERNAL-github-issue-workflow-and-docs-schema.md) | GitHub Issue 작업 흐름, 단계별 보고 규격, 문서 스키마 | 2026-12-09 | |
+| [INTERNAL-dispatch-from-github-issues](INTERNAL-dispatch-from-github-issues.md) | dispatch 입력을 GitHub Issue로 바꿈 | 2026-12-09 | |

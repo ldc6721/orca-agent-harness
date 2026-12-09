@@ -7,9 +7,10 @@
 |---|---|---|
 | [wiki/INTERNAL-orca-dev-environment.md](wiki/INTERNAL-orca-dev-environment.md) | wiki | onboard Orca 개발 환경의 구성과 흐름 |
 | [wiki/INTERNAL-agents-md-porting.md](wiki/INTERNAL-agents-md-porting.md) | wiki | 새 repo에 Agent 지침 적용하기 |
-| [ADR/INTERNAL-local-issues-and-claude-coordinator.md](ADR/INTERNAL-local-issues-and-claude-coordinator.md) | ADR | 로컬 Issue 파일과 Claude Coordinator |
+| [ADR/INTERNAL-local-issues-and-claude-coordinator.md](ADR/INTERNAL-local-issues-and-claude-coordinator.md) | ADR | 로컬 Issue 파일과 Claude Coordinator (대체됨) |
 | [ADR/INTERNAL-orca-workers-as-subagents.md](ADR/INTERNAL-orca-workers-as-subagents.md) | ADR | Orca Worker를 subagent로 사용 (대체됨) |
 | [ADR/INTERNAL-pstack-skills-ported-to-orca.md](ADR/INTERNAL-pstack-skills-ported-to-orca.md) | ADR | pstack 스킬 선별 이식 (대체됨) |
 | [ADR/INTERNAL-portable-harness-layout.md](ADR/INTERNAL-portable-harness-layout.md) | ADR | 이식 가능한 하네스 배치 (대체됨) |
 | [ADR/INTERNAL-global-pstack-and-minimal-agents-md.md](ADR/INTERNAL-global-pstack-and-minimal-agents-md.md) | ADR | pstack 전역 설치와 최소 AGENTS.md |
 | [ADR/INTERNAL-github-issue-workflow-and-docs-schema.md](ADR/INTERNAL-github-issue-workflow-and-docs-schema.md) | ADR | GitHub Issue 작업 흐름, 보고 규격, 문서 스키마 |
+| [ADR/INTERNAL-dispatch-from-github-issues.md](ADR/INTERNAL-dispatch-from-github-issues.md) | ADR | dispatch 입력을 GitHub Issue로 바꿈 |
