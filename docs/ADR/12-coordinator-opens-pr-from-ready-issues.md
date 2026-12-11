@@ -45,5 +45,6 @@ Coordinator는 작업을 끝내고 commit만 했다. harness 블록 규칙이 "p
 - PR을 만든 뒤 기본 브랜치가 앞서 가도 Coordinator는 다시 rebase하지 않는다. 충돌은 사람이 merge할 때 처리하거나 새 commit으로 고친다.
 - 범위 밖: Status 변경에 붙이는 bot, trigger, GitHub Actions. PR 자동 merge. `Done`으로 옮기기. CI 설정. label 규칙.
 - 확인함: `scripts/issue-status.sh`로 #10(`Backlog`)과 #12(`In progress`)를 읽었다. `scripts/dispatch-issue.sh 10 --dry-run`은 Status 이유를 출력하고 exit 1로 끝났다.
-- 확인하지 않음: `scripts/issue-status.sh`의 Status 변경 mutation과 `gh pr create`를 이 결정의 시험에서 실행하지 않았다. mutation 형태는 #8에서 `Backlog`로 둘 때 확인한 것과 같다. #12 자신의 PR로 확인한다.
+- 확인함: gh 2.4.0에서 `gh pr create --base master --head <branch> --title <제목> --body-file <file>`로 PR #13을 만들었다. `scripts/issue-status.sh 12 "In review"`가 #12를 `In progress`에서 `In review`로 바꾸었다(2026-12-11).
+- 확인하지 않음: 실제 dispatch 실행 뒤의 `In progress` 전환. 같은 `issue-status.sh` 경로를 쓴다.
 - 확인하지 않음: `issue-status.sh`가 없는 다른 repo의 Coordinator가 `ISSUE-WRITING.md`의 `gh api graphql` 명령을 따라 Status를 바꾸는지.
