@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Start a Coordinator for a GitHub issue in its own Orca worktree.
+# Only an issue whose Project Status is Ready starts; dispatch then sets it to In progress.
 # Usage: scripts/dispatch-issue.sh <issue-number> [--dry-run]
-# Settings come from .harness/config (BASE_BRANCH, SETUP, COORDINATOR_AGENT);
+# --dry-run prints the commands and changes neither worktrees nor the Status.
+# Settings come from .harness/config (BASE_BRANCH, SETUP, COORDINATOR_AGENT, PROJECT_URL);
 # HARNESS_<KEY> in the environment overrides one for a single run.
 set -euo pipefail
 
@@ -28,11 +30,16 @@ if ! out=$(scripts/check-issues.sh "$tmp/issue-$num.md" 2>&1); then
   exit 1
 fi
 
+# Only a human moves an issue to Ready (.github/ISSUE-WRITING.md).
+status=$(scripts/issue-status.sh "$num")
+[ "$status" = Ready ] \
+  || { echo "issue #$num Status is '$status', not Ready; a human moves it to Ready before dispatch" >&2; exit 1; }
+
 # The new worktree starts from the base branch, so the harness must be committed there.
 git diff --quiet "$base" -- AGENTS.md CLAUDE.md .harness .github scripts templates \
   || { echo "harness files differ from $base; commit them on $base before dispatch" >&2; exit 1; }
 
-prompt="You are the Coordinator for GitHub issue #$num. Read AGENTS.md and follow it. Start with: gh issue view $num --comments"
+prompt="You are the Coordinator for GitHub issue #$num. Read AGENTS.md and follow it. Start with: gh issue view $num --json title,body,comments"
 
 cmd=(orca worktree create --repo "path:$root" --name "issue-$num" --base-branch "$base"
   --no-parent --setup "$setup" --agent "$agent" --issue "$num"
@@ -40,6 +47,8 @@ cmd=(orca worktree create --repo "path:$root" --name "issue-$num" --base-branch 
 
 if [ "$dry" = "--dry-run" ]; then
   printf '%q ' "${cmd[@]}"; echo
+  echo "then: scripts/issue-status.sh $num 'In progress'  (Status Ready -> In progress)"
 else
   "${cmd[@]}"
+  scripts/issue-status.sh "$num" "In progress"
 fi

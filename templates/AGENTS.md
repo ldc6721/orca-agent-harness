@@ -7,12 +7,14 @@
 
 ### 작업 흐름
 
-1. GitHub Issue를 읽는다: `gh issue view <N> --comments`. 본문과 댓글에서 왜(문제와 목적), 무엇을(범위), 인수조건을 뽑는다. 인수조건이 없으면 검증할 수 있는 초안을 쓰고 첫 단계 보고에 넣는다. 판단할 수 없을 만큼 모호하면 추측하지 않는다. 질문을 Issue 댓글로 남기고 멈춘다.
-2. 코드 작업 전에 관련 wiki를 확인한다. 바꿀 파일 경로와 `docs/wiki/*.md` frontmatter의 `paths`를 맞춰 보고, `docs/index.md`도 본다.
-3. pstack으로 작업한다(아래 pstack 절). playbook 단계 하나가 끝날 때마다 단계 보고를 Issue 댓글로 남긴다.
-4. 끝나면 완료 보고를 Issue 댓글로 남긴다.
+1. GitHub Issue를 읽는다: `gh issue view <N> --comments`. 이 명령이 실패하면 `gh issue view <N> --json title,body,comments`를 쓴다(아래 gh 절). 본문과 댓글에서 왜(문제와 목적), 무엇을(범위), 인수조건을 뽑는다. 인수조건이 없으면 검증할 수 있는 초안을 쓰고 첫 단계 보고에 넣는다. 판단할 수 없을 만큼 모호하면 추측하지 않는다. 질문을 Issue 댓글로 남기고 멈춘다.
+2. Issue의 GitHub Project Status를 확인한다. Status가 `Ready`인 Issue만 시작한다. dispatch가 시작하면서 `In progress`로 바꾼 Issue도 시작한다. 시작할 때 Status가 `In progress`가 아니면 `In progress`로 바꾼다. 다른 Status이면 시작하지 않는다. 그 이유를 Issue 댓글로 남기고 멈춘다. Status를 읽고 바꾸는 명령은 `.github/ISSUE-WRITING.md`의 `## GitHub Project` 절에 있다.
+3. 코드 작업 전에 관련 wiki를 확인한다. 바꿀 파일 경로와 `docs/wiki/*.md` frontmatter의 `paths`를 맞춰 보고, `docs/index.md`도 본다.
+4. pstack으로 작업한다(아래 pstack 절). playbook 단계 하나가 끝날 때마다 단계 보고를 Issue 댓글로 남긴다.
+5. 끝나면 PR을 만들고 Status를 `In review`로 바꾼다(아래 PR과 Status 절).
+6. 완료 보고를 Issue 댓글로 남긴다.
 
-Issue 없이 시작한 작업은 키를 `INTERNAL`로 하고, 보고는 응답에 쓴다. 댓글은 `gh issue comment <N> --body-file <file>`로 남긴다.
+Issue 없이 시작한 작업은 키를 `INTERNAL`로 하고, 보고는 응답에 쓴다. Status 단계는 건너뛴다. 댓글은 `gh issue comment <N> --body-file <file>`로 남긴다.
 
 ### pstack
 
@@ -24,10 +26,37 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 
 ### 규칙
 
-- 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치에 직접 commit하거나 merge하지 않는다. push하지 않는다. PR, push, CI 단계는 `Skipped:` 한 줄로 넘기고 지금 브랜치에 commit한다. merge는 사람이 PR로 한다.
+- 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치에 직접 commit하거나 merge하지 않는다. 기본 브랜치에 push하지 않는다. force push하지 않는다. merge는 사람이 PR로 한다.
+- CI 단계는 `Skipped: <step>. <reason>.` 한 줄로 넘긴다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
 - Issue를 쓰거나 고치기 전에 `.github/ISSUE-WRITING.md`를 읽고 따른다.
 - 범위 밖 작업을 찾으면 Issue를 직접 만들지 않는다. `.github/ISSUE-WRITING.md` 형식으로 Issue 초안을 써서 완료 보고의 "열린 질문"에 넣는다.
+
+### PR과 Status
+
+작업이 끝나면 아래 순서로 PR을 만든다. `<base>`는 기본 브랜치다.
+
+1. 작업을 지금 브랜치에 commit한다.
+2. `git fetch origin` 후 `git rebase origin/<base>`로 부모 브랜치에 rebase한다. merge commit을 만들지 않는다.
+3. rebase 후 검증 명령을 다시 실행한다.
+4. rebase가 충돌하거나 rebase 후 검증이 실패하면 push하지 않는다. 충돌이면 `git rebase --abort`로 되돌린다. 그 단계를 `blocked`로 보고하고 멈춘다.
+5. 작업 브랜치를 push한다: `git push -u origin HEAD`.
+6. 기본 브랜치를 향하는 PR을 만든다: `gh pr create --base <base> --title <제목> --body-file <file>`. PR 본문에 `Closes #<N>`과 인수조건 결과를 넣는다.
+7. PR을 만들면 Issue의 Status를 `In review`로 바꾼다.
+
+- merge는 사람이 한다. 기본 브랜치에 push하지 않는다. force push하지 않는다.
+- 한 번 push한 브랜치는 다시 rebase하지 않는다. 고칠 것이 생기면 commit을 더해 push한다.
+
+### gh 2.4.0
+
+gh 2.4.0에서 아래 명령은 Projects (classic) GraphQL 오류(`projectCards`)로 실패한다. 대신 쓸 명령을 쓴다. 다른 `gh issue`, `gh pr` 명령이 같은 오류로 실패하면 `--json`을 붙이거나 `gh api`를 쓴다.
+
+| 실패하는 명령 | 대신 쓸 명령 |
+|---|---|
+| `gh issue view <N> --comments` | `gh issue view <N> --json title,body,comments` |
+| `gh pr view <N>` | `gh pr view <N> --json url,state,body` |
+| `gh pr edit <N> --body-file <file>` | `gh api -X PATCH repos/<owner>/<repo>/pulls/<N> -F body=@<file>` |
+| `gh project ...` (명령이 없다) | `gh api graphql` (`.github/ISSUE-WRITING.md`의 `## GitHub Project`) |
 
 ### 보고 규격
 
@@ -54,6 +83,8 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
   | AC | 내용 | 상태 | 증거(명령과 결과) |
   |---|---|---|---|
 - 결과: <검증 명령 결과, 남은 위험>
+- PR: <PR URL | 만들지 않은 이유>
+- Status: <바꾼 결과. 예: In progress -> In review | 바꾸지 못한 이유>
 - 기록: <추가하거나 갱신한 wiki, ADR 경로 | none>
 - pstack: <playbook, 읽은 스킬, subagent, 건너뛴 단계>
 - 열린 질문: <none | 목록. 범위 밖 작업은 Issue 초안으로>

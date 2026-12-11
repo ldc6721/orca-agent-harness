@@ -6,7 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 fail=0
 check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 
-harness_scripts=(dispatch-issue check-issues check-docs harness-check harness-config verify)
+harness_scripts=(dispatch-issue issue-status check-issues check-docs harness-check harness-config verify)
 for opt in install-pstack check-issues-test; do
   [ ! -f "scripts/$opt.sh" ] || harness_scripts+=("$opt")
 done
@@ -27,7 +27,7 @@ check grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' VERSION
 check test -f LICENSE
 
 config_set() { scripts/harness-config.sh "$1" >/dev/null; }
-for key in BASE_BRANCH SETUP COORDINATOR_AGENT; do
+for key in BASE_BRANCH SETUP COORDINATOR_AGENT PROJECT_URL; do
   check config_set "$key"
 done
 
