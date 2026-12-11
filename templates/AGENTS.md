@@ -1,6 +1,6 @@
 # <프로젝트 이름>
 
-<프로젝트 소개 한두 줄.> 검증 명령: `<build, test, lint를 한 번에 실행하는 명령>`
+<프로젝트 소개 한두 줄.> 검증 명령: `<build, test, lint를 한 번에 실행하는 명령>` GitHub Project: `<새 Issue를 넣을 GitHub Project URL>`
 
 <!-- harness:begin -->
 ## Agent 지침
@@ -26,6 +26,8 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 
 - 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치에 직접 commit하거나 merge하지 않는다. push하지 않는다. PR, push, CI 단계는 `Skipped:` 한 줄로 넘기고 지금 브랜치에 commit한다. merge는 사람이 PR로 한다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
+- Issue를 쓰거나 고치기 전에 `.github/ISSUE-WRITING.md`를 읽고 따른다.
+- 범위 밖 작업을 찾으면 Issue를 직접 만들지 않는다. `.github/ISSUE-WRITING.md` 형식으로 Issue 초안을 써서 완료 보고의 "열린 질문"에 넣는다.
 
 ### 보고 규격
 
@@ -54,7 +56,7 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 - 결과: <검증 명령 결과, 남은 위험>
 - 기록: <추가하거나 갱신한 wiki, ADR 경로 | none>
 - pstack: <playbook, 읽은 스킬, subagent, 건너뛴 단계>
-- 열린 질문: <none | 목록>
+- 열린 질문: <none | 목록. 범위 밖 작업은 Issue 초안으로>
 ```
 
 ### 문서

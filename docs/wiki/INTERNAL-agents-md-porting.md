@@ -2,16 +2,16 @@
 title: 새 repo에 Agent 지침 적용하기
 issue: "INTERNAL"
 kind: guide
-paths: [templates/AGENTS.md, scripts/install-pstack.sh, scripts/check-docs.sh]
-updated: 2026-12-09
-sources: [INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
-related: [INTERNAL-orca-dev-environment]
+paths: [templates/AGENTS.md, templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, scripts/install-pstack.sh, scripts/check-docs.sh]
+updated: 2026-12-11
+sources: ["#8", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
+related: [INTERNAL-orca-dev-environment, 8-copy-issue-writing-rules]
 tags: [pstack, agents-md]
 ---
 
 # 새 repo에 지침 적용하기
 
-새 repo에는 `templates/AGENTS.md` 하나만 넣는다. pstack은 머신 전역에 한 번 설치하고 모든 repo가 함께 쓴다.
+새 repo에는 `templates/AGENTS.md`와 `templates/ISSUE-WRITING.md` 두 파일만 넣는다. pstack은 머신 전역에 한 번 설치하고 모든 repo가 함께 쓴다.
 
 ```mermaid
 flowchart LR
@@ -23,6 +23,7 @@ flowchart LR
     subgraph repo["새 repo"]
         A[AGENTS.md] -.->|"&lt;pstack&gt; 경로"| P
         CL["CLAUDE.md: @AGENTS.md"] --> A
+        A -.->|"Issue를 쓰기 전에 읽기"| IW[".github/ISSUE-WRITING.md"]
     end
 ```
 
@@ -47,13 +48,15 @@ scripts/install-pstack.sh <ref>    # 특정 commit이나 branch
 ## 2. 새 repo에 넣기
 
 1. `templates/AGENTS.md`를 대상 repo의 `AGENTS.md`로 복사한다.
-2. 맨 위 두 줄(프로젝트 이름, 소개, 검증 명령)만 채운다. `harness:begin`~`harness:end` 블록은 그대로 둔다.
-3. Claude Code도 쓰면 `CLAUDE.md`에 `@AGENTS.md` 한 줄을 넣는다. Codex는 `AGENTS.md`를 직접 읽는다.
-4. `docs/index.md`, `docs/ADR/README.md`, `docs/wiki/README.md`를 만든다. 목차 표만 있으면 된다.
-5. Agent가 Issue를 읽고 댓글을 남길 수 있게 `gh auth status`를 확인한다.
-6. 문서 규칙을 기계로 검사하려면 orca-agent-harness의 `scripts/check-docs.sh`를 복사해 검증 명령에 넣는다. 선택 사항이다.
+2. `templates/ISSUE-WRITING.md`를 대상 repo의 `.github/ISSUE-WRITING.md`로 복사한다. 내용은 고치지 않는다.
+3. `AGENTS.md` 맨 위 두 줄(프로젝트 이름, 소개, 검증 명령, GitHub Project URL)만 채운다. `harness:begin`~`harness:end` 블록은 그대로 둔다.
+4. 새 Issue를 넣을 GitHub Project가 없으면 만든다. Status 필드에 `Backlog` 값이 있어야 한다.
+5. Claude Code도 쓰면 `CLAUDE.md`에 `@AGENTS.md` 한 줄을 넣는다. Codex는 `AGENTS.md`를 직접 읽는다.
+6. `docs/index.md`, `docs/ADR/README.md`, `docs/wiki/README.md`를 만든다. 목차 표만 있으면 된다.
+7. Agent가 Issue를 읽고 댓글을 남길 수 있게 `gh auth status`를 확인한다.
+8. 문서 규칙을 기계로 검사하려면 orca-agent-harness의 `scripts/check-docs.sh`를 복사해 검증 명령에 넣는다. 선택 사항이다.
 
-블록을 갱신할 때는 orca-agent-harness의 `templates/AGENTS.md`에서 블록만 다시 복사한다.
+블록을 갱신할 때는 orca-agent-harness의 `templates/AGENTS.md`에서 블록만 다시 복사한다. `ISSUE-WRITING.md`는 `templates/ISSUE-WRITING.md` 파일 전체를 다시 복사한다.
 
 ## 3. orca-agent-harness에 두고 가는 것
 

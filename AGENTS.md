@@ -1,6 +1,6 @@
 # orca-agent-harness
 
-Orca 기반 Agent 개발 환경을 만들고 시험하는 repo다. 다른 repo에는 `templates/AGENTS.md`만 복사한다(`docs/wiki/INTERNAL-agents-md-porting.md`). 검증 명령: `scripts/verify.sh`
+Orca 기반 Agent 개발 환경을 만들고 시험하는 repo다. 다른 repo에는 두 파일만 복사한다. `templates/AGENTS.md`는 `AGENTS.md`로, `templates/ISSUE-WRITING.md`는 `.github/ISSUE-WRITING.md`로 간다(`docs/wiki/INTERNAL-agents-md-porting.md`). 검증 명령: `scripts/verify.sh`
 
 ## orca-agent-harness 개발 환경
 
@@ -8,6 +8,7 @@ Orca 기반 Agent 개발 환경을 만들고 시험하는 repo다. 다른 repo�
 
 - `scripts/dispatch-issue.sh <N>`이 GitHub Issue #N마다 Orca worktree와 Coordinator 세션 하나를 만든다. 설정은 `.harness/config`(`scripts/harness-config.sh <KEY>`)에 있다. 끝나면 `orca worktree set --worktree current --comment "issue #N: <status>"`로 상태를 남긴다.
 - Issue는 `.github/ISSUE_TEMPLATE/task.md` 형식(Problem, Acceptance Criteria, Constraints)으로 쓴다. dispatch가 이 형식을 검사한다.
+- GitHub Project: `https://github.com/users/ldc6721/projects/3`. 새 Issue는 이 Project에 넣는다(`.github/ISSUE-WRITING.md`).
 - Issue가 요구하지 않으면 `.harness/`, `.github/`, `scripts/`, `templates/`, 아래 harness 블록을 고치지 않는다.
 - pstack 전역 설치와 갱신은 `scripts/install-pstack.sh`로 한다.
 - 브랜치: `master`가 기본 브랜치다. 작업 브랜치는 `master`에서 만들고 PR로 merge한다. 릴리스는 `master`의 commit에 `v<VERSION>` 태그로 표시한다. 현재 버전은 `VERSION`에 있다.
@@ -36,6 +37,8 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 
 - 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치에 직접 commit하거나 merge하지 않는다. push하지 않는다. PR, push, CI 단계는 `Skipped:` 한 줄로 넘기고 지금 브랜치에 commit한다. merge는 사람이 PR로 한다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
+- Issue를 쓰거나 고치기 전에 `.github/ISSUE-WRITING.md`를 읽고 따른다.
+- 범위 밖 작업을 찾으면 Issue를 직접 만들지 않는다. `.github/ISSUE-WRITING.md` 형식으로 Issue 초안을 써서 완료 보고의 "열린 질문"에 넣는다.
 
 ### 보고 규격
 
@@ -64,7 +67,7 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 - 결과: <검증 명령 결과, 남은 위험>
 - 기록: <추가하거나 갱신한 wiki, ADR 경로 | none>
 - pstack: <playbook, 읽은 스킬, subagent, 건너뛴 단계>
-- 열린 질문: <none | 목록>
+- 열린 질문: <none | 목록. 범위 밖 작업은 Issue 초안으로>
 ```
 
 ### 문서
