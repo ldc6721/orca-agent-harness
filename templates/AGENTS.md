@@ -27,6 +27,7 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 ### 규칙
 
 - 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치에 직접 commit하거나 merge하지 않는다. 기본 브랜치에 push하지 않는다. force push하지 않는다. merge는 사람이 PR로 한다.
+- PR 제목, PR 본문, Issue 댓글(단계 보고, 완료 보고, 질문, 멈춘 이유 포함)은 한국어로 쓴다. 코드, 경로, 명령, 로그, 인용 원문은 그대로 둔다. commit 메시지는 이 규칙에 들지 않는다.
 - CI 단계는 `Skipped: <step>. <reason>.` 한 줄로 넘긴다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
 - Issue를 쓰거나 고치기 전에 `.github/ISSUE-WRITING.md`를 읽고 따른다.
@@ -41,7 +42,7 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 3. rebase 후 검증 명령을 다시 실행한다.
 4. rebase가 충돌하거나 rebase 후 검증이 실패하면 push하지 않는다. 충돌이면 `git rebase --abort`로 되돌린다. 그 단계를 `blocked`로 보고하고 멈춘다.
 5. 작업 브랜치를 push한다: `git push -u origin HEAD`.
-6. 기본 브랜치를 향하는 PR을 만든다: `gh pr create --base <base> --title <제목> --body-file <file>`. PR 본문에 `Closes #<N>`과 인수조건 결과를 넣는다.
+6. 기본 브랜치를 향하는 PR을 만든다: `gh pr create --base <base> --title <제목> --body-file <file>`. PR 제목과 본문은 한국어로 쓴다. commit 제목이 영어이면 그대로 PR 제목으로 쓰지 않고 한국어로 다시 쓴다. PR 본문에 `Closes #<N>`과 인수조건 결과를 넣는다.
 7. PR을 만들면 Issue의 Status를 `In review`로 바꾼다.
 
 - merge는 사람이 한다. 기본 브랜치에 push하지 않는다. force push하지 않는다.
