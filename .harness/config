@@ -1,3 +1,4 @@
 BASE_BRANCH=master
 SETUP=skip
 COORDINATOR_AGENT=claude
+PROJECT_URL=https://github.com/users/ldc6721/projects/3
