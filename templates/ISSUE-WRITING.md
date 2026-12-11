@@ -90,11 +90,14 @@ dispatch는 Issue를 Coordinator 세션에 맡기는 일이다. orca-agent-harne
 |---|---|---|
 | `Backlog` | Issue를 Project에 넣을 때 | Issue를 만든 사람이나 Agent |
 | `Ready` | 바로 시작해도 될 때 | 사람 |
-| `In progress` | 작업을 시작할 때 | dispatch 스크립트 또는 Coordinator |
+| `In progress` | 작업을 시작할 때, 사람이 `Blocked` Issue에 답했을 때 | dispatch 스크립트 또는 Coordinator. `Blocked`에서 되돌리는 것은 사람 |
 | `In review` | PR을 만들었을 때 | Coordinator |
+| `Blocked` | Coordinator가 `blocked`나 `needs-human`으로 멈추고 사람의 답을 기다릴 때 | Coordinator |
 | `Done` | PR이 merge되었을 때 | 사람 또는 GitHub Project workflow |
 
 - Coordinator는 Status가 `Ready`인 Issue만 시작한다. dispatch가 이미 `In progress`로 바꾼 Issue도 시작한다.
+- 시작을 거절할 때(Status가 `Ready`나 `In progress`가 아님)는 Status를 바꾸지 않는다. Coordinator는 Status가 `In progress`인 Issue만 `Blocked`로 바꾼다.
+- Coordinator는 `Blocked`를 다른 Status로 바꾸지 않는다. 사람이 답을 Issue 댓글로 남긴 뒤 `In progress`로 바꾼다.
 - 나중에 Status 변경에 bot이나 trigger를 붙인다. 그래서 Status는 작업 상태와 늘 맞아야 한다.
 
 ### `gh api graphql` 명령

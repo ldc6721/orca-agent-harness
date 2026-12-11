@@ -4,7 +4,7 @@ issue: "INTERNAL"
 kind: guide
 paths: [templates/AGENTS.md, templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, scripts/install-pstack.sh, scripts/check-docs.sh]
 updated: 2026-12-11
-sources: ["#8", "#12", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
+sources: ["#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
 related: [INTERNAL-orca-dev-environment, 8-copy-issue-writing-rules, 12-coordinator-opens-pr-from-ready-issues]
 tags: [pstack, agents-md]
 ---
@@ -50,7 +50,7 @@ scripts/install-pstack.sh <ref>    # 특정 commit이나 branch
 1. `templates/AGENTS.md`를 대상 repo의 `AGENTS.md`로 복사한다.
 2. `templates/ISSUE-WRITING.md`를 대상 repo의 `.github/ISSUE-WRITING.md`로 복사한다. 내용은 고치지 않는다.
 3. `AGENTS.md` 맨 위 두 줄(프로젝트 이름, 소개, 검증 명령, GitHub Project URL)만 채운다. `harness:begin`~`harness:end` 블록은 그대로 둔다.
-4. 새 Issue를 넣을 GitHub Project가 없으면 만든다. Status 필드에 `Backlog`, `Ready`, `In progress`, `In review`, `Done` 값이 있어야 한다. Status 흐름은 `ISSUE-WRITING.md`의 `## GitHub Project` 절에 있다.
+4. 새 Issue를 넣을 GitHub Project가 없으면 만든다. Status 필드에 `Backlog`, `Ready`, `In progress`, `In review`, `Blocked`, `Done` 값이 있어야 한다. `Blocked`는 Coordinator가 멈추고 사람의 답을 기다리는 Issue에 쓴다. 이미 Project가 있는데 `Blocked` 값이 없으면 Status 필드에 더한다. 그 값이 없으면 Coordinator가 Status를 `Blocked`로 바꾸지 못한다. Status 흐름은 `ISSUE-WRITING.md`의 `## GitHub Project` 절에 있다.
 5. Claude Code도 쓰면 `CLAUDE.md`에 `@AGENTS.md` 한 줄을 넣는다. Codex는 `AGENTS.md`를 직접 읽는다.
 6. `docs/index.md`, `docs/ADR/README.md`, `docs/wiki/README.md`를 만든다. 목차 표만 있으면 된다.
 7. `gh auth status`를 확인한다. Agent는 Issue를 읽고 댓글을 남기고, 작업 브랜치를 push하고, PR을 만들고, Project의 Status를 바꾼다. 그래서 repo push 권한과 `project` scope가 필요하다.
