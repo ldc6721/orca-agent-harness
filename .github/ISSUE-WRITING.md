@@ -1,0 +1,129 @@
+# Issue 작성 규칙
+
+사람과 Agent가 GitHub Issue를 쓰거나 고칠 때 이 규칙을 따른다. Coordinator는 Issue 하나를 맡아 처리하는 Agent 세션이다. Coordinator는 Issue 본문을 prompt로 읽고 혼자 작업한다. 본문이 모호하면 Coordinator가 추측하거나 범위를 넓힌다.
+
+## Issue 하나의 범위
+
+- Issue 하나는 Coordinator 세션 하나가 PR 하나로 끝낼 수 있는 크기다.
+- 아래 경우에는 Issue를 나눈다.
+  - 따로 merge해도 각각 쓸모가 있는 결과가 둘 이상이다.
+  - 한 부분의 결과를 보고 나서야 다른 부분을 정할 수 있다. 앞부분만 Issue로 쓰고, 뒷부분은 앞부분이 끝난 뒤 쓴다.
+- 다른 Issue가 먼저 끝나야 하면 `## Problem` 위에 `Depends on #N` 줄을 쓴다. 그런 Issue가 여럿이면 한 줄에 하나씩 쓴다.
+
+## 제목
+
+- 끝났을 때의 결과를 동사로 쓴다. 예: `Issue 작성 규칙 파일을 만들고 AGENTS.md에서 읽게 한다`
+- 60자 이하로 쓴다.
+- `feat:`, `[Bug]` 같은 분류 접두사를 쓰지 않는다.
+
+## 본문
+
+- 섹션 제목은 아래 영어 `##` 제목을 그대로 쓴다.
+- 본문은 한국어로 쓴다. 코드, 경로, 명령은 그대로 둔다.
+- 관련 파일과 링크는 `## Problem`이나 `## Constraints`에 쓴다. `## References` 같은 별도 섹션은 두지 않는다.
+
+### Problem (필수)
+
+- 지금 상태, 원하는 상태, 그 이유를 쓴다.
+- 해결 방법은 쓰지 않는다. 방법이 정해져 있으면 `## Constraints`에 쓴다.
+
+### Acceptance Criteria (필수)
+
+- 항목에 번호를 붙인다.
+- 항목 하나에 조건 하나를 쓴다.
+- Agent가 혼자 확인할 수 있는 조건을 쓴다. "잘 동작한다"처럼 판단이 갈리는 조건은 쓰지 않는다.
+- 할 수 있으면 확인 명령과 기대 결과를 쓴다. 예: "확인: `scripts/verify.sh`가 exit 0으로 끝난다."
+- 사람만 확인할 수 있는 항목은 앞에 `(human)`을 붙인다.
+
+### Constraints (선택)
+
+필요 없으면 섹션을 지운다. 아래 내용을 쓴다.
+
+- 하지 말아야 할 것
+- 정해진 방법. 예: 쓸 도구, 바꾸지 않을 인터페이스
+- 범위 밖(Non-Goals): 관련 있어 보이지만 이 Issue에서 하지 않는 것. 다른 Issue가 맡으면 그 번호를 쓴다.
+- 이 Issue가 허용하는 harness 경로. `AGENTS.md`가 Issue 허용 없이는 고치지 못하게 한 경로를 고쳐야 할 때 쓴다. orca-agent-harness에서는 `.harness/`, `.github/`, `scripts/`, `templates/`가 그 경로다.
+
+### 예시
+
+`Depends on` 줄과 `## Constraints`는 필요할 때만 쓴다.
+
+```markdown
+Depends on #<N>
+
+## Problem
+
+<지금 상태>. <원하는 상태>. <이유>.
+관련 파일: `<path>`
+
+## Acceptance Criteria
+
+1. <조건 하나>. 확인: `<명령>`이 <기대 결과>.
+2. `<검증 명령>`이 exit 0으로 끝난다.
+3. (human) <사람만 확인할 수 있는 조건>.
+
+## Constraints
+
+- <하지 말아야 할 것>
+- <정해진 방법>
+- 범위 밖(Non-Goals): <이 Issue에서 하지 않는 것>
+- 이 Issue는 `<harness 경로>`를 고치는 것을 허용한다.
+```
+
+## dispatch 전과 후
+
+dispatch는 Issue를 Coordinator 세션에 맡기는 일이다. orca-agent-harness에서는 `scripts/dispatch-issue.sh <N>`이 dispatch한다.
+
+- 열린 질문이 남은 Issue는 dispatch하지 않는다. 먼저 답을 정하고 본문에 반영한다.
+- dispatch 후 본문을 고치면 바꾼 내용을 Issue 댓글로 알린다.
+
+## GitHub Project
+
+- Project 위치는 각 repo의 `AGENTS.md`에 있다.
+- Issue를 만든 사람은 바로 그 Issue를 Project에 넣고 Status를 `Backlog`로 둔다.
+- Agent는 Issue의 Status를 `Backlog`에서 `Ready`로 옮기지 않는다.
+
+gh에 `gh project` 명령이 없으면 `gh api graphql`로 넣는다. 2026-12-11에 gh 2.4.0으로 orca-agent-harness #8을 Project 3의 `Backlog`에 넣어 이 방법을 확인했다. `<...>`는 실제 값으로 바꾼다.
+
+1. Project id, Status 필드 id, `Backlog` option id를 읽는다. 조직의 Project이면 `user`를 `organization`으로 바꾼다.
+
+   ```sh
+   gh api graphql -f owner=<owner> -F number=<project-number> -f query='
+   query($owner: String!, $number: Int!) {
+     user(login: $owner) {
+       projectV2(number: $number) {
+         id
+         field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
+       }
+     }
+   }'
+   ```
+
+2. Issue의 node id를 읽는다.
+
+   ```sh
+   gh issue view <N> --json id --jq .id
+   ```
+
+3. Issue를 Project에 넣는다. 출력이 item id다.
+
+   ```sh
+   gh api graphql -f project=<project-id> -f content=<issue-id> --jq .data.addProjectV2ItemById.item.id -f query='
+   mutation($project: ID!, $content: ID!) {
+     addProjectV2ItemById(input: {projectId: $project, contentId: $content}) { item { id } }
+   }'
+   ```
+
+4. Status를 `Backlog`로 둔다.
+
+   ```sh
+   gh api graphql -f project=<project-id> -f item=<item-id> -f field=<status-field-id> -f option=<backlog-option-id> -f query='
+   mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+     updateProjectV2ItemFieldValue(input: {projectId: $project, itemId: $item, fieldId: $field, value: {singleSelectOptionId: $option}}) { projectV2Item { id } }
+   }'
+   ```
+
+## 형식 검사
+
+- orca-agent-harness의 `scripts/check-issues.sh`는 `## Problem`과 `## Acceptance Criteria` 제목이 있는지만 검사한다. 나머지 규칙은 Issue를 쓰는 사람과 Agent가 지킨다.
+- GitHub Issue Forms(`.yml` 템플릿)는 쓰지 않는다. Forms는 섹션 제목을 `###`로 만들어서 `check-issues.sh`가 찾지 못한다. Markdown 템플릿 `.github/ISSUE_TEMPLATE/task.md`를 쓴다.
