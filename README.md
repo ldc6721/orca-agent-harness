@@ -18,19 +18,19 @@
 - **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, [pstack](https://github.com/cursor/plugins/tree/main/pstack)으로 작업하고, 단계마다 규격에 맞춘 보고를 Issue 댓글로 남깁니다.
 - **pstack 전역 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
 - **문서 규칙과 검사**: `docs/index.md`, `docs/ADR/`, `docs/wiki/` 구조와 frontmatter 스키마. `scripts/check-docs.sh`가 규칙을 검사합니다.
-- **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 Issue #N마다 Orca worktree와 Coordinator 세션을 만듭니다.
+- **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 GitHub Project Status가 `Ready`인 Issue #N마다 Orca worktree와 Coordinator 세션을 만들고 Status를 `In progress`로 바꿉니다. Coordinator는 작업을 마치면 rebase, 검증, push 후 PR을 만들고 Status를 `In review`로 바꿉니다.
 
 ## 동작 방식
 
 ```mermaid
 flowchart LR
-    I["GitHub Issue #N"] --> D["dispatch-issue.sh N<br/>(Orca worktree)"]
+    I["GitHub Issue #N<br/>Status Ready"] --> D["dispatch-issue.sh N<br/>(Orca worktree, In progress)"]
     D --> A["Agent 세션<br/>AGENTS.md 로드"]
     A --> R["요구사항 분석<br/>왜, 무엇을, 인수조건"]
     R --> W["관련 wiki 확인<br/>frontmatter paths"]
     W --> P["pstack poteto-mode<br/>playbook 단계"]
     P -->|단계마다| C["단계 보고<br/>Issue 댓글"]
-    P --> F["검증, commit<br/>완료 보고"]
+    P --> F["rebase, 검증, push<br/>PR, In review, 완료 보고"]
     F --> H["사람이 검토 후<br/>PR merge"]
 ```
 
@@ -39,7 +39,7 @@ flowchart LR
 | 도구 | 용도 | 확인한 버전 |
 |---|---|---|
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) 또는 [Codex CLI](https://github.com/openai/codex) | Agent | 2.1.337, 0.174.0 |
-| [GitHub CLI](https://cli.github.com/) (`gh auth login` 완료) | Issue 읽기, 댓글 보고 | 2.4.0 |
+| [GitHub CLI](https://cli.github.com/) (`gh auth login` 완료) | Issue 읽기, 댓글 보고, push와 PR, Project Status (`gh api graphql`) | 2.4.0 |
 | Orca | Issue마다 worktree와 세션 만들기 (선택) | 1.4.299 |
 | git, bash | 스크립트 | |
 
@@ -121,7 +121,10 @@ dispatch는 다음을 확인한 뒤 `BASE_BRANCH`에서 worktree `issue-42`를 �
 
 1. Issue가 OPEN 상태입니다.
 2. 본문에 `## Problem`과 `## Acceptance Criteria`가 있습니다.
-3. 하네스 파일이 `BASE_BRANCH`에 commit되어 있습니다.
+3. GitHub Project의 Status가 `Ready`입니다. `--dry-run`도 이것을 확인합니다.
+4. 하네스 파일이 `BASE_BRANCH`에 commit되어 있습니다.
+
+worktree를 만든 뒤 Status를 `In progress`로 바꿉니다. `--dry-run`은 Status를 바꾸지 않습니다. Status는 `scripts/issue-status.sh <N>`으로 읽고 `scripts/issue-status.sh <N> <Status>`로 바꿉니다.
 
 설정은 `.harness/config`에 있습니다.
 
@@ -130,6 +133,7 @@ dispatch는 다음을 확인한 뒤 `BASE_BRANCH`에서 worktree `issue-42`를 �
 | `BASE_BRANCH` | `master` | worktree를 만들 브랜치 |
 | `SETUP` | `skip` (`run`, `inherit`도 가능) | Orca repo setup 스크립트 실행 여부 |
 | `COORDINATOR_AGENT` | `claude` | 세션을 시작할 Agent |
+| `PROJECT_URL` | `https://github.com/users/ldc6721/projects/3` | Status를 읽고 바꿀 GitHub Project |
 
 ## 브랜치와 릴리스
 
@@ -166,6 +170,7 @@ gitGraph
 ├── scripts/
 │   ├── install-pstack.sh        pstack 전역 설치
 │   ├── dispatch-issue.sh        Issue → Orca worktree + 세션
+│   ├── issue-status.sh          Issue의 Project Status 읽기와 바꾸기
 │   ├── verify.sh                검증 명령 (harness-check 포함)
 │   ├── harness-check.sh         하네스 일관성 검사
 │   ├── check-docs.sh            문서 규칙 검사
