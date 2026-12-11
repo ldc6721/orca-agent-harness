@@ -36,6 +36,8 @@ block() { sed -n '/<!-- harness:begin -->/,/<!-- harness:end -->/p' "$1"; }
 block_matches() { [ -n "$(block templates/AGENTS.md)" ] && diff -q <(block AGENTS.md) <(block templates/AGENTS.md) >/dev/null; }
 check block_matches
 check grep -qx '@AGENTS.md' CLAUDE.md
+# .github/ISSUE-WRITING.md is a copy of templates/ISSUE-WRITING.md, the file other repos copy.
+check cmp -s templates/ISSUE-WRITING.md .github/ISSUE-WRITING.md
 
 # pstack is installed per user (scripts/install-pstack.sh), not in this repo.
 check test -f "$HOME/.agents/plugins/pstack/skills/poteto-mode/SKILL.md"
