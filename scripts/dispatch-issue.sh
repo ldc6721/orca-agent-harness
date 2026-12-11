@@ -3,11 +3,17 @@
 # Only an issue whose Project Status is Ready starts; dispatch then sets it to In progress.
 # Usage: scripts/dispatch-issue.sh <issue-number> [--dry-run]
 # --dry-run prints the commands and changes neither worktrees nor the Status.
+# Any other arguments (no arguments, an unknown option, three or more) print the usage
+# to stderr and exit 2 before gh, orca or the Status is touched.
 # Settings come from .harness/config (BASE_BRANCH, SETUP, COORDINATOR_AGENT, PROJECT_URL);
 # HARNESS_<KEY> in the environment overrides one for a single run.
 set -euo pipefail
 
-num=${1:?usage: dispatch-issue.sh <issue-number> [--dry-run]}
+case "$#:${2-}" in
+  1: | 2:--dry-run) ;;
+  *) echo "usage: scripts/dispatch-issue.sh <issue-number> [--dry-run]" >&2; exit 2 ;;
+esac
+num=$1
 dry=${2:-}
 [[ $num =~ ^[0-9]+$ ]] || { echo "issue number must be digits: $num" >&2; exit 1; }
 root=$(git rev-parse --show-toplevel)
