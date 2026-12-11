@@ -12,5 +12,6 @@ check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 
 check scripts/harness-check.sh
 check scripts/check-issues-test.sh
+check scripts/dispatch-issue-test.sh
 
 exit "$fail"
