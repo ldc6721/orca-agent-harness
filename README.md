@@ -65,14 +65,16 @@ scripts/install-pstack.sh
 
 ```sh
 cp templates/AGENTS.md /path/to/your-repo/AGENTS.md
+mkdir -p /path/to/your-repo/.github
+cp templates/ISSUE-WRITING.md /path/to/your-repo/.github/ISSUE-WRITING.md
 echo '@AGENTS.md' >> /path/to/your-repo/CLAUDE.md   # Claude Code를 쓸 때
 ```
 
-`AGENTS.md` 맨 위 두 줄에 프로젝트 이름, 소개, 검증 명령을 씁니다. `harness:begin`부터 `harness:end`까지의 블록은 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
+`AGENTS.md` 맨 위 두 줄에 프로젝트 이름, 소개, 검증 명령, 새 Issue를 넣을 GitHub Project URL을 씁니다. `AGENTS.md`의 `harness:begin`부터 `harness:end`까지의 블록과 `.github/ISSUE-WRITING.md`는 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
 
 ### 3. Issue를 Agent에게 맡기기
 
-Issue를 [task template](.github/ISSUE_TEMPLATE/task.md) 형식(Problem, Acceptance Criteria, Constraints)으로 씁니다. 그다음 Agent에게 Issue 번호를 줍니다.
+Issue는 [`.github/ISSUE-WRITING.md`](.github/ISSUE-WRITING.md)를 따라 씁니다. 형식은 Problem, Acceptance Criteria, Constraints입니다([task template](.github/ISSUE_TEMPLATE/task.md)). 만든 Issue는 바로 GitHub Project에 넣고 Status를 `Backlog`로 둡니다. 시작해도 될 때 사람이 Status를 `Ready`로 옮깁니다. Status 흐름과 `gh api graphql` 명령은 `.github/ISSUE-WRITING.md`의 `## GitHub Project` 절에 있습니다. 그다음 Agent에게 Issue 번호를 줍니다.
 
 ```text
 GitHub issue #42를 AGENTS.md에 따라 처리해.
@@ -164,8 +166,12 @@ gitGraph
 ├── AGENTS.md                    이 repo의 Agent 지침 (orca-agent-harness 절 + 범용 블록)
 ├── CLAUDE.md                    @AGENTS.md
 ├── VERSION                      현재 버전
-├── templates/AGENTS.md          다른 repo에 복사하는 범용 지침
-├── .github/ISSUE_TEMPLATE/      Issue 형식
+├── templates/
+│   ├── AGENTS.md                다른 repo의 AGENTS.md로 복사하는 범용 지침
+│   └── ISSUE-WRITING.md         다른 repo의 .github/ISSUE-WRITING.md로 복사하는 Issue 작성 규칙
+├── .github/
+│   ├── ISSUE-WRITING.md         이 repo의 Issue 작성 규칙 (templates/ISSUE-WRITING.md와 같다)
+│   └── ISSUE_TEMPLATE/          Issue 형식
 ├── .harness/config              dispatch 설정
 ├── scripts/
 │   ├── install-pstack.sh        pstack 전역 설치
