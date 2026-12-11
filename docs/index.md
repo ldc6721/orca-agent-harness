@@ -8,6 +8,7 @@
 |---|---|---|
 | [wiki/INTERNAL-orca-dev-environment.md](wiki/INTERNAL-orca-dev-environment.md) | wiki | orca-agent-harness Orca 개발 환경의 구성과 흐름 |
 | [wiki/INTERNAL-agents-md-porting.md](wiki/INTERNAL-agents-md-porting.md) | wiki | 새 repo에 Agent 지침 적용하기 |
+| [wiki/8-issue-writing-research.md](wiki/8-issue-writing-research.md) | wiki | Issue 작성 규칙을 정한 조사. Issue 템플릿, 설계 문서 템플릿, Copilot 문서 비교 |
 | [ADR/INTERNAL-local-issues-and-claude-coordinator.md](ADR/INTERNAL-local-issues-and-claude-coordinator.md) | ADR | 로컬 Issue 파일과 Claude Coordinator (대체됨) |
 | [ADR/INTERNAL-orca-workers-as-subagents.md](ADR/INTERNAL-orca-workers-as-subagents.md) | ADR | Orca Worker를 subagent로 사용 (대체됨) |
 | [ADR/INTERNAL-pstack-skills-ported-to-orca.md](ADR/INTERNAL-pstack-skills-ported-to-orca.md) | ADR | pstack 스킬 선별 이식 (대체됨) |
@@ -17,3 +18,4 @@
 | [ADR/INTERNAL-dispatch-from-github-issues.md](ADR/INTERNAL-dispatch-from-github-issues.md) | ADR | dispatch 입력을 GitHub Issue로 바꿈 |
 | [ADR/INTERNAL-stage-branch-and-versioning.md](ADR/INTERNAL-stage-branch-and-versioning.md) | ADR | stage 통합 브랜치, master 릴리스, VERSION (대체됨) |
 | [ADR/INTERNAL-trunk-based-branching-and-tags.md](ADR/INTERNAL-trunk-based-branching-and-tags.md) | ADR | master 하나와 작업 브랜치, 태그로 릴리스 |
+| [ADR/8-copy-issue-writing-rules.md](ADR/8-copy-issue-writing-rules.md) | ADR | Issue 작성 규칙 파일을 새 repo에도 복사 |

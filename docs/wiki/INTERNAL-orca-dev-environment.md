@@ -3,8 +3,8 @@ title: orca-agent-harness Orca 개발 환경
 issue: "INTERNAL"
 kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
-updated: 2026-12-09
-sources: ["#1", "#2", "#3", INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
+updated: 2026-12-11
+sources: ["#1", "#2", "#3", "#8", INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
 related: [INTERNAL-agents-md-porting]
 tags: [orca, harness, pstack]
 ---
@@ -15,7 +15,7 @@ tags: [orca, harness, pstack]
 
 | 구성 요소 | 위치 | 역할 |
 |---|---|---|
-| Issue | GitHub Issue (`ldc6721/orca-agent-harness`), 형식은 `.github/ISSUE_TEMPLATE/task.md` | Problem, Acceptance Criteria, Constraints. 단계 보고와 완료 보고는 Issue 댓글로 남는다. #1, #2는 예전 로컬 `issues/` 파일을 옮긴 것이다 |
+| Issue | GitHub Issue (`ldc6721/orca-agent-harness`), 형식은 `.github/ISSUE_TEMPLATE/task.md`, 작성 규칙은 `.github/ISSUE-WRITING.md` | Problem, Acceptance Criteria, Constraints. 새 Issue는 GitHub Project 3에 Status `Backlog`로 넣는다. 단계 보고와 완료 보고는 Issue 댓글로 남는다. #1, #2는 예전 로컬 `issues/` 파일을 옮긴 것이다 |
 | 브랜치와 버전 | `master`(기본), 작업 브랜치, 태그 `v<VERSION>`, `VERSION` | 작업 브랜치는 `master`에서 만들고 PR로 merge. 릴리스는 태그로 표시. 브랜치 보호는 없고 약속으로 지킴 |
 | 하네스 설정 | `.harness/config`, `scripts/harness-config.sh <KEY>` | `BASE_BRANCH`(지금 `master`), `SETUP`(run, skip, inherit), `COORDINATOR_AGENT`. 환경변수 `HARNESS_<KEY>`로 한 번만 바꿀 수 있음 |
 | Agent 지침 | `AGENTS.md`의 `harness:begin`~`harness:end` 블록 (`CLAUDE.md`가 `@AGENTS.md`로 가져와 자동 로드) | 작업 흐름(GitHub Issue 분석), pstack 사용 방법, 규칙, 보고 규격(단계 보고, 완료 보고), 문서 규칙과 frontmatter 스키마. 원본은 새 repo에 복사하는 `templates/AGENTS.md`. 블록 밖 orca-agent-harness 절은 로컬 Issue 파일, dispatch, Orca 상태 comment |

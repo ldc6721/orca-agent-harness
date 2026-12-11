@@ -13,3 +13,4 @@
 | [INTERNAL-dispatch-from-github-issues](INTERNAL-dispatch-from-github-issues.md) | dispatch 입력을 GitHub Issue로 바꿈 | 2026-12-09 | |
 | [INTERNAL-stage-branch-and-versioning](INTERNAL-stage-branch-and-versioning.md) | stage 통합 브랜치, master 릴리스 브랜치, VERSION | 2026-12-09 | INTERNAL-trunk-based-branching-and-tags |
 | [INTERNAL-trunk-based-branching-and-tags](INTERNAL-trunk-based-branching-and-tags.md) | master 하나와 작업 브랜치, 태그로 릴리스 | 2026-12-09 | |
+| [8-copy-issue-writing-rules](8-copy-issue-writing-rules.md) | Issue 작성 규칙 파일을 새 repo에도 복사 | 2026-12-11 | |
