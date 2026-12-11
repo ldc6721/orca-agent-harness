@@ -96,7 +96,7 @@ dispatch는 Issue를 Coordinator 세션에 맡기는 일이다. orca-agent-harne
 | `Done` | PR이 merge되었을 때 | 사람 또는 GitHub Project workflow |
 
 - Coordinator는 Status가 `Ready`인 Issue만 시작한다. dispatch가 이미 `In progress`로 바꾼 Issue도 시작한다.
-- 시작을 거절할 때(Status가 `Ready`나 `In progress`가 아님)는 Status를 바꾸지 않는다.
+- 시작을 거절할 때(Status가 `Ready`나 `In progress`가 아님)는 Status를 바꾸지 않는다. Coordinator는 Status가 `In progress`인 Issue만 `Blocked`로 바꾼다.
 - Coordinator는 `Blocked`를 다른 Status로 바꾸지 않는다. 사람이 답을 Issue 댓글로 남긴 뒤 `In progress`로 바꾼다.
 - 나중에 Status 변경에 bot이나 trigger를 붙인다. 그래서 Status는 작업 상태와 늘 맞아야 한다.
 

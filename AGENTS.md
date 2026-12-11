@@ -30,11 +30,11 @@ Issue 없이 시작한 작업은 키를 `INTERNAL`로 하고, 보고는 응답�
 
 ### 멈출 때와 다시 시작할 때
 
-- Coordinator가 `blocked`나 `needs-human`으로 멈추면 그 보고를 Issue 댓글로 남긴다. 그다음 Status를 `Blocked`로 바꾼다. 아래 경우가 모두 여기에 든다.
+- Coordinator가 `blocked`나 `needs-human`으로 멈추면 그 보고를 Issue 댓글로 남긴다. 그다음 Status가 `In progress`이면 `Blocked`로 바꾼다. 아래 경우가 모두 여기에 든다.
   - Issue가 모호해서 질문을 남기고 멈출 때(작업 흐름 1단계)
   - rebase 충돌이나 검증 실패로 멈출 때(PR과 Status 4단계)
   - 사람의 결정이 필요한 단계 보고를 남기고 멈출 때
-- 작업 흐름 2단계에서 시작하지 않을 때는 Status를 바꾸지 않는다. Coordinator가 아직 그 Issue를 맡지 않았기 때문이다.
+- Status가 `In progress`가 아니면 멈출 때 Status를 바꾸지 않는다. 작업 흐름 2단계에서 시작하지 않을 때, 1단계에서 질문을 남겼는데 Status가 `Backlog`, `In review`, `Done` 등일 때가 여기에 든다. Coordinator가 그 Issue를 맡지 않았거나 이미 끝냈기 때문이다.
 - Coordinator는 `Blocked`를 다른 Status로 바꾸지 않는다. 사람이 답을 Issue 댓글로 남기고 Status를 `In progress`로 되돌린다.
 - 다시 시작할 때 Coordinator는 Status가 `In progress`인지 확인한다. `In progress`가 아니면 이어서 일하지 않고 Status도 바꾸지 않는다. `In progress`이면 멈춘 뒤 달린 새 댓글을 읽고 멈춘 단계부터 이어서 일한다.
 
