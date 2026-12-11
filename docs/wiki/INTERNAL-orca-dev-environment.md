@@ -4,7 +4,7 @@ issue: "INTERNAL"
 kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
 updated: 2026-12-11
-sources: ["#1", "#2", "#3", "#8", "#10", "#12", "#14", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
+sources: ["#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
 related: [INTERNAL-agents-md-porting]
 tags: [orca, harness, pstack]
 ---
@@ -18,7 +18,7 @@ tags: [orca, harness, pstack]
 | Issue | GitHub Issue (`ldc6721/orca-agent-harness`), 형식은 `.github/ISSUE_TEMPLATE/task.md`, 작성 규칙은 `.github/ISSUE-WRITING.md` | Problem, Acceptance Criteria, Constraints. 새 Issue는 GitHub Project 3에 Status `Backlog`로 넣는다. Status는 `Backlog` → `Ready`(사람) → `In progress`(dispatch 또는 Coordinator) → `In review`(Coordinator가 PR 생성 후) → `Done`(사람 또는 Project workflow)으로 간다. 단계 보고와 완료 보고는 Issue 댓글로 남는다. #1, #2는 예전 로컬 `issues/` 파일을 옮긴 것이다 |
 | 브랜치와 버전 | `master`(기본), 작업 브랜치, 태그 `v<VERSION>`, `VERSION` | 작업 브랜치는 `master`에서 만든다. Coordinator가 `origin/master`에 rebase하고 push해서 PR을 만든다. merge는 사람이 한다. 릴리스는 태그로 표시. 브랜치 보호는 없고 약속으로 지킴 |
 | 하네스 설정 | `.harness/config`, `scripts/harness-config.sh <KEY>` | `BASE_BRANCH`(지금 `master`), `SETUP`(run, skip, inherit), `COORDINATOR_AGENT`, `PROJECT_URL`(Status를 읽고 바꿀 GitHub Project). 환경변수 `HARNESS_<KEY>`로 한 번만 바꿀 수 있음 |
-| Agent 지침 | `AGENTS.md`의 `harness:begin`~`harness:end` 블록 (`CLAUDE.md`가 `@AGENTS.md`로 가져와 자동 로드) | 작업 흐름(GitHub Issue 분석, Status 확인), pstack 사용 방법, 규칙, PR과 Status, gh 2.4.0 대체 명령, 보고 규격(단계 보고, 완료 보고), 문서 규칙과 frontmatter 스키마. 원본은 새 repo에 복사하는 `templates/AGENTS.md`. 블록 밖 orca-agent-harness 절은 dispatch, Orca 상태 comment, `issue-status.sh` |
+| Agent 지침 | `AGENTS.md`의 `harness:begin`~`harness:end` 블록 (`CLAUDE.md`가 `@AGENTS.md`로 가져와 자동 로드) | 작업 흐름(GitHub Issue 분석, Status 확인), pstack 사용 방법, 규칙, 언어 규칙(PR과 Issue 댓글은 한국어), PR과 Status, gh 2.4.0 대체 명령, 보고 규격(단계 보고, 완료 보고), 문서 규칙과 frontmatter 스키마. 원본은 새 repo에 복사하는 `templates/AGENTS.md`. 블록 밖 orca-agent-harness 절은 dispatch, Orca 상태 comment, `issue-status.sh` |
 | pstack | 머신 전역 `~/.agents/plugins/pstack` (repo 밖) | `scripts/install-pstack.sh`로 설치. Codex는 `~/.agents/skills` 링크, Claude Code는 user 플러그인 `pstack@agents-local`. [INTERNAL-agents-md-porting](INTERNAL-agents-md-porting.md) |
 | Dispatch | `scripts/dispatch-issue.sh <N> [--dry-run]` | 인자가 `<N>` 또는 `<N> --dry-run`이 아니면(인자 없음, 모르는 옵션, 세 개 이상) usage를 stderr에 쓰고 `gh`, `orca`를 부르기 전에 exit 2 (#14). 그다음 GitHub Issue #N이 OPEN인지, 본문이 `check-issues.sh`를 통과하는지, Project Status가 `Ready`인지, 하네스 파일이 `BASE_BRANCH`에 commit되어 있는지 확인한다. 하나라도 아니면 worktree를 만들지 않고 exit 1. 그다음 `BASE_BRANCH`에서 Orca worktree `issue-N`을 만들고(`--issue N`으로 연결) `COORDINATOR_AGENT`를 `SETUP` 정책으로 실행한 뒤 Status를 `In progress`로 바꾼다. `--dry-run`은 Status 검사까지 하고 Status를 바꾸지 않는다 |
 | Status | `scripts/issue-status.sh <N> [<Status>]` | `PROJECT_URL` Project에서 Issue #N의 Status를 출력하거나 바꾼다. `gh api graphql` 질의 한 번으로 item, 필드, option id를 읽는다. Project에 없거나 없는 Status 이름이면 exit 1. 이미 그 Status이면 바꾸지 않는다 |
