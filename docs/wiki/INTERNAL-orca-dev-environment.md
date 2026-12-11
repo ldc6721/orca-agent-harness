@@ -4,7 +4,7 @@ issue: "INTERNAL"
 kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
 updated: 2026-12-11
-sources: ["#1", "#2", "#3", "#8", "#12", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
+sources: ["#1", "#2", "#3", "#8", "#10", "#12", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema]
 related: [INTERNAL-agents-md-porting]
 tags: [orca, harness, pstack]
 ---
@@ -23,7 +23,7 @@ tags: [orca, harness, pstack]
 | Dispatch | `scripts/dispatch-issue.sh <N>` | GitHub Issue #N이 OPEN인지, 본문이 `check-issues.sh`를 통과하는지, Project Status가 `Ready`인지, 하네스 파일이 `BASE_BRANCH`에 commit되어 있는지 확인한다. 하나라도 아니면 worktree를 만들지 않고 exit 1. 그다음 `BASE_BRANCH`에서 Orca worktree `issue-N`을 만들고(`--issue N`으로 연결) `COORDINATOR_AGENT`를 `SETUP` 정책으로 실행한 뒤 Status를 `In progress`로 바꾼다. `--dry-run`은 Status 검사까지 하고 Status를 바꾸지 않는다 |
 | Status | `scripts/issue-status.sh <N> [<Status>]` | `PROJECT_URL` Project에서 Issue #N의 Status를 출력하거나 바꾼다. `gh api graphql` 질의 한 번으로 item, 필드, option id를 읽는다. Project에 없거나 없는 Status 이름이면 exit 1. 이미 그 Status이면 바꾸지 않는다 |
 | 검증 | `scripts/verify.sh` | 프로젝트 검사(orca-agent-harness에는 아직 없음) 다음에 `harness-check.sh`와 `check-issues-test.sh`를 실행. Coordinator와 사람이 같은 명령을 씀 |
-| 하네스 검사 | `scripts/harness-check.sh` | 하네스 스크립트(`issue-status.sh` 포함)의 실행 권한과 문법, 설정 키(`PROJECT_URL` 포함), AGENTS.md 블록이 `templates/AGENTS.md` 블록과 같은지, `@AGENTS.md`, 전역 pstack 설치, Issue template 형식, `docs/`가 있으면 문서 규칙 |
+| 하네스 검사 | `scripts/harness-check.sh` | 하네스 스크립트(`issue-status.sh` 포함)의 실행 권한과 문법, 설정 키(`PROJECT_URL` 포함), AGENTS.md 블록이 `templates/AGENTS.md` 블록과 같은지, `@AGENTS.md`, `.github/ISSUE-WRITING.md`가 `templates/ISSUE-WRITING.md`와 같은지, 전역 pstack 설치, Issue template 형식, `docs/`가 있으면 문서 규칙 |
 | 문서 규칙 검사 | `scripts/check-docs.sh [docs-dir]` | `docs/index.md`와 폴더 README가 있는지, 파일 이름 `<KEY>-<kebab-subject>.md`, 필수 frontmatter 필드, `issue`가 파일 키와 같은지, wiki `kind` 값, 두 목차에 모두 실렸는지. 새 repo에는 선택으로 복사 |
 | Issue 형식 검사 | `scripts/check-issues.sh <dir | file.md>` | `## Problem`, `## Acceptance Criteria`가 있는지 검사. code fence와 HTML 주석 안의 heading은 세지 않는다. dispatch가 Issue 본문에, `harness-check.sh`가 Issue template에 실행. 회귀 검사는 `scripts/check-issues-test.sh` (#1, #2, #3) |
 

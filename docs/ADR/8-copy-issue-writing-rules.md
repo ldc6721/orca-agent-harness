@@ -27,7 +27,7 @@ GitHub Issue를 쓰는 규칙이 없었다. `.github/ISSUE_TEMPLATE/task.md`의 
 
 ## Consequences
 
-- 두 `ISSUE-WRITING.md`가 같은지 자동으로 검사하지 않는다. `scripts/harness-check.sh`에 검사를 넣는 일은 `scripts/` 변경이라 #8 범위 밖이다. 지금은 `diff templates/ISSUE-WRITING.md .github/ISSUE-WRITING.md`를 직접 실행해 확인한다.
+- `scripts/harness-check.sh`가 `cmp`로 두 `ISSUE-WRITING.md`가 같은지 검사한다. 다르면 `FAIL` 줄을 출력하고 exit 1로 끝난다(#10).
 - 다른 repo의 `.github/ISSUE-WRITING.md`를 갱신하려면 `templates/ISSUE-WRITING.md` 파일 전체를 다시 복사한다.
 - `ISSUE-WRITING.md`는 orca-agent-harness의 `scripts/dispatch-issue.sh`와 `scripts/check-issues.sh`를 예로 든다. 다른 repo에는 이 스크립트가 없을 수 있다.
 - Status 변경을 자동화하는 bot, trigger, GitHub Actions와 Issue를 Project에 넣는 스크립트는 없다. bot 시험 결과를 보고 다른 Issue에서 정한다.
