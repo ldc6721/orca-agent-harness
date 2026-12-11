@@ -75,6 +75,7 @@ Depends on #<N>
 dispatch는 Issue를 Coordinator 세션에 맡기는 일이다. orca-agent-harness에서는 `scripts/dispatch-issue.sh <N>`이 dispatch한다.
 
 - 열린 질문이 남은 Issue는 dispatch하지 않는다. 먼저 답을 정하고 본문에 반영한다.
+- Status가 `Ready`가 아닌 Issue는 dispatch하지 않는다. orca-agent-harness의 dispatch 스크립트는 이것을 검사한다.
 - dispatch 후 본문을 고치면 바꾼 내용을 Issue 댓글로 알린다.
 
 ## GitHub Project
@@ -83,9 +84,26 @@ dispatch는 Issue를 Coordinator 세션에 맡기는 일이다. orca-agent-harne
 - Issue를 만든 사람은 바로 그 Issue를 Project에 넣고 Status를 `Backlog`로 둔다.
 - Agent는 Issue의 Status를 `Backlog`에서 `Ready`로 옮기지 않는다.
 
-gh에 `gh project` 명령이 없으면 `gh api graphql`로 넣는다. 2026-12-11에 gh 2.4.0으로 orca-agent-harness #8을 Project 3의 `Backlog`에 넣어 이 방법을 확인했다. `<...>`는 실제 값으로 바꾼다.
+### Status 흐름
 
-1. Project id, Status 필드 id, `Backlog` option id를 읽는다. 조직의 Project이면 `user`를 `organization`으로 바꾼다.
+| Status | 바꾸는 때 | 바꾸는 쪽 |
+|---|---|---|
+| `Backlog` | Issue를 Project에 넣을 때 | Issue를 만든 사람이나 Agent |
+| `Ready` | 바로 시작해도 될 때 | 사람 |
+| `In progress` | 작업을 시작할 때 | dispatch 스크립트 또는 Coordinator |
+| `In review` | PR을 만들었을 때 | Coordinator |
+| `Done` | PR이 merge되었을 때 | 사람 또는 GitHub Project workflow |
+
+- Coordinator는 Status가 `Ready`인 Issue만 시작한다. dispatch가 이미 `In progress`로 바꾼 Issue도 시작한다.
+- 나중에 Status 변경에 bot이나 trigger를 붙인다. 그래서 Status는 작업 상태와 늘 맞아야 한다.
+
+### `gh api graphql` 명령
+
+gh에 `gh project` 명령이 없으면 `gh api graphql`로 다룬다. 2026-12-11에 gh 2.4.0으로 orca-agent-harness #8을 Project 3의 `Backlog`에 넣어 이 방법을 확인했다. `<...>`는 실제 값으로 바꾼다. orca-agent-harness에서는 `scripts/issue-status.sh`가 아래 읽기와 바꾸기를 한다.
+
+Issue를 Project에 넣는다.
+
+1. Project id, Status 필드 id, Status 값마다의 option id를 읽는다. 조직의 Project이면 `user`를 `organization`으로 바꾼다.
 
    ```sh
    gh api graphql -f owner=<owner> -F number=<project-number> -f query='
@@ -114,14 +132,35 @@ gh에 `gh project` 명령이 없으면 `gh api graphql`로 넣는다. 2026-12-11
    }'
    ```
 
-4. Status를 `Backlog`로 둔다.
+4. Status를 `Backlog`로 둔다. 아래 "Status를 바꾼다"의 명령에 `Backlog`의 option id를 넣는다.
 
-   ```sh
-   gh api graphql -f project=<project-id> -f item=<item-id> -f field=<status-field-id> -f option=<backlog-option-id> -f query='
-   mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
-     updateProjectV2ItemFieldValue(input: {projectId: $project, itemId: $item, fieldId: $field, value: {singleSelectOptionId: $option}}) { projectV2Item { id } }
-   }'
-   ```
+Issue의 지금 Status를 읽는다. Issue가 들어 있는 Project마다 item id, Project id, Project URL, Status 필드와 option id, 지금 Status가 나온다. Project URL이 `AGENTS.md`의 Project와 같은 항목을 쓴다. 항목이 없으면 Issue가 그 Project에 없다.
+
+```sh
+gh api graphql -f owner=<owner> -f name=<repo> -F number=<N> -f query='
+query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    issue(number: $number) {
+      projectItems(first: 20) {
+        nodes {
+          id
+          project { id url field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } } }
+          fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+        }
+      }
+    }
+  }
+}'
+```
+
+Status를 바꾼다. `<option-id>`는 바꿀 Status(`Backlog`, `In progress`, `In review` 등)의 option id다. 위 읽기 명령의 출력에 있다.
+
+```sh
+gh api graphql -f project=<project-id> -f item=<item-id> -f field=<status-field-id> -f option=<option-id> -f query='
+mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+  updateProjectV2ItemFieldValue(input: {projectId: $project, itemId: $item, fieldId: $field, value: {singleSelectOptionId: $option}}) { projectV2Item { id } }
+}'
+```
 
 ## 형식 검사
 
