@@ -23,3 +23,4 @@
 | [ADR/22-report-at-four-points.md](ADR/22-report-at-four-points.md) | ADR | 보고를 계획, 구현, 테스트, 최종 리뷰 네 번으로 나누고 큰 틀만 쓴다 |
 | [ADR/24-split-reports-into-fixed-elements.md](ADR/24-split-reports-into-fixed-elements.md) | ADR | 보고를 정해진 요소로 나누고 빈 요소는 뺀다 |
 | [ADR/26-set-issue-metadata-at-creation.md](ADR/26-set-issue-metadata-at-creation.md) | ADR | Issue를 만들 때 담당자, type, label, milestone, 관계를 정한다 |
+| [ADR/27-user-skill.md](ADR/27-user-skill.md) | ADR | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 |
