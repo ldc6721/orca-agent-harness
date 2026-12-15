@@ -26,3 +26,4 @@
 | [ADR/27-user-skill.md](ADR/27-user-skill.md) | ADR | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 |
 | [ADR/30-dispatch-requesting-agent.md](ADR/30-dispatch-requesting-agent.md) | ADR | dispatch를 실행한 Agent와 같은 종류의 Coordinator를 시작한다 |
 | [ADR/31-external-issue-scheduling.md](ADR/31-external-issue-scheduling.md) | ADR | 작업 일정과 GitHub Project 관리를 외부에 맡긴다 |
+| [ADR/33-dispatch-session-settings.md](ADR/33-dispatch-session-settings.md) | ADR | 같은 Agent로 dispatch할 때 현재 세션의 모델과 effort를 상속한다 |

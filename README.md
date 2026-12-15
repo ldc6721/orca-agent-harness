@@ -43,6 +43,7 @@ flowchart LR
 | [GitHub CLI](https://cli.github.com/) (`gh auth login` 완료) | Issue 읽기, 댓글 보고, push와 PR | 2.4.0 |
 | Orca | Issue마다 worktree와 세션 만들기 (선택) | 1.4.299 |
 | git, bash | 스크립트 | |
+| jq | dispatch의 세션 값 상속, dispatch 테스트 | |
 
 ## 빠른 시작
 
@@ -160,7 +161,7 @@ dispatch는 다음을 확인한 뒤 `BASE_BRANCH`에서 worktree `issue-42`를 �
 
 `--dry-run`은 같은 검사를 실행하고 Orca 명령을 출력합니다.
 
-dispatch를 실행한 Agent와 같은 종류의 Coordinator가 시작됩니다. Codex에서 실행하면 Codex가, Claude Code에서 실행하면 Claude Code가 Issue를 맡습니다. 대화 이력과 모델은 이어받지 않습니다. Agent는 아래 순서로 정합니다.
+dispatch는 새 대화에서 Coordinator를 시작합니다. Agent는 아래 순서로 정합니다.
 
 1. 환경변수 `HARNESS_COORDINATOR_AGENT`의 값
 2. dispatch를 실행한 Agent. 셸에 `CODEX_THREAD_ID`가 있으면 `codex`, `CLAUDECODE`가 있으면 `claude`
@@ -171,6 +172,28 @@ Agent를 직접 지정하려면 환경변수를 붙입니다. `--dry-run`이 출
 ```sh
 HARNESS_COORDINATOR_AGENT=codex scripts/dispatch-issue.sh 42 --dry-run
 HARNESS_COORDINATOR_AGENT=codex scripts/dispatch-issue.sh 42
+```
+
+### 모델과 effort
+
+요청 Agent와 최종 Coordinator가 같은 종류이면, dispatch는 현재 세션에서 확인한 모델과 effort를 각각 `--model`, `--effort`로 전달합니다.
+
+| 요청 Agent | 현재 세션에서 확인하는 방법 | dispatch가 읽는 기록 |
+|---|---|---|
+| Codex | 세션에서 `/status`를 실행합니다. | `CODEX_THREAD_ID`와 일치하는 `$CODEX_HOME/sessions/` 아래 rollout의 마지막 `turn_context`에서 `model`과 `effort`를 읽습니다. `CODEX_HOME`의 기본 경로는 `~/.codex`입니다. |
+| Claude Code | 세션에서 `/model`을 열어 현재 모델을 확인하고 `/effort status`로 effort를 확인합니다. | `CLAUDE_CODE_SESSION_ID`와 일치하는 `$CLAUDE_CONFIG_DIR/projects/` 아래 transcript의 마지막 본 대화 모델 응답에서 모델과 `effort`를 읽습니다. `CLAUDE_CONFIG_DIR`의 기본 경로는 `~/.claude`입니다. |
+
+상속에는 `jq`와 읽을 수 있는 로컬 세션 기록이 필요합니다. 기록을 저장하지 않는 세션, 세션 ID나 필드를 제공하지 않는 버전, 변경한 값이 아직 기록되지 않은 경우에는 기록에서 확인할 수 있는 값만 상속합니다. Claude Code의 effort는 마지막 본 대화 응답에 기록된 값이므로 응답 단위로 적용한 effort가 반영될 수 있습니다. [Codex turn context](https://github.com/openai/codex/blob/main/codex-rs/core/src/session/step_context.rs) · [Claude Code 세션 환경변수](https://code.claude.com/docs/en/env-vars) · [Claude Code 모델과 effort](https://code.claude.com/docs/en/model-config)
+
+`HARNESS_COORDINATOR_MODEL`과 `HARNESS_COORDINATOR_EFFORT`에 지정한 값이 해당 항목에서 우선합니다. 빈 값은 미지정으로 처리합니다. Agent 종류가 다르거나 요청 Agent를 식별할 수 없으면 명시한 값만 전달합니다. 그 외에도 확인할 수 없는 항목은 옵션에서 빠지고 Orca가 대상 Agent의 기본 설정을 사용합니다. CLI 설정 파일의 기본값은 읽지 않습니다.
+
+```sh
+HARNESS_COORDINATOR_AGENT=codex HARNESS_COORDINATOR_MODEL=gpt-6.2-sol \
+  HARNESS_COORDINATOR_EFFORT=high scripts/dispatch-issue.sh 42 --dry-run
+
+# Codex에서 Claude Code를 선택하고 effort만 지정
+HARNESS_COORDINATOR_AGENT=claude HARNESS_COORDINATOR_EFFORT=high \
+  scripts/dispatch-issue.sh 42
 ```
 
 설정은 `.harness/config`에 있습니다.

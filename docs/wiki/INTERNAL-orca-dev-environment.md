@@ -5,7 +5,7 @@ kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
 updated: 2026-12-15
 sources: ["#31", "#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", "#20", "#22", "#24", "#26", "#30", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 22-report-at-four-points, 24-split-reports-into-fixed-elements, 26-set-issue-metadata-at-creation, 30-dispatch-requesting-agent]
-related: [INTERNAL-agents-md-porting, 31-external-issue-scheduling]
+related: [INTERNAL-agents-md-porting, 31-external-issue-scheduling, 33-dispatch-session-settings]
 tags: [orca, harness, pstack]
 ---
 
@@ -25,6 +25,10 @@ tags: [orca, harness, pstack]
 | 하네스 검사 | `scripts/harness-check.sh` | 하네스 스크립트의 실행 권한과 문법, dispatch 설정 키, AGENTS.md 블록이 `templates/AGENTS.md` 블록과 같은지, `@AGENTS.md`, `.github/ISSUE-WRITING.md`가 `templates/ISSUE-WRITING.md`와 같은지, 전역 pstack 설치, Issue template 형식, `docs/`가 있으면 문서 규칙 |
 | 문서 규칙 검사 | `scripts/check-docs.sh [docs-dir]` | `docs/index.md`와 폴더 README가 있는지, 파일 이름 `<KEY>-<kebab-subject>.md`, 필수 frontmatter 필드, `issue`가 파일 키와 같은지, wiki `kind` 값, 두 목차에 모두 실렸는지. 새 repo에는 선택으로 복사 |
 | Issue 형식 검사 | `scripts/check-issues.sh <dir | file.md>` | `## Problem`, `## Acceptance Criteria`가 있는지 검사. code fence와 HTML 주석 안의 heading은 세지 않는다. dispatch가 Issue 본문에, `harness-check.sh`가 Issue template에 실행. 회귀 검사는 `scripts/check-issues-test.sh` (#1, #2, #3) |
+
+### Coordinator의 모델과 effort
+
+dispatch는 요청 Agent와 최종 Coordinator가 같을 때 현재 세션 기록을 읽는다. 각 항목에서 환경변수로 명시한 값이 상속 값에 우선한다. 값이 없는 항목은 Orca 인자에서 생략한다. 실제 실행과 `--dry-run`은 같은 인자 배열을 사용한다. [사용 방법](../../README.md#모델과-effort) · [결정 기록](../ADR/33-dispatch-session-settings.md)
 
 ### `check-issues.sh`의 heading 해석
 

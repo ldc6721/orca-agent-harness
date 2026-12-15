@@ -8,7 +8,37 @@
 # HARNESS_<KEY> in the environment overrides one for a single run.
 # The Coordinator is the kind of Agent that runs this script, Codex or Claude Code.
 # HARNESS_COORDINATOR_AGENT overrides that; COORDINATOR_AGENT applies when the Agent is unknown.
+# HARNESS_COORDINATOR_MODEL and HARNESS_COORDINATOR_EFFORT override session settings.
 set -euo pipefail
+
+session_settings() {
+  local kind=$1 id
+  local -a logs
+  case "$kind" in
+    codex) id=${CODEX_THREAD_ID:-} ;;
+    claude) id=${CLAUDE_CODE_SESSION_ID:-} ;;
+  esac
+  [[ $id =~ ^[[:alnum:]_-]+$ ]] || return 0
+  command -v jq >/dev/null || return 0
+
+  case "$kind" in
+    codex) logs=("${CODEX_HOME:-$HOME/.codex}"/sessions/*/*/*/rollout-*-"$id".jsonl) ;;
+    claude) logs=("${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$id".jsonl) ;;
+  esac
+  [[ ${#logs[@]} -eq 1 && -f ${logs[0]} && -r ${logs[0]} ]] || return 0
+
+  jq -Rnr --arg kind "$kind" '
+    def option: if type == "string" and (test("[[:cntrl:]]") | not) then . else "" end;
+    reduce (inputs | try fromjson catch empty | objects) as $row (null;
+      if $kind == "codex" and $row.type == "turn_context" then
+        $row.payload | [.model, .effort]
+      elif $kind == "claude" and $row.type == "assistant" and $row.isSidechain == false
+           and $row.message.model != "<synthetic>" then
+        [$row.requestedModel // $row.message.model, $row.effort]
+      else . end
+    ) | (. // [null, null])[] | option
+  ' "${logs[0]}" 2>/dev/null
+}
 
 case "$#:${2-}" in
   1: | 2:--dry-run) ;;
@@ -24,14 +54,16 @@ setup=$(scripts/harness-config.sh SETUP)
 
 # Codex sets CODEX_THREAD_ID and Claude Code sets CLAUDECODE in every shell command they run.
 # One started inside the other inherits its variable, so both together do not say which one asked.
-agent=
-if [ -z "${HARNESS_COORDINATOR_AGENT:-}" ]; then
-  case "${CODEX_THREAD_ID:+codex}:${CLAUDECODE:+claude}" in
-    codex:) agent=codex ;;
-    :claude) agent=claude ;;
-    codex:claude) echo "both Codex and Claude Code variables are set; using COORDINATOR_AGENT (set HARNESS_COORDINATOR_AGENT to choose)" >&2 ;;
-  esac
-fi
+requester=
+case "${CODEX_THREAD_ID:+codex}:${CLAUDECODE:+claude}" in
+  codex:) requester=codex ;;
+  :claude) requester=claude ;;
+  codex:claude)
+    if [ -z "${HARNESS_COORDINATOR_AGENT:-}" ]; then
+      echo "both Codex and Claude Code variables are set; using COORDINATOR_AGENT (set HARNESS_COORDINATOR_AGENT to choose)" >&2
+    fi ;;
+esac
+agent=${HARNESS_COORDINATOR_AGENT:-$requester}
 [ -n "$agent" ] || agent=$(scripts/harness-config.sh COORDINATOR_AGENT)
 
 case "$setup" in run|skip|inherit) ;; *) echo "SETUP must be run, skip or inherit, not '$setup'" >&2; exit 1 ;; esac
@@ -58,6 +90,19 @@ prompt="You are the Coordinator for GitHub issue #$num. Read AGENTS.md and follo
 cmd=(orca worktree create --repo "path:$root" --name "issue-$num" --base-branch "$base"
   --no-parent --setup "$setup" --agent "$agent" --issue "$num"
   --comment "issue #$num: coordinator started" --prompt "$prompt" --json)
+
+model=${HARNESS_COORDINATOR_MODEL:-}
+effort=${HARNESS_COORDINATOR_EFFORT:-}
+if [[ $requester == "$agent" && ( -z $model || -z $effort ) ]]; then
+  {
+    IFS= read -r session_model || :
+    IFS= read -r session_effort || :
+  } < <(session_settings "$requester")
+  model=${model:-$session_model}
+  effort=${effort:-$session_effort}
+fi
+if [ -n "$model" ]; then cmd+=(--model "$model"); fi
+if [ -n "$effort" ]; then cmd+=(--effort "$effort"); fi
 
 if [ "$dry" = "--dry-run" ]; then
   printf '%q ' "${cmd[@]}"; echo
