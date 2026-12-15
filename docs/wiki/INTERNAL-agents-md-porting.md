@@ -13,10 +13,6 @@ tags: [pstack, agents-md]
 
 새 repo에는 `templates/AGENTS.md`와 `templates/ISSUE-WRITING.md` 두 파일만 넣는다. pstack은 머신 전역에 한 번 설치하고 모든 repo가 함께 쓴다.
 
-## 설치한 스킬에서 템플릿 찾기
-
-[README의 스킬 설치 절차](../../README.md#스킬-설치와-호출)를 마치면 `~/.agents/skills/orca-agent-harness/templates/`에서 두 파일을 읽을 수 있다. 아래 2절의 복사 원본으로 이 경로를 써도 된다. 스킬은 사용 안내만 제공한다. pstack 설치와 프로젝트 초기 설정은 별도로 진행한다.
-
 ```mermaid
 flowchart LR
     subgraph machine["머신 전역 (한 번)"]
@@ -30,6 +26,10 @@ flowchart LR
         A -.->|"Issue를 쓰기 전에 읽기"| IW[".github/ISSUE-WRITING.md"]
     end
 ```
+
+## 설치한 스킬에서 템플릿 찾기
+
+[README의 스킬 설치 절차](../../README.md#스킬-설치와-호출)를 마치면 `~/.agents/skills/orca-agent-harness/templates/`에서 두 파일을 읽을 수 있다. 아래 2절의 복사 원본으로 이 경로를 써도 된다. 스킬은 사용 안내만 제공한다. pstack 설치와 프로젝트 초기 설정은 별도로 진행한다.
 
 ## 1. 머신에 pstack 설치 (머신마다 한 번)
 
