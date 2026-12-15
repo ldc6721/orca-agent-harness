@@ -4,7 +4,7 @@ issue: "22"
 date: 2026-12-15
 supersedes: []
 superseded_by: null
-related: [INTERNAL-github-issue-workflow-and-docs-schema, 12-coordinator-opens-pr-from-ready-issues, INTERNAL-orca-dev-environment]
+related: [INTERNAL-github-issue-workflow-and-docs-schema, 12-coordinator-opens-pr-from-ready-issues, INTERNAL-orca-dev-environment, 24-split-reports-into-fixed-elements]
 ---
 
 # 보고를 계획, 구현, 테스트, 최종 리뷰 네 번으로 나누고 큰 틀만 쓴다
