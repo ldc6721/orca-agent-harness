@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Print one harness setting. HARNESS_<KEY> in the environment overrides .harness/config.
-# Usage: scripts/harness-config.sh <BASE_BRANCH|SETUP|COORDINATOR_AGENT|PROJECT_URL>
+# Usage: scripts/harness-config.sh <BASE_BRANCH|SETUP|COORDINATOR_AGENT>
 set -euo pipefail
 
 key=${1:?usage: harness-config.sh <KEY>}

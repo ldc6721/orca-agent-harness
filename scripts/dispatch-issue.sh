@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Start a Coordinator for a GitHub issue in its own Orca worktree.
-# Only an issue whose Project Status is Ready starts; dispatch then sets it to In progress.
 # Usage: scripts/dispatch-issue.sh <issue-number> [--dry-run]
-# --dry-run prints the commands and changes neither worktrees nor the Status.
+# --dry-run prints the Orca command without creating a worktree.
 # Any other arguments (no arguments, an unknown option, three or more) print the usage
-# to stderr and exit 2 before gh, orca or the Status is touched.
-# Settings come from .harness/config (BASE_BRANCH, SETUP, COORDINATOR_AGENT, PROJECT_URL);
+# to stderr and exit 2 before calling gh or orca.
+# Settings come from .harness/config (BASE_BRANCH, SETUP, COORDINATOR_AGENT);
 # HARNESS_<KEY> in the environment overrides one for a single run.
 # The Coordinator is the kind of Agent that runs this script, Codex or Claude Code.
 # HARNESS_COORDINATOR_AGENT overrides that; COORDINATOR_AGENT applies when the Agent is unknown.
@@ -50,11 +49,6 @@ if ! out=$(scripts/check-issues.sh "$tmp/issue-$num.md" 2>&1); then
   exit 1
 fi
 
-# Only a human moves an issue to Ready (.github/ISSUE-WRITING.md).
-status=$(scripts/issue-status.sh "$num")
-[ "$status" = Ready ] \
-  || { echo "issue #$num Status is '$status', not Ready; a human moves it to Ready before dispatch" >&2; exit 1; }
-
 # The new worktree starts from the base branch, so the harness must be committed there.
 git diff --quiet "$base" -- AGENTS.md CLAUDE.md .harness .github scripts templates \
   || { echo "harness files differ from $base; commit them on $base before dispatch" >&2; exit 1; }
@@ -67,8 +61,6 @@ cmd=(orca worktree create --repo "path:$root" --name "issue-$num" --base-branch 
 
 if [ "$dry" = "--dry-run" ]; then
   printf '%q ' "${cmd[@]}"; echo
-  echo "then: scripts/issue-status.sh $num 'In progress'  (Status Ready -> In progress)"
 else
   "${cmd[@]}"
-  scripts/issue-status.sh "$num" "In progress"
 fi
