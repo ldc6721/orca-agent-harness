@@ -19,21 +19,21 @@ Orca 기반 Agent 개발 환경을 만들고 시험하는 repo다. 다른 repo�
 
 ### 작업 흐름
 
-1. GitHub Issue를 읽는다: `gh issue view <N> --comments`. 이 명령이 실패하면 `gh issue view <N> --json title,body,comments`를 쓴다(아래 gh 절). 본문과 댓글에서 왜(문제와 목적), 무엇을(범위), 인수조건을 뽑는다. 인수조건이 없으면 검증할 수 있는 초안을 쓰고 첫 단계 보고에 넣는다. 판단할 수 없을 만큼 모호하면 추측하지 않는다. 질문을 Issue 댓글로 남기고 멈춘다(아래 멈출 때와 다시 시작할 때 절).
+1. GitHub Issue를 읽는다: `gh issue view <N> --comments`. 이 명령이 실패하면 `gh issue view <N> --json title,body,comments`를 쓴다(아래 gh 절). 본문과 댓글에서 왜(문제와 목적), 무엇을(범위), 인수조건을 뽑는다. 인수조건이 없으면 검증할 수 있는 초안을 쓰고 `진행` 보고로 남긴다(아래 보고 절). 판단할 수 없을 만큼 모호하면 추측하지 않는다. 질문을 Issue 댓글로 남기고 멈춘다(아래 멈출 때와 다시 시작할 때 절).
 2. Issue의 GitHub Project Status를 확인한다. Status가 `Ready`인 Issue만 시작한다. dispatch가 시작하면서 `In progress`로 바꾼 Issue도 시작한다. 시작할 때 Status가 `In progress`가 아니면 `In progress`로 바꾼다. 다른 Status이면 시작하지 않는다. 그 이유를 Issue 댓글로 남기고 멈춘다. 이때는 Status를 바꾸지 않는다. Status를 읽고 바꾸는 명령은 `.github/ISSUE-WRITING.md`의 `## GitHub Project` 절에 있다.
 3. 코드 작업 전에 관련 wiki를 확인한다. 바꿀 파일 경로와 `docs/wiki/*.md` frontmatter의 `paths`를 맞춰 보고, `docs/index.md`도 본다.
-4. pstack으로 작업한다(아래 pstack 절). playbook 단계 하나가 끝날 때마다 단계 보고를 Issue 댓글로 남긴다.
+4. pstack으로 작업한다(아래 pstack 절).
 5. 끝나면 PR을 만들고 Status를 `In review`로 바꾼다(아래 PR과 Status 절).
-6. 완료 보고를 Issue 댓글로 남긴다.
+6. 완료 보고를 Issue 댓글로 남기고 PR 본문에 그 댓글 링크를 더한다(아래 보고 절, PR과 Status 절).
 
 Issue 없이 시작한 작업은 키를 `INTERNAL`로 하고, 보고는 응답에 쓴다. Status 단계는 건너뛴다. 댓글은 `gh issue comment <N> --body-file <file>`로 남긴다.
 
 ### 멈출 때와 다시 시작할 때
 
-- Coordinator가 `blocked`나 `needs-human`으로 멈추면 그 보고를 Issue 댓글로 남긴다. 그다음 Status가 `In progress`이면 `Blocked`로 바꾼다. 아래 경우가 모두 여기에 든다.
+- Coordinator가 멈추면 `멈춤` 보고를 Issue 댓글로 남긴다(아래 보고 절). 그다음 Status가 `In progress`이면 `Blocked`로 바꾼다. 아래 경우가 모두 여기에 든다.
   - Issue가 모호해서 질문을 남기고 멈출 때(작업 흐름 1단계)
   - rebase 충돌이나 검증 실패로 멈출 때(PR과 Status 4단계)
-  - 사람의 결정이 필요한 단계 보고를 남기고 멈출 때
+  - 사람의 결정이 필요해서 멈출 때
 - Status가 `In progress`가 아니면 멈출 때 Status를 바꾸지 않는다. 작업 흐름 2단계에서 시작하지 않을 때, 1단계에서 질문을 남겼는데 Status가 `Backlog`, `In review`, `Done` 등일 때가 여기에 든다. Coordinator가 그 Issue를 맡지 않았거나 이미 끝냈기 때문이다.
 - Coordinator는 `Blocked`를 다른 Status로 바꾸지 않는다. 사람이 답을 Issue 댓글로 남기고 Status를 `In progress`로 되돌린다.
 - 다시 시작할 때 Coordinator는 Status가 `In progress`인지 확인한다. `In progress`가 아니면 이어서 일하지 않고 Status도 바꾸지 않는다. `In progress`이면 멈춘 뒤 달린 새 댓글을 읽고 멈춘 단계부터 이어서 일한다.
@@ -49,11 +49,11 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 ### 규칙
 
 - 작업은 기본 브랜치에서 만든 작업 브랜치에서 한다. 기본 브랜치에 직접 commit하거나 merge하지 않는다. 기본 브랜치에 push하지 않는다. force push하지 않는다. merge는 사람이 PR로 한다.
-- PR 제목, PR 본문, Issue 댓글(단계 보고, 완료 보고, 질문, 멈춘 이유 포함)은 한국어로 쓴다. 코드, 경로, 명령, 로그, 인용 원문은 그대로 둔다. commit 메시지는 이 규칙에 들지 않는다.
+- PR 제목, PR 본문, Issue 댓글(보고, 질문, 멈춘 이유 포함)은 한국어로 쓴다. 코드, 경로, 명령, 로그, 인용 원문은 그대로 둔다. commit 메시지는 이 규칙에 들지 않는다.
 - CI 단계는 `Skipped: <step>. <reason>.` 한 줄로 넘긴다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
 - Issue를 쓰거나 고치기 전에 `.github/ISSUE-WRITING.md`를 읽고 따른다.
-- 범위 밖 작업을 찾으면 Issue를 직접 만들지 않는다. `.github/ISSUE-WRITING.md` 형식으로 Issue 초안을 써서 완료 보고의 "열린 질문"에 넣는다.
+- 범위 밖 작업을 찾으면 Issue를 직접 만들지 않는다. `.github/ISSUE-WRITING.md` 형식으로 Issue 초안을 써서 완료 보고에 넣는다.
 
 ### PR과 Status
 
@@ -62,10 +62,12 @@ pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이
 1. 작업을 지금 브랜치에 commit한다.
 2. `git fetch origin` 후 `git rebase origin/<base>`로 부모 브랜치에 rebase한다. merge commit을 만들지 않는다.
 3. rebase 후 검증 명령을 다시 실행한다.
-4. rebase가 충돌하거나 rebase 후 검증이 실패하면 push하지 않는다. 충돌이면 `git rebase --abort`로 되돌린다. 그 단계를 `blocked`로 보고하고 멈춘다(위 멈출 때와 다시 시작할 때 절).
+4. rebase가 충돌하거나 rebase 후 검증이 실패하면 push하지 않는다. 충돌이면 `git rebase --abort`로 되돌린다. `멈춤` 보고를 남기고 멈춘다(위 멈출 때와 다시 시작할 때 절).
 5. 작업 브랜치를 push한다: `git push -u origin HEAD`.
-6. 기본 브랜치를 향하는 PR을 만든다: `gh pr create --base <base> --title <제목> --body-file <file>`. PR 제목과 본문은 한국어로 쓴다. commit 제목이 영어이면 그대로 PR 제목으로 쓰지 않고 한국어로 다시 쓴다. PR 본문에 `Closes #<N>`과 인수조건 결과를 넣는다.
+6. 기본 브랜치를 향하는 PR을 만든다: `gh pr create --base <base> --title <제목> --body-file <file>`. PR 제목과 본문은 한국어로 쓴다. commit 제목이 영어이면 그대로 PR 제목으로 쓰지 않고 한국어로 다시 쓴다. PR 본문에는 변경 요약, 완료 보고 댓글 링크, `Closes #<N>`만 넣는다. 링크는 9단계에서 더한다.
 7. PR을 만들면 Issue의 Status를 `In review`로 바꾼다.
+8. 완료 보고를 Issue 댓글로 남긴다(아래 보고 절). `gh issue comment`가 댓글 URL을 출력한다.
+9. PR 본문에 그 URL을 더한다: `gh pr edit <PR 번호> --body-file <file>`.
 
 - merge는 사람이 한다. 기본 브랜치에 push하지 않는다. force push하지 않는다.
 - 한 번 push한 브랜치는 다시 rebase하지 않는다. 고칠 것이 생기면 commit을 더해 push한다.
@@ -81,36 +83,50 @@ gh 2.4.0에서 아래 명령은 Projects (classic) GraphQL 오류(`projectCards`
 | `gh pr edit <N> --body-file <file>` | `gh api -X PATCH repos/<owner>/<repo>/pulls/<N> -F body=@<file>` |
 | `gh project ...` (명령이 없다) | `gh api graphql` (`.github/ISSUE-WRITING.md`의 `## GitHub Project`) |
 
-### 보고 규격
+### 보고
 
-단계 보고 (playbook 단계마다):
+보고는 사람이 읽는다. 작업을 보지 않은 사람이 1분 안에 무엇이 달라졌고 무엇을 결정해야 하는지 알 수 있게 쓴다. 아래 세 가지만 고정한다.
+
+- 제목: `## [#<N>] <완료 | 멈춤 | 진행>: <결론 한 줄>`
+- 첫 문단: 결과와 사람이 할 일. 할 일이 없으면 없다고 쓴다.
+- 맨 끝의 `<details>`: commit, 검증 명령과 결과, pstack 기록(playbook, 읽은 스킬, 건너뛴 단계).
+
+본문의 절 이름, 순서, 개수는 작업에 맞게 정한다. 쓸 내용이 없는 절은 만들지 않는다.
+
+- 내용에 맞는 형태를 고른다. 예: 흐름이나 구조 변경은 그림, 동작 변경은 전후 비교, 선택지는 표, 작은 수정은 두세 문장.
+- 뻔한 사실, 과정 설명, 이미 쓴 내용은 뺀다.
+
+아래 내용은 빼지 않는다.
+
+- 충족하지 못했거나 사람이 확인해야 하는 인수조건. 모두 충족했으면 한 줄로 쓴다. 인수조건별 증거는 `<details>`에 넣는다.
+- 검증 실패, 건너뛴 검증, 남은 위험, 열린 질문. 범위 밖 작업의 Issue 초안도 여기에 든다.
+- 멈췄을 때: 이유, 선택지, 추천안.
+
+완료하거나 멈추면 새 댓글을 쓴다. `진행` 보고는 방향이 바뀌었거나 사람이 미리 알아야 할 발견이 있을 때만 쓴다.
+
+그림은 흐름, 구조, 상태, schema가 바뀐 작업의 완료 보고에만 넣는다. PR 본문에는 넣지 않는다.
+
+- `archify` 스킬이 있고 `gh issue comment --help`에 `--attach`가 있으면 SVG를 만들어 첨부한다. 본문에 `![<그림 설명>](./<file>.svg)`를 쓰고 `gh issue comment <N> --body-file <file> --attach ./<file>.svg`를 실행한다.
+- 둘 중 하나라도 없거나 첨부가 실패하면 Mermaid를 쓴다.
+- 완료 보고 뒤에 그림의 내용이 바뀌면 그림도 갱신한다.
+
+작은 수정의 완료 보고 예시:
 
 ```markdown
-### [#<issue>] <단계 번호>/<전체 단계 수> <단계 이름> — done | blocked | needs-human
-- 작업 이름: <이 Issue 작업의 짧은 이름>
-- 왜: <이 단계를 한 이유, 1~2문장>
-- 무엇을: <이 단계에서 한 것. 바뀐 파일, commit, 쓴 스킬>
-- 인수조건: <관련 AC 번호와 상태 met | not met | n/a>
-- 결과: <실행한 명령과 결과, 또는 산출물 경로>
-- 다음: <다음 단계 | 사람이 내려야 할 결정>
-```
+## [#42] 완료: 동시에 요청해도 로그인이 풀리지 않는다
 
-완료 보고 (끝에 한 번):
+동시 요청이 로그인을 풀던 문제를 고쳤다. PR #43을 검토하고 merge하면 된다.
 
-```markdown
-## [#<issue>] 완료 보고 — done | blocked | needs-human
-- 작업 이름:
-- 왜: <Issue의 문제와 목적>
-- 무엇을: <전체 변경 요약, commit 목록>
-- 인수조건:
-  | AC | 내용 | 상태 | 증거(명령과 결과) |
-  |---|---|---|---|
-- 결과: <검증 명령 결과, 남은 위험>
-- PR: <PR URL | 만들지 않은 이유>
-- Status: <바꾼 결과. 예: In progress -> In review, In progress -> Blocked | 바꾸지 못한 이유>
-- 기록: <추가하거나 갱신한 wiki, ADR 경로 | none>
-- pstack: <playbook, 읽은 스킬, subagent, 건너뛴 단계>
-- 열린 질문: <none | 목록. 범위 밖 작업은 Issue 초안으로>
+요청 두 개가 같은 refresh token을 쓰면 두 번째 요청이 401로 실패했다. 이제 두 번째 요청은 첫 번째 갱신의 결과를 기다린다. 인수조건 3개를 모두 충족했다. 서버가 둘 이상일 때는 시험하지 않았다.
+
+<details>
+<summary>commit, 검증, pstack</summary>
+
+- commit: `a1b2c3d`
+- AC1, AC2: `npm test -- refresh` 2개 통과. AC3: `npm run verify` exit 0
+- pstack: Bug fix playbook, `tdd`
+
+</details>
 ```
 
 ### 문서

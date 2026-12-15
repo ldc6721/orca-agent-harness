@@ -20,3 +20,4 @@
 | [ADR/INTERNAL-trunk-based-branching-and-tags.md](ADR/INTERNAL-trunk-based-branching-and-tags.md) | ADR | master 하나와 작업 브랜치, 태그로 릴리스 |
 | [ADR/8-copy-issue-writing-rules.md](ADR/8-copy-issue-writing-rules.md) | ADR | Issue 작성 규칙 파일을 새 repo에도 복사 |
 | [ADR/12-coordinator-opens-pr-from-ready-issues.md](ADR/12-coordinator-opens-pr-from-ready-issues.md) | ADR | Coordinator가 Ready Issue만 시작하고 PR까지 만든다 |
+| [ADR/22-report-conclusion-first.md](ADR/22-report-conclusion-first.md) | ADR | 보고는 큰 틀만 고정하고 결론과 사람이 할 일을 앞에 쓴다 |
