@@ -18,19 +18,20 @@
 - **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, [pstack](https://github.com/cursor/plugins/tree/main/pstack)으로 작업하고, 계획, 구현, 테스트, 최종 리뷰 때마다 짧은 보고를 Issue 댓글로 남깁니다.
 - **pstack 전역 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
 - **문서 규칙과 검사**: `docs/index.md`, `docs/ADR/`, `docs/wiki/` 구조와 frontmatter 스키마. `scripts/check-docs.sh`가 규칙을 검사합니다.
-- **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 GitHub Project Status가 `Ready`인 Issue #N마다 Orca worktree와 Coordinator 세션을 만들고 Status를 `In progress`로 바꿉니다. Coordinator는 작업을 마치면 rebase, 검증, push 후 PR을 만들고 Status를 `In review`로 바꿉니다.
+- **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 열린 Issue #N을 맡을 Coordinator 세션과 Orca worktree를 만듭니다.
 
 ## 동작 방식
 
 ```mermaid
 flowchart LR
-    I["GitHub Issue #N<br/>Status Ready"] --> D["dispatch-issue.sh N<br/>(Orca worktree, In progress)"]
-    D --> A["Agent 세션<br/>AGENTS.md 로드"]
+    I["사람 또는 외부 자동화<br/>열린 GitHub Issue #N 전달"] --> D["dispatch-issue.sh N<br/>Orca worktree 생성"]
+    I -->|직접 전달| A["Agent 세션<br/>AGENTS.md 로드"]
+    D --> A
     A --> R["요구사항 분석<br/>왜, 무엇을, 인수조건"]
     R --> W["관련 wiki 확인<br/>frontmatter paths"]
     W --> P["pstack poteto-mode<br/>playbook 단계"]
     P -->|그때그때| C["계획, 구현, 테스트 보고<br/>Issue 댓글"]
-    P --> F["rebase, 검증, push<br/>PR, In review, 최종 리뷰"]
+    P --> F["rebase, 검증, push<br/>PR과 최종 리뷰"]
     F --> H["사람이 검토 후<br/>PR merge"]
 ```
 
@@ -39,7 +40,7 @@ flowchart LR
 | 도구 | 용도 | 확인한 버전 |
 |---|---|---|
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) 또는 [Codex CLI](https://github.com/openai/codex) | Agent | 2.1.337, 0.174.0 |
-| [GitHub CLI](https://cli.github.com/) (`gh auth login` 완료) | Issue 읽기, 댓글 보고, push와 PR, Project Status (`gh api graphql`) | 2.4.0 |
+| [GitHub CLI](https://cli.github.com/) (`gh auth login` 완료) | Issue 읽기, 댓글 보고, push와 PR | 2.4.0 |
 | Orca | Issue마다 worktree와 세션 만들기 (선택) | 1.4.299 |
 | git, bash | 스크립트 | |
 
@@ -102,15 +103,17 @@ cp templates/ISSUE-WRITING.md /path/to/your-repo/.github/ISSUE-WRITING.md
 echo '@AGENTS.md' >> /path/to/your-repo/CLAUDE.md   # Claude Code를 쓸 때
 ```
 
-`AGENTS.md` 맨 위 두 줄에 프로젝트 이름, 소개, 검증 명령, 새 Issue를 넣을 GitHub Project URL을 씁니다. `AGENTS.md`의 `harness:begin`부터 `harness:end`까지의 블록과 `.github/ISSUE-WRITING.md`는 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
+`AGENTS.md` 맨 위 두 줄에 프로젝트 이름, 소개, 검증 명령을 씁니다. `AGENTS.md`의 `harness:begin`부터 `harness:end`까지의 블록과 `.github/ISSUE-WRITING.md`는 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
 
 #### 3. Issue를 Agent에게 맡기기
 
-Issue는 [`.github/ISSUE-WRITING.md`](.github/ISSUE-WRITING.md)를 따라 씁니다. 형식은 Problem, Acceptance Criteria, Constraints입니다([task template](.github/ISSUE_TEMPLATE/task.md)). 만든 Issue는 바로 GitHub Project에 넣고 Status를 `Backlog`로 둡니다. 시작해도 될 때 사람이 Status를 `Ready`로 옮깁니다. Status 흐름과 `gh api graphql` 명령은 `.github/ISSUE-WRITING.md`의 `## GitHub Project` 절에 있습니다. 그다음 Agent에게 Issue 번호를 줍니다.
+[Issue 작성 규칙](.github/ISSUE-WRITING.md)에 따라 Issue를 씁니다. 사람이나 외부 자동화가 작업을 시작할 때 열린 Issue 번호를 Agent에게 전달합니다. 대상 저장소에서 Agent 세션을 열고 다음과 같이 요청합니다.
 
 ```text
 GitHub issue #42를 AGENTS.md에 따라 처리해.
 ```
+
+Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. Agent는 Issue 분석, 구현, 검증, 댓글 보고와 PR 생성을 맡습니다. 사람이나 외부 자동화가 작업 일정과 GitHub Project 보드를 관리합니다.
 
 ## 보고
 
@@ -153,10 +156,9 @@ dispatch는 다음을 확인한 뒤 `BASE_BRANCH`에서 worktree `issue-42`를 �
 
 1. Issue가 OPEN 상태입니다.
 2. 본문에 `## Problem`과 `## Acceptance Criteria`가 있습니다.
-3. GitHub Project의 Status가 `Ready`입니다. `--dry-run`도 이것을 확인합니다.
-4. 하네스 파일이 `BASE_BRANCH`에 commit되어 있습니다.
+3. 하네스 파일이 `BASE_BRANCH`에 commit되어 있습니다.
 
-worktree를 만든 뒤 Status를 `In progress`로 바꿉니다. `--dry-run`은 Status를 바꾸지 않습니다. Status는 `scripts/issue-status.sh <N>`으로 읽고 `scripts/issue-status.sh <N> <Status>`로 바꿉니다.
+`--dry-run`은 같은 검사를 실행하고 Orca 명령을 출력합니다.
 
 dispatch를 실행한 Agent와 같은 종류의 Coordinator가 시작됩니다. Codex에서 실행하면 Codex가, Claude Code에서 실행하면 Claude Code가 Issue를 맡습니다. 대화 이력과 모델은 이어받지 않습니다. Agent는 아래 순서로 정합니다.
 
@@ -178,7 +180,6 @@ HARNESS_COORDINATOR_AGENT=codex scripts/dispatch-issue.sh 42
 | `BASE_BRANCH` | `master` | worktree를 만들 브랜치 |
 | `SETUP` | `skip` (`run`, `inherit`도 가능) | Orca repo setup 스크립트 실행 여부 |
 | `COORDINATOR_AGENT` | `claude` (`codex`도 가능) | dispatch를 실행한 Agent를 알 수 없을 때 시작할 Agent |
-| `PROJECT_URL` | `https://github.com/users/ldc6721/projects/3` | Status를 읽고 바꿀 GitHub Project |
 
 ## 브랜치와 릴리스
 
@@ -219,7 +220,6 @@ gitGraph
 ├── scripts/
 │   ├── install-pstack.sh        pstack 전역 설치
 │   ├── dispatch-issue.sh        Issue → Orca worktree + 세션
-│   ├── issue-status.sh          Issue의 Project Status 읽기와 바꾸기
 │   ├── verify.sh                검증 명령 (harness-check 포함)
 │   ├── harness-check.sh         하네스 일관성 검사
 │   ├── check-docs.sh            문서 규칙 검사

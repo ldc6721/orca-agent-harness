@@ -89,7 +89,7 @@ tags: [issue]
 
 ## GitHub Project 명령 확인
 
-`ISSUE-WRITING.md`의 `gh api graphql` 명령을 2026-12-11에 gh 2.4.0으로 아래처럼 확인했다.
+당시 `ISSUE-WRITING.md`에 있던 `gh api graphql` 명령을 2026-12-11에 gh 2.4.0으로 확인했다. #31에서 배포 지침의 Project 명령을 제거했다.
 
 - 확인함: 이 gh에는 `gh project` 명령이 없다.
 - 확인함: 1단계 query를 문서에 적힌 그대로 `ldc6721`, `3`으로 실행했다. Project id, Status 필드 id, option 5개(`Backlog`, `Ready`, `In progress`, `In review`, `Done`)가 나온다.
