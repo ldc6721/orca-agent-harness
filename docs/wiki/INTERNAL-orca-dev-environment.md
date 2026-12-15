@@ -67,7 +67,7 @@ flowchart TD
 2. `scripts/dispatch-issue.sh N`을 실행한다. Status가 `Ready`가 아니면 이유를 출력하고 exit 1로 끝난다. `Ready`이면 `issue-N` worktree가 생기고 Coordinator 세션이 시작된다. 그다음 dispatch가 Status를 `In progress`로 바꾼다.
 3. Coordinator는 AGENTS.md를 따른다. Issue에서 왜, 무엇을, 인수조건을 뽑고, Status를 확인하고, 관련 wiki를 `paths`로 찾는다. 전역 pstack의 어댑터와 `poteto-mode`를 읽고, playbook 단계마다 필요한 스킬을 읽는다. `진행` 보고는 방향이 바뀌었거나 사람이 미리 알아야 할 발견이 있을 때만 남긴다. subagent는 Claude Code `Agent` 도구로 세션 안에서 띄운다. Orca Worker는 쓰지 않는다.
 4. 작업이 끝나면 Coordinator는 commit하고 `git fetch` 후 `origin/master`에 rebase한다. 그다음 `scripts/verify.sh`를 다시 실행한다. 충돌하거나 검증이 실패하면 push하지 않고 `멈춤` 보고를 남기고 멈춘다. Issue가 모호해서 질문을 남기고 멈출 때도 같다. 멈출 때 Coordinator는 보고를 남긴 뒤 Status를 `Blocked`로 바꾼다. 사람이 답을 댓글로 남기고 Status를 `In progress`로 되돌린다. 그러면 Coordinator가 새 댓글을 읽고 멈춘 단계부터 이어서 일한다.
-5. Coordinator는 작업 브랜치를 push하고 `master`를 향하는 PR을 만든다. PR 본문에는 변경 요약과 `Closes #N`을 넣는다. 그다음 Status를 `In review`로 바꾸고, 완료 보고를 Issue 댓글로 쓰고, PR 본문에 그 댓글 링크를 더한다. 인수조건 결과와 그림은 완료 보고에만 쓴다([22-report-conclusion-first](../ADR/22-report-conclusion-first.md)). CI 단계는 `Skipped:` 한 줄로 넘긴다.
+5. Coordinator는 작업 브랜치를 push하고 `master`를 향하는 PR을 만든다. PR 본문에는 변경 요약과 `Closes #N`을 넣는다. 그다음 Status를 `In review`로 바꾸고, 완료 보고를 Issue 댓글로 쓰고, PR 본문에 그 댓글 링크를 더한다. 인수조건 결과와 그림은 완료 보고에만 쓴다([22-report-conclusion-first](../ADR/22-report-conclusion-first.md)). 이 머신의 WSL에는 Chrome이 없어서 archify의 `finalize`가 `browser-check`에서 멈춘다. `archify export-svg <type> <input.json> <output.svg> --theme light`는 브라우저 없이 SVG를 만든다(archify 3.3.5에서 확인). CI 단계는 `Skipped:` 한 줄로 넘긴다.
 6. 사람이 PR과 보고를 검토하고 `master`에 merge한다. `Done`으로 옮기는 것은 사람이나 GitHub Project workflow가 한다.
 
 Orca Worker 기반 구조는 Issue #1, #2에서 동작을 확인한 뒤 [INTERNAL-global-pstack-and-minimal-agents-md](../ADR/INTERNAL-global-pstack-and-minimal-agents-md.md)로 대체했다.
