@@ -8,7 +8,7 @@
 - 아래 경우에는 Issue를 나눈다.
   - 따로 merge해도 각각 쓸모가 있는 결과가 둘 이상이다.
   - 한 부분의 결과를 보고 나서야 다른 부분을 정할 수 있다. 앞부분만 Issue로 쓰고, 뒷부분은 앞부분이 끝난 뒤 쓴다.
-- 다른 Issue가 먼저 끝나야 하면 `## Problem` 위에 `Depends on #N` 줄을 쓴다. 그런 Issue가 여럿이면 한 줄에 하나씩 쓴다.
+- 다른 Issue가 먼저 끝나야 하면 `## Problem` 위에 `Depends on #N` 줄을 쓴다. 그런 Issue가 여럿이면 한 줄에 하나씩 쓴다. GitHub의 blocked by 관계도 함께 연결한다(아래 "관계" 절).
 
 ## 제목
 
@@ -69,6 +69,113 @@ Depends on #<N>
 - 범위 밖(Non-Goals): <이 Issue에서 하지 않는 것>
 - 이 Issue는 `<harness 경로>`를 고치는 것을 허용한다.
 ```
+
+## 담당자, type, label, milestone, 관계
+
+Issue를 만들 때 아래 값도 함께 정한다. Agent는 새 label, type, milestone을 만들지 않는다.
+
+### 값을 정하는 규칙
+
+| 값 | 규칙 |
+|---|---|
+| 담당자 | 만드는 사람이 따로 말하지 않으면 본인이다. `--assignee @me`를 쓴다. `@me`는 `gh`에 로그인한 계정이다 |
+| type | repo에 있는 type 가운데 하나를 고른다. type이 없는 repo에서는 건너뛴다. 예: orca-agent-harness에는 `Bug`(잘못된 동작), `Feature`(새 기능이나 규칙), `Task`(그 밖의 작업)가 있다 |
+| label | `gh label list`에 있는 것 가운데 내용에 맞는 것만 고른다. 맞는 것이 없으면 붙이지 않는다 |
+| milestone | 열린 milestone이 있고 내용이 맞을 때만 정한다. 없으면 묻지 않고 건너뛴다 |
+| 관계 | 아래 "관계" 표에서 상황에 맞는 것을 고른다. 맞는 상황이 없으면 연결하지 않는다 |
+
+### 묻는 방법
+
+1. 만드는 사람이 이미 말한 값은 다시 묻지 않는다.
+2. 남은 값은 Agent가 제안값을 정해서 한 번에 묻는다. 하나씩 여러 번 묻지 않는다.
+3. 만드는 사람이 어떤 값에 답하지 않거나 알아서 하라고 하면 제안값으로 만든다. 물어볼 사람이 없는 세션에서도 제안값으로 만든다.
+4. Issue를 만든 뒤 정한 값을 알린다.
+
+### 관계
+
+| 상황 | 관계 | 방법 |
+|---|---|---|
+| 다른 Issue에서 나왔거나 그 결과를 잇는다 | relates to | Issue를 만든 뒤 GraphQL `addRelatesTo` |
+| 다른 Issue가 먼저 끝나야 한다 | blocked by | `--blocked-by <N>`. 본문의 `Depends on #N` 줄도 쓴다 |
+| 큰 Issue를 나눈 한 부분이다 | parent | `--parent <N>` |
+
+- 본문에서 예로 들었을 뿐인 Issue는 연결하지 않는다.
+- `Depends on #N` 줄과 blocked by는 늘 함께 쓴다. 줄은 본문을 읽는 Coordinator가 보고, blocked by는 GitHub 화면과 검색에 나온다.
+
+### 값을 설정하고 읽는 명령
+
+2026-12-15에 gh 2.107.0으로 읽는 명령과 `addRelatesTo`를 orca-agent-harness #26에 실행해 확인했다. `gh issue create`의 옵션은 `--help`로, 맨 아래 GraphQL mutation은 없는 id를 넣어 형식만 확인했다. `<...>`는 실제 값으로 바꾼다.
+
+1. 고를 수 있는 값을 읽는다. `issueTypes`에 type이 없으면 type을 건너뛴다.
+
+   ```sh
+   gh label list --limit 100
+   gh api graphql -f owner=<owner> -f name=<repo> -f query='
+   query($owner: String!, $name: String!) {
+     repository(owner: $owner, name: $name) {
+       issueTypes(first: 20) { nodes { id name description } }
+       milestones(first: 20, states: OPEN) { nodes { title description } }
+     }
+   }'
+   ```
+
+2. Issue를 만든다. 정하지 않은 값의 옵션은 뺀다. label이 여럿이면 `--label`을 여러 번 쓴다.
+
+   ```sh
+   gh issue create --title <제목> --body-file <file> --assignee @me --type <type> --label <label> --milestone <milestone> --blocked-by <N> --parent <N>
+   ```
+
+3. relates to를 연결한다. gh 2.107.0의 `gh issue create`와 `gh issue edit`에는 이 옵션이 없다. 한쪽에서만 연결하면 두 Issue에 모두 나온다. node id는 `gh issue view <N> --json id --jq .id`로 읽는다.
+
+   ```sh
+   gh api graphql -f issue=<issue-id> -f related=<related-issue-id> -f query='
+   mutation($issue: ID!, $related: ID!) {
+     addRelatesTo(input: {issueId: $issue, relatedIssueId: $related}) { issue { number } relatedIssue { number } }
+   }'
+   ```
+
+4. 설정한 값을 읽어 확인한다. `gh issue view --json`에는 `relatesTo`가 없어서 GraphQL로 읽는다.
+
+   ```sh
+   gh api graphql -f owner=<owner> -f name=<repo> -F number=<N> --jq .data.repository.issue -f query='
+   query($owner: String!, $name: String!, $number: Int!) {
+     repository(owner: $owner, name: $name) {
+       issue(number: $number) {
+         assignees(first: 10) { nodes { login } }
+         issueType { name }
+         labels(first: 20) { nodes { name } }
+         milestone { title }
+         parent { number }
+         blockedBy(first: 20) { nodes { number } }
+         relatesTo(first: 20) { nodes { number } }
+       }
+     }
+   }'
+   ```
+
+`gh issue create --help`에 `--type`, `--parent`, `--blocked-by`가 없으면 그 옵션을 빼고 Issue를 만든다. 그다음 필요한 값만 GraphQL로 설정한다. `<type-id>`는 1번 출력에 있다.
+
+```sh
+# type
+gh api graphql -f issue=<issue-id> -f type=<type-id> -f query='
+mutation($issue: ID!, $type: ID!) {
+  updateIssueIssueType(input: {issueId: $issue, issueTypeId: $type}) { issue { number } }
+}'
+# blocked by: <blocking-issue-id>가 먼저 끝나야 하는 Issue다
+gh api graphql -f issue=<issue-id> -f blocking=<blocking-issue-id> -f query='
+mutation($issue: ID!, $blocking: ID!) {
+  addBlockedBy(input: {issueId: $issue, blockingIssueId: $blocking}) { issue { number } }
+}'
+# parent: <parent-issue-id>가 큰 Issue다
+gh api graphql -f parent=<parent-issue-id> -f issue=<issue-id> -f query='
+mutation($parent: ID!, $issue: ID!) {
+  addSubIssue(input: {issueId: $parent, subIssueId: $issue}) { issue { number } }
+}'
+```
+
+### 범위 밖 작업의 Issue 초안
+
+Agent가 범위 밖 작업의 Issue 초안을 쓸 때는 제안하는 type, label, milestone, 관계를 초안 위에 적는다. 값이 없는 항목은 뺀다. 초안은 지금 하는 Issue에서 나왔으므로 관계에는 보통 `relates to #<지금 Issue>`가 들어간다. 그 초안으로 Issue를 만드는 사람이나 Agent는 이 값을 제안값으로 쓴다.
 
 ## dispatch 전과 후
 
