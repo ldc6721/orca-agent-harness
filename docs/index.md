@@ -21,3 +21,4 @@
 | [ADR/8-copy-issue-writing-rules.md](ADR/8-copy-issue-writing-rules.md) | ADR | Issue 작성 규칙 파일을 새 repo에도 복사 |
 | [ADR/12-coordinator-opens-pr-from-ready-issues.md](ADR/12-coordinator-opens-pr-from-ready-issues.md) | ADR | Coordinator가 Ready Issue만 시작하고 PR까지 만든다 |
 | [ADR/22-report-at-four-points.md](ADR/22-report-at-four-points.md) | ADR | 보고를 계획, 구현, 테스트, 최종 리뷰 네 번으로 나누고 큰 틀만 쓴다 |
+| [ADR/24-split-reports-into-fixed-elements.md](ADR/24-split-reports-into-fixed-elements.md) | ADR | 보고를 정해진 요소로 나누고 빈 요소는 뺀다 |

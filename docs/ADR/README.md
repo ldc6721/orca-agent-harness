@@ -16,3 +16,4 @@
 | [8-copy-issue-writing-rules](8-copy-issue-writing-rules.md) | Issue 작성 규칙 파일을 새 repo에도 복사 | 2026-12-11 | |
 | [12-coordinator-opens-pr-from-ready-issues](12-coordinator-opens-pr-from-ready-issues.md) | Coordinator가 Ready Issue만 시작하고 PR까지 만든다 | 2026-12-11 | |
 | [22-report-at-four-points](22-report-at-four-points.md) | 보고를 계획, 구현, 테스트, 최종 리뷰 네 번으로 나누고 큰 틀만 쓴다 | 2026-12-15 | |
+| [24-split-reports-into-fixed-elements](24-split-reports-into-fixed-elements.md) | 보고를 정해진 요소로 나누고 빈 요소는 뺀다 | 2026-12-15 | |
