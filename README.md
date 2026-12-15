@@ -45,7 +45,39 @@ flowchart LR
 
 ## 빠른 시작
 
-### 1. 머신에 pstack 설치
+### 스킬 설치와 호출
+
+저장소 읽기 권한이 있는 계정으로 GitHub CLI에 로그인합니다(`gh auth login`). Bash, tar, 심볼릭 링크를 지원하는 파일시스템과 Codex 또는 Claude Code가 필요합니다. 스킬 설치와 안내 확인에는 Orca와 pstack이 필요 없습니다.
+
+Bash에서 다음 명령을 한 번 실행합니다. 임시 디렉터리에 받은 `master`의 설치 스크립트가 사용자 홈에 스킬과 두 템플릿을 설치합니다.
+
+```bash
+(
+  set -euo pipefail
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  gh api repos/ldc6721/orca-agent-harness/tarball/master |
+    tar -xz -C "$tmp" --strip-components=1
+  bash "$tmp/scripts/install-skill.sh"
+)
+```
+
+`설치 완료`가 표시되면 다른 프로젝트에서 새 세션을 열고 입력합니다.
+
+| 에이전트 | 입력 |
+|---|---|
+| Codex | `$orca-agent-harness 사용법을 알려줘` |
+| Claude Code | `/orca-agent-harness` |
+
+두 에이전트 모두 `AGENTS.md`와 `ISSUE-WRITING.md`의 위치와 용도를 안내합니다. 설치와 안내 호출은 프로젝트 파일을 바꾸지 않습니다.
+
+설치 위치는 `~/.agents/skills/orca-agent-harness`입니다. Claude Code는 `~/.claude/skills/orca-agent-harness` 링크로 같은 파일을 읽습니다. 두 경로 중 하나라도 이미 있으면 설치를 중단합니다.
+
+### 프로젝트에 작업 규칙 적용하기
+
+아래는 실제로 Issue 작업을 맡길 때 필요한 별도 설정입니다.
+
+#### 1. 머신에 pstack 설치
 
 머신마다 한 번 실행합니다. 다시 실행하면 최신 pstack으로 갱신합니다.
 
@@ -61,7 +93,7 @@ scripts/install-pstack.sh
 | Codex 전역 스킬 | `~/.agents/skills/<name>` (symlink) |
 | Claude Code 플러그인 | `pstack@agents-local` (user scope) |
 
-### 2. 다른 repo에 지침 넣기
+#### 2. 다른 repo에 지침 넣기
 
 ```sh
 cp templates/AGENTS.md /path/to/your-repo/AGENTS.md
@@ -72,7 +104,7 @@ echo '@AGENTS.md' >> /path/to/your-repo/CLAUDE.md   # Claude Code를 쓸 때
 
 `AGENTS.md` 맨 위 두 줄에 프로젝트 이름, 소개, 검증 명령, 새 Issue를 넣을 GitHub Project URL을 씁니다. `AGENTS.md`의 `harness:begin`부터 `harness:end`까지의 블록과 `.github/ISSUE-WRITING.md`는 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
 
-### 3. Issue를 Agent에게 맡기기
+#### 3. Issue를 Agent에게 맡기기
 
 Issue는 [`.github/ISSUE-WRITING.md`](.github/ISSUE-WRITING.md)를 따라 씁니다. 형식은 Problem, Acceptance Criteria, Constraints입니다([task template](.github/ISSUE_TEMPLATE/task.md)). 만든 Issue는 바로 GitHub Project에 넣고 Status를 `Backlog`로 둡니다. 시작해도 될 때 사람이 Status를 `Ready`로 옮깁니다. Status 흐름과 `gh api graphql` 명령은 `.github/ISSUE-WRITING.md`의 `## GitHub Project` 절에 있습니다. 그다음 Agent에게 Issue 번호를 줍니다.
 

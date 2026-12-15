@@ -18,3 +18,4 @@
 | [22-report-at-four-points](22-report-at-four-points.md) | 보고를 계획, 구현, 테스트, 최종 리뷰 네 번으로 나누고 큰 틀만 쓴다 | 2026-12-15 | |
 | [24-split-reports-into-fixed-elements](24-split-reports-into-fixed-elements.md) | 보고를 정해진 요소로 나누고 빈 요소는 뺀다 | 2026-12-15 | |
 | [26-set-issue-metadata-at-creation](26-set-issue-metadata-at-creation.md) | Issue를 만들 때 담당자, type, label, milestone, 관계를 정한다 | 2026-12-15 | |
+| [27-user-skill](27-user-skill.md) | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 | 2026-12-15 | |

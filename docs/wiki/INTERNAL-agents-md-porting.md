@@ -2,9 +2,9 @@
 title: 새 repo에 Agent 지침 적용하기
 issue: "INTERNAL"
 kind: guide
-paths: [templates/AGENTS.md, templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, scripts/install-pstack.sh, scripts/check-docs.sh]
-updated: 2026-12-11
-sources: ["#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
+paths: [skills/orca-agent-harness/**, scripts/install-skill.sh, templates/AGENTS.md, templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, scripts/install-pstack.sh, scripts/check-docs.sh]
+updated: 2026-12-15
+sources: ["#27", "#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
 related: [INTERNAL-orca-dev-environment, 8-copy-issue-writing-rules, 12-coordinator-opens-pr-from-ready-issues]
 tags: [pstack, agents-md]
 ---
@@ -26,6 +26,10 @@ flowchart LR
         A -.->|"Issue를 쓰기 전에 읽기"| IW[".github/ISSUE-WRITING.md"]
     end
 ```
+
+## 설치한 스킬에서 템플릿 찾기
+
+[README의 스킬 설치 절차](../../README.md#스킬-설치와-호출)를 마치면 `~/.agents/skills/orca-agent-harness/templates/`에서 두 파일을 읽을 수 있다. 아래 2절의 복사 원본으로 이 경로를 써도 된다. 스킬은 사용 안내만 제공한다. pstack 설치와 프로젝트 초기 설정은 별도로 진행한다.
 
 ## 1. 머신에 pstack 설치 (머신마다 한 번)
 
