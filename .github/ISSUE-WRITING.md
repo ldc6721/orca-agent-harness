@@ -92,7 +92,7 @@ dispatch는 Issue를 Coordinator 세션에 맡기는 일이다. orca-agent-harne
 | `Ready` | 바로 시작해도 될 때 | 사람 |
 | `In progress` | 작업을 시작할 때, 사람이 `Blocked` Issue에 답했을 때 | dispatch 스크립트 또는 Coordinator. `Blocked`에서 되돌리는 것은 사람 |
 | `In review` | PR을 만들었을 때 | Coordinator |
-| `Blocked` | Coordinator가 `blocked`나 `needs-human`으로 멈추고 사람의 답을 기다릴 때 | Coordinator |
+| `Blocked` | Coordinator가 `멈춤` 보고를 남기고 사람의 답을 기다릴 때 | Coordinator |
 | `Done` | PR이 merge되었을 때 | 사람 또는 GitHub Project workflow |
 
 - Coordinator는 Status가 `Ready`인 Issue만 시작한다. dispatch가 이미 `In progress`로 바꾼 Issue도 시작한다.

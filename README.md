@@ -15,7 +15,7 @@
 
 ## 무엇을 하나
 
-- **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, [pstack](https://github.com/cursor/plugins/tree/main/pstack)으로 작업하고, 단계마다 규격에 맞춘 보고를 Issue 댓글로 남깁니다.
+- **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, [pstack](https://github.com/cursor/plugins/tree/main/pstack)으로 작업하고, 계획, 구현, 테스트, 최종 리뷰 때마다 짧은 보고를 Issue 댓글로 남깁니다.
 - **pstack 전역 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
 - **문서 규칙과 검사**: `docs/index.md`, `docs/ADR/`, `docs/wiki/` 구조와 frontmatter 스키마. `scripts/check-docs.sh`가 규칙을 검사합니다.
 - **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 GitHub Project Status가 `Ready`인 Issue #N마다 Orca worktree와 Coordinator 세션을 만들고 Status를 `In progress`로 바꿉니다. Coordinator는 작업을 마치면 rebase, 검증, push 후 PR을 만들고 Status를 `In review`로 바꿉니다.
@@ -29,8 +29,8 @@ flowchart LR
     A --> R["요구사항 분석<br/>왜, 무엇을, 인수조건"]
     R --> W["관련 wiki 확인<br/>frontmatter paths"]
     W --> P["pstack poteto-mode<br/>playbook 단계"]
-    P -->|단계마다| C["단계 보고<br/>Issue 댓글"]
-    P --> F["rebase, 검증, push<br/>PR, In review, 완료 보고"]
+    P -->|그때그때| C["계획, 구현, 테스트 보고<br/>Issue 댓글"]
+    P --> F["rebase, 검증, push<br/>PR, In review, 최종 리뷰"]
     F --> H["사람이 검토 후<br/>PR merge"]
 ```
 
@@ -80,21 +80,18 @@ Issue는 [`.github/ISSUE-WRITING.md`](.github/ISSUE-WRITING.md)를 따라 씁니
 GitHub issue #42를 AGENTS.md에 따라 처리해.
 ```
 
-## 보고 규격
+## 보고
 
-Agent는 playbook 단계가 끝날 때마다 단계 보고를, 작업이 끝나면 완료 보고를 Issue 댓글로 남깁니다.
+Agent는 네 시점에 Issue 댓글로 큰 틀만 짧게 보고합니다.
 
-```markdown
-### [#42] 2/6 원인 찾기 — done
-- 작업 이름: 토큰 갱신 경쟁 조건 수정
-- 왜: 동시 요청 두 개가 같은 refresh token을 쓴다
-- 무엇을: src/auth/refresh.ts의 갱신 경로를 추적함
-- 인수조건: AC1 not met, AC2 n/a
-- 결과: `npm test -- refresh` 재현 성공 (2/2 실패)
-- 다음: 3/6 수정
-```
+| 보고 | 쓰는 때 | 큰 틀 |
+|---|---|---|
+| `계획` | 구현을 시작하기 전 | 무엇을 어떻게 바꿀지 |
+| `구현` | 구현을 commit한 뒤 | 무엇이 달라졌는지 |
+| `테스트` | 검증을 실행한 뒤 | 결과, 실패하거나 건너뛴 검증 |
+| `최종 리뷰` | PR을 만든 뒤 | 인수조건 결과, 남은 위험, 사람이 할 일 |
 
-완료 보고에는 인수조건 표(AC, 상태, 증거), 추가한 wiki와 ADR, 쓴 pstack 스킬, 열린 질문이 들어갑니다. 전체 규격은 [templates/AGENTS.md](templates/AGENTS.md)에 있습니다.
+작업을 멈추면 `멈춤` 보고에 이유, 선택지, 추천안을 씁니다. 흐름, 구조, 상태, schema가 바뀌면 `최종 리뷰`에 그림을 넣습니다. PR 본문에는 요약, `최종 리뷰` 링크, `Closes #<N>`만 들어갑니다. 전체 지침과 예시는 [templates/AGENTS.md](templates/AGENTS.md)의 "보고" 절에 있습니다.
 
 ## 문서 구조
 
