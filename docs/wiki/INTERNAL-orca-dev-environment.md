@@ -4,7 +4,7 @@ issue: "INTERNAL"
 kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
 updated: 2026-12-15
-sources: ["#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", "#20", "#22", "#24", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 22-report-at-four-points, 24-split-reports-into-fixed-elements]
+sources: ["#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", "#20", "#22", "#24", "#26", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 22-report-at-four-points, 24-split-reports-into-fixed-elements, 26-set-issue-metadata-at-creation]
 related: [INTERNAL-agents-md-porting]
 tags: [orca, harness, pstack]
 ---
@@ -15,7 +15,7 @@ tags: [orca, harness, pstack]
 
 | 구성 요소 | 위치 | 역할 |
 |---|---|---|
-| Issue | GitHub Issue (`ldc6721/orca-agent-harness`), 형식은 `.github/ISSUE_TEMPLATE/task.md`, 작성 규칙은 `.github/ISSUE-WRITING.md` | Problem, Acceptance Criteria, Constraints. 새 Issue는 GitHub Project 3에 Status `Backlog`로 넣는다. Status는 `Backlog` → `Ready`(사람) → `In progress`(dispatch 또는 Coordinator) → `In review`(Coordinator가 PR 생성 후) → `Done`(사람 또는 Project workflow)으로 간다. Coordinator가 `멈춤` 보고를 남기고 멈추면 `In progress` → `Blocked`로 바꾼다. 사람이 답을 댓글로 남기고 `In progress`로 되돌린다. 보고(`계획`, `구현`, `테스트`, `최종 리뷰`, `멈춤`)는 Issue 댓글로 남는다. #1, #2는 예전 로컬 `issues/` 파일을 옮긴 것이다 |
+| Issue | GitHub Issue (`ldc6721/orca-agent-harness`), 형식은 `.github/ISSUE_TEMPLATE/task.md`, 작성 규칙은 `.github/ISSUE-WRITING.md` | Problem, Acceptance Criteria, Constraints. 만들 때 담당자, type, label, milestone, 다른 Issue와의 관계(relates to, blocked by, parent)도 정한다. 만드는 사람이 정하지 않은 값은 Agent의 제안값을 쓴다([26-set-issue-metadata-at-creation](../ADR/26-set-issue-metadata-at-creation.md)). 새 Issue는 GitHub Project 3에 Status `Backlog`로 넣는다. Status는 `Backlog` → `Ready`(사람) → `In progress`(dispatch 또는 Coordinator) → `In review`(Coordinator가 PR 생성 후) → `Done`(사람 또는 Project workflow)으로 간다. Coordinator가 `멈춤` 보고를 남기고 멈추면 `In progress` → `Blocked`로 바꾼다. 사람이 답을 댓글로 남기고 `In progress`로 되돌린다. 보고(`계획`, `구현`, `테스트`, `최종 리뷰`, `멈춤`)는 Issue 댓글로 남는다. #1, #2는 예전 로컬 `issues/` 파일을 옮긴 것이다 |
 | 브랜치와 버전 | `master`(기본), 작업 브랜치, 태그 `v<VERSION>`, `VERSION` | 작업 브랜치는 `master`에서 만든다. Coordinator가 `origin/master`에 rebase하고 push해서 PR을 만든다. merge는 사람이 한다. 릴리스는 태그로 표시. 브랜치 보호는 없고 약속으로 지킴 |
 | 하네스 설정 | `.harness/config`, `scripts/harness-config.sh <KEY>` | `BASE_BRANCH`(지금 `master`), `SETUP`(run, skip, inherit), `COORDINATOR_AGENT`, `PROJECT_URL`(Status를 읽고 바꿀 GitHub Project). 환경변수 `HARNESS_<KEY>`로 한 번만 바꿀 수 있음 |
 | Agent 지침 | `AGENTS.md`의 `harness:begin`~`harness:end` 블록 (`CLAUDE.md`가 `@AGENTS.md`로 가져와 자동 로드) | 작업 흐름(GitHub Issue 분석, Status 확인), 멈출 때와 다시 시작할 때(Status `Blocked`), pstack 사용 방법, 규칙, 언어 규칙(PR과 Issue 댓글은 한국어), PR과 Status, gh 2.4.0 대체 명령, 보고(`계획`, `구현`, `테스트`, `최종 리뷰` 네 번, 멈추면 `멈춤`. 보고마다 정해진 요소를 `###` 제목으로 쓴다), 문서 규칙과 frontmatter 스키마. 원본은 새 repo에 복사하는 `templates/AGENTS.md`. 블록 밖 orca-agent-harness 절은 dispatch, Orca 상태 comment, `issue-status.sh` |
@@ -63,7 +63,7 @@ flowchart TD
     IR --> M[사람: PR을 master에 merge<br/>Status Done]
 ```
 
-1. 사람이 Issue template으로 GitHub Issue를 쓰고 Project 3에 Status `Backlog`로 넣는다. 시작해도 되면 사람이 `Ready`로 옮긴다.
+1. 사람이나 사람의 요청을 받은 Agent가 Issue template으로 GitHub Issue를 쓴다. 담당자, type, label, milestone, 관계를 정하고 Project 3에 Status `Backlog`로 넣는다. 시작해도 되면 사람이 `Ready`로 옮긴다.
 2. `scripts/dispatch-issue.sh N`을 실행한다. Status가 `Ready`가 아니면 이유를 출력하고 exit 1로 끝난다. `Ready`이면 `issue-N` worktree가 생기고 Coordinator 세션이 시작된다. 그다음 dispatch가 Status를 `In progress`로 바꾼다.
 3. Coordinator는 AGENTS.md를 따른다. Issue에서 왜, 무엇을, 인수조건을 뽑고, Status를 확인하고, 관련 wiki를 `paths`로 찾는다. 전역 pstack의 어댑터와 `poteto-mode`를 읽고, playbook 단계마다 필요한 스킬을 읽는다. 구현을 시작하기 전에 `계획` 보고를 Issue 댓글로 남긴다. subagent는 Claude Code `Agent` 도구로 세션 안에서 띄운다. Orca Worker는 쓰지 않는다.
 4. 작업이 끝나면 Coordinator는 commit하고 `구현` 보고를 남긴다. `git fetch` 후 `origin/master`에 rebase한다. 그다음 `scripts/verify.sh`를 다시 실행하고, 통과하면 `테스트` 보고를 남긴다. 충돌하거나 검증이 실패하면 push하지 않고 `멈춤` 보고를 남기고 멈춘다. Issue가 모호해서 질문을 남기고 멈출 때도 같다. 멈출 때 Coordinator는 보고를 남긴 뒤 Status를 `Blocked`로 바꾼다. 사람이 답을 댓글로 남기고 Status를 `In progress`로 되돌린다. 그러면 Coordinator가 새 댓글을 읽고 멈춘 단계부터 이어서 일한다.
