@@ -158,13 +158,26 @@ dispatch는 다음을 확인한 뒤 `BASE_BRANCH`에서 worktree `issue-42`를 �
 
 worktree를 만든 뒤 Status를 `In progress`로 바꿉니다. `--dry-run`은 Status를 바꾸지 않습니다. Status는 `scripts/issue-status.sh <N>`으로 읽고 `scripts/issue-status.sh <N> <Status>`로 바꿉니다.
 
+dispatch를 실행한 Agent와 같은 종류의 Coordinator가 시작됩니다. Codex에서 실행하면 Codex가, Claude Code에서 실행하면 Claude Code가 Issue를 맡습니다. 대화 이력과 모델은 이어받지 않습니다. Agent는 아래 순서로 정합니다.
+
+1. 환경변수 `HARNESS_COORDINATOR_AGENT`의 값
+2. dispatch를 실행한 Agent. 셸에 `CODEX_THREAD_ID`가 있으면 `codex`, `CLAUDECODE`가 있으면 `claude`
+3. `.harness/config`의 `COORDINATOR_AGENT`. 일반 터미널처럼 둘 다 없거나, 한 Agent 안에서 다른 Agent를 실행해 둘 다 있을 때 씁니다.
+
+Agent를 직접 지정하려면 환경변수를 붙입니다. `--dry-run`이 출력하는 `--agent` 값으로 미리 확인할 수 있습니다.
+
+```sh
+HARNESS_COORDINATOR_AGENT=codex scripts/dispatch-issue.sh 42 --dry-run
+HARNESS_COORDINATOR_AGENT=codex scripts/dispatch-issue.sh 42
+```
+
 설정은 `.harness/config`에 있습니다.
 
 | 키 | 값 | 뜻 |
 |---|---|---|
 | `BASE_BRANCH` | `master` | worktree를 만들 브랜치 |
 | `SETUP` | `skip` (`run`, `inherit`도 가능) | Orca repo setup 스크립트 실행 여부 |
-| `COORDINATOR_AGENT` | `claude` | 세션을 시작할 Agent |
+| `COORDINATOR_AGENT` | `claude` (`codex`도 가능) | dispatch를 실행한 Agent를 알 수 없을 때 시작할 Agent |
 | `PROJECT_URL` | `https://github.com/users/ldc6721/projects/3` | Status를 읽고 바꿀 GitHub Project |
 
 ## 브랜치와 릴리스

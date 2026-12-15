@@ -7,6 +7,8 @@
 # to stderr and exit 2 before gh, orca or the Status is touched.
 # Settings come from .harness/config (BASE_BRANCH, SETUP, COORDINATOR_AGENT, PROJECT_URL);
 # HARNESS_<KEY> in the environment overrides one for a single run.
+# The Coordinator is the kind of Agent that runs this script, Codex or Claude Code.
+# HARNESS_COORDINATOR_AGENT overrides that; COORDINATOR_AGENT applies when the Agent is unknown.
 set -euo pipefail
 
 case "$#:${2-}" in
@@ -20,7 +22,19 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 base=$(scripts/harness-config.sh BASE_BRANCH)
 setup=$(scripts/harness-config.sh SETUP)
-agent=$(scripts/harness-config.sh COORDINATOR_AGENT)
+
+# Codex sets CODEX_THREAD_ID and Claude Code sets CLAUDECODE in every shell command they run.
+# One started inside the other inherits its variable, so both together do not say which one asked.
+agent=
+if [ -z "${HARNESS_COORDINATOR_AGENT:-}" ]; then
+  case "${CODEX_THREAD_ID:+codex}:${CLAUDECODE:+claude}" in
+    codex:) agent=codex ;;
+    :claude) agent=claude ;;
+    codex:claude) echo "both Codex and Claude Code variables are set; using COORDINATOR_AGENT (set HARNESS_COORDINATOR_AGENT to choose)" >&2 ;;
+  esac
+fi
+[ -n "$agent" ] || agent=$(scripts/harness-config.sh COORDINATOR_AGENT)
+
 case "$setup" in run|skip|inherit) ;; *) echo "SETUP must be run, skip or inherit, not '$setup'" >&2; exit 1 ;; esac
 
 tmp=$(mktemp -d)

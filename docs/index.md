@@ -24,3 +24,4 @@
 | [ADR/24-split-reports-into-fixed-elements.md](ADR/24-split-reports-into-fixed-elements.md) | ADR | 보고를 정해진 요소로 나누고 빈 요소는 뺀다 |
 | [ADR/26-set-issue-metadata-at-creation.md](ADR/26-set-issue-metadata-at-creation.md) | ADR | Issue를 만들 때 담당자, type, label, milestone, 관계를 정한다 |
 | [ADR/27-user-skill.md](ADR/27-user-skill.md) | ADR | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 |
+| [ADR/30-dispatch-requesting-agent.md](ADR/30-dispatch-requesting-agent.md) | ADR | dispatch를 실행한 Agent와 같은 종류의 Coordinator를 시작한다 |
