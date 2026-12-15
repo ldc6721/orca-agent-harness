@@ -15,7 +15,7 @@
 
 ## 무엇을 하나
 
-- **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, [pstack](https://github.com/cursor/plugins/tree/main/pstack)으로 작업하고, 결론과 사람이 할 일을 앞에 쓴 보고를 Issue 댓글로 남깁니다.
+- **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, [pstack](https://github.com/cursor/plugins/tree/main/pstack)으로 작업하고, 계획, 구현, 테스트, 최종 리뷰 때마다 짧은 보고를 Issue 댓글로 남깁니다.
 - **pstack 전역 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
 - **문서 규칙과 검사**: `docs/index.md`, `docs/ADR/`, `docs/wiki/` 구조와 frontmatter 스키마. `scripts/check-docs.sh`가 규칙을 검사합니다.
 - **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 GitHub Project Status가 `Ready`인 Issue #N마다 Orca worktree와 Coordinator 세션을 만들고 Status를 `In progress`로 바꿉니다. Coordinator는 작업을 마치면 rebase, 검증, push 후 PR을 만들고 Status를 `In review`로 바꿉니다.
@@ -29,8 +29,8 @@ flowchart LR
     A --> R["요구사항 분석<br/>왜, 무엇을, 인수조건"]
     R --> W["관련 wiki 확인<br/>frontmatter paths"]
     W --> P["pstack poteto-mode<br/>playbook 단계"]
-    P -->|방향 변경이나<br/>미리 알릴 발견| C["진행 보고<br/>Issue 댓글"]
-    P --> F["rebase, 검증, push<br/>PR, In review, 완료 보고"]
+    P -->|그때그때| C["계획, 구현, 테스트 보고<br/>Issue 댓글"]
+    P --> F["rebase, 검증, push<br/>PR, In review, 최종 리뷰"]
     F --> H["사람이 검토 후<br/>PR merge"]
 ```
 
@@ -82,13 +82,16 @@ GitHub issue #42를 AGENTS.md에 따라 처리해.
 
 ## 보고
 
-Agent는 작업을 끝내거나 멈추면 Issue 댓글로 보고합니다. 중간 보고는 방향이 바뀌었거나 사람이 미리 알아야 할 발견이 있을 때만 씁니다. 고정하는 것은 세 가지입니다.
+Agent는 네 시점에 Issue 댓글로 큰 틀만 짧게 보고합니다.
 
-- 제목: `## [#<N>] <완료 | 멈춤 | 진행>: <결론 한 줄>`
-- 첫 문단: 결과와 사람이 할 일
-- 맨 끝의 `<details>`: commit, 검증 명령, pstack 기록
+| 보고 | 쓰는 때 | 큰 틀 |
+|---|---|---|
+| `계획` | 구현을 시작하기 전 | 무엇을 어떻게 바꿀지 |
+| `구현` | 구현을 commit한 뒤 | 무엇이 달라졌는지 |
+| `테스트` | 검증을 실행한 뒤 | 결과, 실패하거나 건너뛴 검증 |
+| `최종 리뷰` | PR을 만든 뒤 | 인수조건 결과, 남은 위험, 사람이 할 일 |
 
-본문은 Agent가 작업에 맞게 구성합니다. 충족하지 못한 인수조건, 검증 실패, 남은 위험, 열린 질문은 빼지 않습니다. 흐름, 구조, 상태, schema가 바뀌면 완료 보고에 그림을 넣습니다. PR 본문에는 요약, 완료 보고 링크, `Closes #<N>`만 들어갑니다. 전체 지침과 예시는 [templates/AGENTS.md](templates/AGENTS.md)의 "보고" 절에 있습니다.
+작업을 멈추면 `멈춤` 보고에 이유, 선택지, 추천안을 씁니다. 흐름, 구조, 상태, schema가 바뀌면 `최종 리뷰`에 그림을 넣습니다. PR 본문에는 요약, `최종 리뷰` 링크, `Closes #<N>`만 들어갑니다. 전체 지침과 예시는 [templates/AGENTS.md](templates/AGENTS.md)의 "보고" 절에 있습니다.
 
 ## 문서 구조
 
