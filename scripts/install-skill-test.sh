@@ -23,7 +23,7 @@ unlink "$claude"
 for dir in "$codex" "$claude"; do
   cmp "$root/skills/$name/SKILL.md" "$dir/SKILL.md"
   for file in AGENTS.md ISSUE-WRITING.md; do
-    cmp "$root/templates/$file" "$dir/templates/$file"
+    cmp "$root/skills/$name/templates/$file" "$dir/templates/$file"
   done
 done
 

@@ -34,8 +34,8 @@ done
 # The repo points to the same Coordinator procedure the installer packages.
 check grep -Fq '(skills/orca-agent-harness/references/coordinator.md)' AGENTS.md
 check grep -qx '@AGENTS.md' CLAUDE.md
-# .github/ISSUE-WRITING.md is a copy of templates/ISSUE-WRITING.md, the file other repos copy.
-check cmp -s templates/ISSUE-WRITING.md .github/ISSUE-WRITING.md
+# .github/ISSUE-WRITING.md is a copy of skills/orca-agent-harness/templates/ISSUE-WRITING.md, the file other repos copy.
+check cmp -s skills/orca-agent-harness/templates/ISSUE-WRITING.md .github/ISSUE-WRITING.md
 
 # A dangling link is evidence of a broken installation even when -e is false.
 pstack="$HOME/.agents/plugins/pstack"

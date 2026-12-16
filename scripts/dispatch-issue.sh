@@ -82,7 +82,7 @@ if ! out=$(scripts/check-issues.sh "$tmp/issue-$num.md" 2>&1); then
 fi
 
 # The new worktree starts from the base branch, so the harness must be committed there.
-git diff --quiet "$base" -- AGENTS.md CLAUDE.md .harness .github scripts templates \
+git diff --quiet "$base" -- AGENTS.md CLAUDE.md .harness .github scripts skills \
   || { echo "harness files differ from $base; commit them on $base before dispatch" >&2; exit 1; }
 
 prompt="Use the installed orca-agent-harness skill for GitHub issue #$num in this worktree. Read its SKILL.md and references/coordinator.md first. If either cannot be read or is empty, report why and stop before implementation or PR work."

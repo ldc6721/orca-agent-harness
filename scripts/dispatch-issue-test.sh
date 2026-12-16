@@ -40,6 +40,8 @@ printf '{"model":"config-claude","effortLevel":"low"}\n' >"$CLAUDE_CONFIG_DIR/se
 mkdir -p "$tmp/bin" "$tmp/repo/scripts" "$tmp/repo/.harness"
 cp scripts/{dispatch-issue,harness-config,check-issues}.sh "$tmp/repo/scripts/"
 cp .harness/config "$tmp/repo/.harness/"
+mkdir -p "$tmp/repo/skills/example"
+echo original >"$tmp/repo/skills/example/SKILL.md"
 base=$(scripts/harness-config.sh BASE_BRANCH)
 git init -q --initial-branch="$base" "$tmp/repo"
 cd "$tmp/repo"
@@ -167,6 +169,10 @@ blocked() {
 blocked 13 'is CLOSED' 'gh issue view 13 --json state --jq .state'
 blocked 14 'format check failed' 'gh issue view 14 --json state --jq .state' \
   'gh issue view 14 --json body --jq .body'
+echo changed >skills/example/SKILL.md
+blocked 12 'harness files differ' 'gh issue view 12 --json state --jq .state' \
+  'gh issue view 12 --json body --jq .body'
+git checkout -q -- skills
 
 rejects no-args
 rejects unknown-option 12 --json
