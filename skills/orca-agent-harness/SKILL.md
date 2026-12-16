@@ -14,4 +14,6 @@ description: orca-agent-harness 사용법이나 설치된 AGENTS.md 및 Issue �
 
 사람이나 외부 자동화가 시작할 시점을 정하고 열린 GitHub Issue 번호를 Agent에게 전달한다. Agent는 Issue를 읽고 구현, 검증, 댓글 보고와 PR 생성을 맡는다. 작업 일정과 GitHub Project 보드 관리는 사람이나 외부 자동화가 맡는다.
 
-설치만으로 프로젝트가 초기화되지 않는다고 알린다. 안내를 읽는 데 Orca는 필요 없다.
+Codex와 Claude Code는 세션의 스킬 목록이나 `~/.agents/plugins/pstack`에서 pstack 지침을 자동으로 찾는다. pstack은 선택 사항이다. 미설치 시 Agent 기본 기능으로 같은 절차를 따르고, 설치가 손상되면 원인을 알리고 기본 기능으로 계속한다. 설치나 갱신을 원하면 하네스 저장소 README의 선택 설치 절차를 안내한다.
+
+스킬 설치만으로 프로젝트가 초기화되지 않는다고 알린다. 안내를 읽는 데 Orca는 필요 없다.

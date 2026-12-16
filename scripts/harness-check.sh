@@ -6,7 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 fail=0
 check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 
-harness_scripts=(dispatch-issue check-issues check-docs harness-check harness-config verify)
+harness_scripts=(dispatch-issue check-issues check-docs harness-check harness-config verify pstack-test)
 for opt in install-pstack check-issues-test dispatch-issue-test; do
   [ ! -f "scripts/$opt.sh" ] || harness_scripts+=("$opt")
 done
@@ -39,10 +39,30 @@ check grep -qx '@AGENTS.md' CLAUDE.md
 # .github/ISSUE-WRITING.md is a copy of templates/ISSUE-WRITING.md, the file other repos copy.
 check cmp -s templates/ISSUE-WRITING.md .github/ISSUE-WRITING.md
 
-# pstack is installed per user (scripts/install-pstack.sh), not in this repo.
-check test -f "$HOME/.agents/plugins/pstack/skills/poteto-mode/SKILL.md"
-check test -f "$HOME/.agents/plugins/pstack/docs/harness/claude-code.md"
-check test -L "$HOME/.agents/skills/poteto-mode"
+# A dangling link is evidence of a broken installation even when -e is false.
+pstack="$HOME/.agents/plugins/pstack"
+link="$HOME/.agents/skills/poteto-mode"
+broken_skill=0
+for skill in "$HOME/.agents/skills/"*; do
+  [[ -L $skill && ! -e $skill ]] || continue
+  case "$(readlink "$skill")" in
+    ../plugins/pstack/skills/*|"$pstack"/skills/*)
+      check test -e "$skill"
+      broken_skill=1
+      ;;
+  esac
+done
+if [[ $broken_skill == 1 || -e $pstack || -L $pstack || -e $link || -L $link ]]; then
+  for file in "$pstack/skills/poteto-mode/SKILL.md" "$pstack/docs/harness/claude-code.md"; do
+    check test -f "$file"
+    check test -r "$file"
+    check test -s "$file"
+  done
+  check test -L "$link"
+  check test "$link" -ef "$pstack/skills/poteto-mode"
+else
+  echo "skip pstack (not installed)"
+fi
 
 # The issue template must pass the same check dispatch-issue.sh runs on issue bodies.
 check scripts/check-issues.sh .github/ISSUE_TEMPLATE/task.md

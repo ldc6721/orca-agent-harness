@@ -9,7 +9,7 @@ Orca 기반 Agent 개발 환경을 만들고 시험하는 repo다. 다른 repo�
 - `scripts/dispatch-issue.sh <N>`이 GitHub Issue #N마다 Orca worktree와 Coordinator 세션 하나를 만든다. 사람이나 외부 자동화가 작업할 열린 Issue 번호를 전달한다. 설정은 `.harness/config`(`scripts/harness-config.sh <KEY>`)에 있다. 끝나면 `orca worktree set --worktree current --comment "issue #N: <status>"`로 상태를 남긴다.
 - Issue는 `.github/ISSUE_TEMPLATE/task.md` 형식(Problem, Acceptance Criteria, Constraints)으로 쓴다. dispatch 때 `scripts/check-issues.sh`는 `## Problem`과 `## Acceptance Criteria` 제목만 확인한다. GitHub Issue Forms는 제목을 `###`로 만들기 때문에 쓰지 않는다.
 - Issue가 요구하지 않으면 `.harness/`, `.github/`, `scripts/`, `templates/`, 아래 harness 블록을 고치지 않는다.
-- pstack 전역 설치와 갱신은 `scripts/install-pstack.sh`로 한다.
+- 필요할 때만 pstack을 전역에 설치한다. 설치와 갱신은 `scripts/install-pstack.sh`로 한다.
 - 브랜치: `master`가 기본 브랜치다. 작업 브랜치는 `master`에서 만들고 PR로 merge한다. 릴리스는 `master`의 commit에 `v<VERSION>` 태그로 표시한다. 현재 버전은 `VERSION`에 있다.
 
 <!-- harness:begin -->
@@ -34,7 +34,7 @@ Coordinator는 Issue를 맡은 Agent 세션이다. 목표는 Issue 본문과 댓
 
 1. 사람이나 외부 자동화가 전달한 번호로 열린 GitHub Issue를 읽는다: `gh issue view <N> --comments`. 이 명령이 실패하면 `gh issue view <N> --json title,body,comments`를 쓴다(아래 gh 절). 본문과 댓글에서 왜(문제와 목적), 무엇을(범위), 인수조건을 뽑는다. 인수조건이 없으면 검증할 수 있는 초안을 쓰고 `계획` 보고의 `해석한 점`에 넣는다(아래 보고 절). 판단할 수 없을 만큼 모호하면 추측하지 않는다. 질문을 Issue 댓글로 남기고 멈춘다(아래 멈출 때와 다시 시작할 때 절).
 2. 코드 작업 전에 관련 wiki를 확인한다. 바꿀 파일 경로와 `docs/wiki/*.md` frontmatter의 `paths`를 맞춰 보고, `docs/index.md`도 본다.
-3. pstack으로 작업한다(아래 pstack 절). 작업하면서 `계획`, `구현`, `테스트` 보고를 그때그때 Issue 댓글로 남긴다(아래 보고 절).
+3. 아래 pstack 절에 따라 작업 방법을 자동으로 선택한다. 작업하면서 `계획`, `구현`, `테스트` 보고를 그때그때 Issue 댓글로 남긴다(아래 보고 절).
 4. 끝나면 PR을 만든다(아래 PR 절).
 5. `최종 리뷰` 보고를 Issue 댓글로 남기고 PR 본문에 그 댓글 링크를 더한다(아래 보고 절, PR 절).
 
@@ -48,11 +48,13 @@ Issue 없이 시작한 작업은 키를 `INTERNAL`로 하고, 보고는 응답�
 
 ### pstack
 
-pstack이 전역에 설치되어 있다. 위치는 `~/.agents/plugins/pstack`이고, 아래에서 `<pstack>`이라고 쓴다. 사소하지 않은 작업은 `<pstack>/skills/poteto-mode/SKILL.md`를 읽고 따른다. 단계가 다른 pstack 스킬을 요구하면 `<pstack>/skills/<name>/SKILL.md`를 읽는다.
+Codex와 Claude Code는 사소하지 않은 작업을 시작할 때 현재 세션의 스킬 목록에서 `poteto-mode`를 찾는다. 목록에 없거나 읽을 수 없으면 `~/.agents/plugins/pstack`도 확인한다. 사용자에게 설정이나 선택을 요구하지 않고 pstack을 자동 설치하거나 갱신하지 않는다.
 
-- Claude Code: 먼저 `<pstack>/docs/harness/claude-code.md`를 읽고 그 표대로 Cursor 이름을 바꾼다.
-- Codex: 어댑터가 없다. Cursor 전용 도구가 필요한 단계는 같은 일을 하는 Codex 기능으로 한다. 그런 기능이 없으면 `Skipped: <step>. <reason>.` 한 줄을 남기고 넘어간다.
-- 다른 Agent 세션이나 새 worktree를 만들지 않는다. 지금 세션과 지금 worktree에서 끝낸다. 파일을 바꾸는 subagent는 한 번에 하나만 돌린다.
+- 지침을 읽을 수 있으면 해당 설치 경로를 `<pstack>`으로 삼는다. Claude Code는 먼저 `<pstack>/docs/harness/claude-code.md`를 읽고 그 표대로 Cursor 이름을 바꾼다. 두 Agent 모두 `<pstack>/skills/poteto-mode/SKILL.md`와 작업에 맞는 playbook을 따르고, 단계에서 요구하는 `<pstack>/skills/<name>/SKILL.md`를 읽는다.
+- Codex는 Cursor 전용 단계에 같은 일을 하는 Codex 기능을 쓴다. 그런 기능이 없으면 `Skipped: <step>. <reason>.` 한 줄을 남기고 넘어간다.
+- 미설치 상태이면 Agent 기본 기능으로 계획, 구현, 검증, 리뷰를 수행한다. 작업 도중이라도 파일 누락, 권한 문제, 끊어진 링크 등으로 필요한 지침을 읽을 수 없으면 경로와 원인을 알리고 기본 기능으로 계속한다.
+
+어느 방법이든 Issue 범위와 인수조건, 보고, 전체 검증, 멈춤과 PR 규칙을 똑같이 지킨다. 다른 Agent 세션이나 새 worktree를 만들지 않는다. 지금 세션과 지금 worktree에서 끝낸다. 파일을 바꾸는 subagent는 한 번에 하나만 돌린다.
 
 ### 규칙
 
@@ -122,7 +124,7 @@ gh 2.4.0에서 아래 명령은 Projects (classic) GraphQL 오류(`projectCards`
 
 - `인수조건`: 충족하지 못했거나 사람이 확인해야 하는 인수조건. 모두 충족했으면 한 줄로 쓴다. 인수조건별 증거는 `<details>`에 넣는다.
 - `남은 위험`: 검증 실패, 건너뛴 검증, 남은 위험, 열린 질문, 범위 밖 작업의 Issue 초안.
-- 맨 끝의 `<details>`: commit, 검증 명령과 결과, pstack 기록(playbook, 읽은 스킬, 건너뛴 단계). 요소가 아니므로 `###` 제목을 붙이지 않는다.
+- 맨 끝의 `<details>`: commit, 검증 명령과 결과, 실제 작업 방법(pstack이면 playbook과 읽은 스킬, Agent 기본 기능이면 사용 이유), 전환 사유와 건너뛴 단계. 요소가 아니므로 `###` 제목을 붙이지 않는다.
 
 그림은 흐름, 구조, 상태, schema가 바뀐 작업의 `최종 리뷰`에만, `달라진 점`에 넣는다. PR 본문에는 넣지 않는다.
 
@@ -167,7 +169,7 @@ PR을 만든 뒤 commit을 더하면 기존 `최종 리뷰` 댓글을 최신 내
 서버 프로세스가 둘 이상이면 프로세스마다 갱신을 한 번씩 한다. 지금 배포는 프로세스가 하나라서 문제가 없다.
 
 <details>
-<summary>commit, 검증, pstack 기록</summary>
+<summary>commit, 검증, 작업 방법</summary>
 
 - commit: `a1b2c3d`
 - 1, 2번: `npm test -- refresh` 12개 통과. 4번: `npm run verify` exit 0

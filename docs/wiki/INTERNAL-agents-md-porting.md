@@ -4,18 +4,18 @@ issue: "INTERNAL"
 kind: guide
 paths: [skills/orca-agent-harness/**, scripts/install-skill.sh, templates/AGENTS.md, templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, scripts/install-pstack.sh, scripts/check-docs.sh]
 updated: 2026-12-16
-sources: ["#40", "#31", "#27", "#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
+sources: ["#42", "#40", "#31", "#27", "#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
 related: [31-external-issue-scheduling, INTERNAL-orca-dev-environment, 8-copy-issue-writing-rules, 12-coordinator-opens-pr-from-ready-issues]
 tags: [pstack, agents-md]
 ---
 
 # 새 repo에 지침 적용하기
 
-새 repo에는 `templates/AGENTS.md`와 `templates/ISSUE-WRITING.md` 두 파일만 넣는다. pstack은 머신 전역에 한 번 설치하고 모든 repo가 함께 쓴다.
+새 repo에는 `templates/AGENTS.md`와 `templates/ISSUE-WRITING.md` 두 파일만 넣는다. Codex와 Claude Code는 세션 스킬 목록이나 기본 설치 경로에서 pstack 지침을 자동으로 찾는다. 미설치 시 Agent 기본 기능으로 같은 보고, 전체 검증과 PR 절차를 따른다. 지침이 손상되면 원인을 알리고 기본 기능으로 계속한다.
 
 ```mermaid
 flowchart LR
-    subgraph machine["머신 전역 (한 번)"]
+    subgraph machine["머신 전역 (선택)"]
         I[orca-agent-harness/scripts/install-pstack.sh] --> P["~/.agents/plugins/pstack<br/>(배포본 원본)"]
         P -->|symlink| CX["~/.agents/skills/*<br/>Codex"]
         P -->|user 플러그인 pstack@agents-local| CC[Claude Code]
@@ -29,11 +29,11 @@ flowchart LR
 
 ## 설치한 스킬에서 템플릿 찾기
 
-[README의 스킬 설치 절차](../../README.md#스킬-설치와-호출)를 마치면 `~/.agents/skills/orca-agent-harness/templates/`에서 두 파일을 읽을 수 있다. 아래 2절의 복사 원본으로 이 경로를 써도 된다. 스킬은 사용 안내만 제공한다. pstack 설치와 프로젝트 초기 설정은 별도로 진행한다.
+[README의 스킬 설치 절차](../../README.md#스킬-설치와-호출)를 마치면 `~/.agents/skills/orca-agent-harness/templates/`에서 두 파일을 읽을 수 있다. 아래 2절의 복사 원본으로 이 경로를 써도 된다. 스킬은 사용 안내만 제공한다. pstack을 쓰지 않으면 2절부터 진행한다.
 
-## 1. 머신에 pstack 설치 (머신마다 한 번)
+## 1. 머신에 pstack 설치 (선택)
 
-이 repo를 clone한 폴더에서 실행한다.
+Agent는 자동 설치나 갱신을 하지 않는다. 설치하려면 이 repo를 clone한 폴더에서 실행한다.
 
 ```sh
 scripts/install-pstack.sh          # main
