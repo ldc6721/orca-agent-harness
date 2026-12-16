@@ -5,7 +5,7 @@ kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
 updated: 2026-12-15
 sources: ["#31", "#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", "#20", "#22", "#24", "#26", "#30", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 22-report-at-four-points, 24-split-reports-into-fixed-elements, 26-set-issue-metadata-at-creation, 30-dispatch-requesting-agent]
-related: [INTERNAL-agents-md-porting, 31-external-issue-scheduling, 33-dispatch-session-settings]
+related: [INTERNAL-agents-md-porting, 31-external-issue-scheduling]
 tags: [orca, harness, pstack]
 ---
 

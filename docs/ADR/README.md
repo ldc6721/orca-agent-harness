@@ -20,5 +20,5 @@
 | [26-set-issue-metadata-at-creation](26-set-issue-metadata-at-creation.md) | Issue를 만들 때 담당자, type, label, milestone, 관계를 정한다 | 2026-12-15 | |
 | [27-user-skill](27-user-skill.md) | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 | 2026-12-15 | |
 | [30-dispatch-requesting-agent](30-dispatch-requesting-agent.md) | dispatch를 실행한 Agent와 같은 종류의 Coordinator를 시작한다 | 2026-12-15 | |
-| [31-external-issue-scheduling](31-external-issue-scheduling.md) | 작업 일정과 GitHub Project 관리를 외부에 맡긴다 | 2026-12-15 | |
 | [33-dispatch-session-settings](33-dispatch-session-settings.md) | 같은 Agent로 dispatch할 때 현재 세션의 모델과 effort를 상속한다 | 2026-12-15 | |
+| [31-external-issue-scheduling](31-external-issue-scheduling.md) | 작업 일정과 GitHub Project 관리를 외부에 맡긴다 | 2026-12-15 | |
