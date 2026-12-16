@@ -20,11 +20,36 @@ Coordinator는 Issue를 맡은 Agent 세션이다. 목표는 Issue 본문과 댓
 
 1. 사람이나 외부 자동화가 전달한 번호로 열린 GitHub Issue를 읽는다: `gh issue view <N> --comments`. 이 명령이 실패하면 `gh issue view <N> --json title,body,comments`를 쓴다(아래 gh 절). 본문과 댓글에서 왜(문제와 목적), 무엇을(범위), 인수조건을 뽑는다. 인수조건이 없으면 검증할 수 있는 초안을 쓰고 `계획` 보고의 `해석한 점`에 넣는다(아래 보고 절). 판단할 수 없을 만큼 모호하면 추측하지 않는다. 질문을 Issue 댓글로 남기고 멈춘다(아래 멈출 때와 다시 시작할 때 절).
 2. 대상 저장소의 작업 지침을 함께 적용한다. 코드 작업 전에 관련 wiki와 `docs/index.md`가 있으면 읽는다. wiki에 frontmatter의 `paths`가 있으면 바꿀 파일과 맞춰 본다. 작업 계획에 저장소의 전체 검증 명령을 포함한다. 지침에 명령이 없으면 README와 프로젝트 설정에서 찾는다. 전체 검증 방법을 판단할 근거가 없으면 Issue에 질문하고 멈춘다.
-3. 아래 pstack 절에 따라 작업 방법을 자동으로 선택한다. 작업하면서 `계획`, `구현`, `테스트` 보고를 그때그때 Issue 댓글로 남긴다(아래 보고 절).
-4. 끝나면 PR을 만든다(아래 PR 절).
-5. `최종 리뷰` 보고를 Issue 댓글로 남기고 PR 본문에 그 댓글 링크를 더한다(아래 보고 절, PR 절).
+3. 처음 파일을 수정하기 전에 아래 작업 브랜치 확인 절을 따른다.
+4. 아래 pstack 절에 따라 작업 방법을 자동으로 선택한다. 작업하면서 `계획`, `구현`, `테스트` 보고를 그때그때 Issue 댓글로 남긴다(아래 보고 절).
+5. 끝나면 PR을 만든다(아래 PR 절).
+6. `최종 리뷰` 보고를 Issue 댓글로 남기고 PR 본문에 그 댓글 링크를 더한다(아래 보고 절, PR 절).
 
 Issue 없이 시작한 작업은 키를 `INTERNAL`로 하고, 보고는 응답에 쓴다. 댓글은 `gh issue comment <N> --body-file <file>`로 남긴다.
+
+## 작업 브랜치 확인
+
+Coordinator가 실제로 파일을 수정할 위치에서 다음 명령을 실행한다. `origin`이 알려 주는 기본 브랜치 이름을 우선한다. `main`과 `master`는 기본 브랜치 이름을 확인할 수 없을 때만 기본 브랜치로 취급한다.
+
+```sh
+branch=$(git branch --show-current) || exit 1
+remote_head=$(git ls-remote --symref origin HEAD 2>/dev/null) || remote_head=
+base=$(printf '%s\n' "$remote_head" | sed -n 's/^ref: refs\/heads\/\(.*\)[[:space:]]HEAD$/\1/p')
+
+if [ -z "$branch" ]; then
+    printf 'detached\n'
+elif [ "$branch" = "${base:-main}" ] || [ "$branch" = "${base:-master}" ]; then
+    printf 'default %s\n' "$branch"
+else
+    printf 'work %s\n' "$branch"
+fi
+```
+
+- `work`이면 질문 없이 진행한다. 수동으로 준비한 브랜치와 dispatch가 만든 브랜치 모두 실제 Coordinator 위치의 결과를 사용한다.
+- `default`이면 저장소 경로(`git rev-parse --show-toplevel`)와 현재 브랜치를 사용자에게 알린다. 어떤 이름으로 새 작업 브랜치를 만들지, 기존 어느 작업 브랜치로 이동할지 한 번 물어보고 답을 기다린다. 답을 받으면 `git switch -c <브랜치>` 또는 `git switch <브랜치>`로 전환한다. 전환 후 실제 체크아웃을 확인하고 `work`일 때 파일 수정과 커밋을 시작한다.
+- `detached`이거나 브랜치 확인 명령이 실패하면 현재 상태를 사용자에게 알리고 작업 브랜치를 확인할 때까지 기다린다.
+
+미커밋 변경을 보존한다. `git switch`가 변경을 덮어쓸 수 있어 실패하면 오류를 알리고 멈춘다. 강제 전환, reset, 자동 stash 없이 현재 작업 내용을 그대로 둔다.
 
 ## 멈출 때와 다시 시작할 때
 
