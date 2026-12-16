@@ -26,6 +26,10 @@ tags: [orca, harness, pstack]
 | 문서 규칙 검사 | `scripts/check-docs.sh [docs-dir]` | `docs/index.md`와 폴더 README가 있는지, 파일 이름 `<KEY>-<kebab-subject>.md`, 필수 frontmatter 필드, `issue`가 파일 키와 같은지, wiki `kind` 값, 두 목차에 모두 실렸는지. 새 repo에는 선택으로 복사 |
 | Issue 형식 검사 | `scripts/check-issues.sh <dir | file.md>` | `## Problem`, `## Acceptance Criteria`가 있는지 검사. code fence와 HTML 주석 안의 heading은 세지 않는다. dispatch가 Issue 본문에, `harness-check.sh`가 Issue template에 실행. 회귀 검사는 `scripts/check-issues-test.sh` (#1, #2, #3) |
 
+### Coordinator의 모델과 effort
+
+dispatch는 요청 Agent와 최종 Coordinator가 같을 때 현재 세션 기록을 읽는다. 각 항목에서 환경변수로 명시한 값이 상속 값에 우선한다. 값이 없는 항목은 Orca 인자에서 생략한다. 실제 실행과 `--dry-run`은 같은 인자 배열을 사용한다. [사용 방법](../../README.md#모델과-effort) · [결정 기록](../ADR/33-dispatch-session-settings.md)
+
 ### `check-issues.sh`의 heading 해석
 
 issue #2 interrogate에서 찾은 결함 두 개를 issue #3에서 고쳤다. `scripts/check-issues-test.sh`가 아래 동작을 검사하고, `scripts/verify.sh`가 이 검사를 실행한다.

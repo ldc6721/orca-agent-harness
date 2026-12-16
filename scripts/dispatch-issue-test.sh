@@ -9,7 +9,33 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export PATH="$tmp/bin:$PATH"
 export DISPATCH_TEST_CALLS="$tmp/calls"
-unset CODEX_THREAD_ID CLAUDECODE HARNESS_BASE_BRANCH HARNESS_SETUP HARNESS_COORDINATOR_AGENT HARNESS_PROJECT_URL
+export CODEX_HOME="$tmp/codex"
+export CLAUDE_CONFIG_DIR="$tmp/claude"
+unset CODEX_THREAD_ID CLAUDECODE CLAUDE_CODE_SESSION_ID HARNESS_BASE_BRANCH HARNESS_SETUP
+unset HARNESS_COORDINATOR_AGENT HARNESS_COORDINATOR_MODEL HARNESS_COORDINATOR_EFFORT
+codex_sessions="$CODEX_HOME/sessions/2026/12/15"
+claude_sessions="$CLAUDE_CONFIG_DIR/projects/dispatch"
+mkdir -p "$codex_sessions" "$claude_sessions"
+cat >"$codex_sessions/rollout-time-codex-full.jsonl" <<'EOF'
+{"type":"turn_context","payload":{"model":"old-codex","effort":"low"}}
+{"type":"turn_context","payload":{"model":"codex-live","effort":"high"}}
+EOF
+cat >"$codex_sessions/rollout-time-codex-model-only.jsonl" <<'EOF'
+{"type":"turn_context","payload":{"model":"old-codex","effort":"low"}}
+{"type":"turn_context","payload":{"model":"codex-current"}}
+EOF
+cat >"$claude_sessions/claude-full.jsonl" <<'EOF'
+{"type":"assistant","isSidechain":false,"message":{"model":"old-claude"},"effort":"medium"}
+{"type":"assistant","isSidechain":false,"message":{"model":"claude-live"},"effort":"xhigh"}
+{"type":"assistant","isSidechain":true,"message":{"model":"worker-claude"},"effort":"low"}
+{"type":"assistant","isSidechain":false,"message":{"model":"<synthetic>"}}
+EOF
+cat >"$claude_sessions/claude-effort-only.jsonl" <<'EOF'
+{"type":"assistant","isSidechain":false,"message":{"model":"old-claude"},"effort":"medium"}
+{"type":"assistant","isSidechain":false,"effort":"high"}
+EOF
+printf 'model = "config-codex"\nmodel_reasoning_effort = "low"\n' >"$CODEX_HOME/config.toml"
+printf '{"model":"config-claude","effortLevel":"low"}\n' >"$CLAUDE_CONFIG_DIR/settings.json"
 mkdir -p "$tmp/bin" "$tmp/repo/scripts" "$tmp/repo/.harness"
 cp scripts/{dispatch-issue,harness-config,check-issues}.sh "$tmp/repo/scripts/"
 cp .harness/config "$tmp/repo/.harness/"
@@ -67,8 +93,8 @@ echo 'orca worktree create' >>"$tmp/dispatch-calls"
 
 # Each selection must work with the same Issue-only gh calls in both modes.
 selects() {
-  local name=$1 want=$2 default=$3
-  shift 3
+  local name=$1 want=$2 default=$3 options=$4 actual
+  shift 4
   sed -i "s/^COORDINATOR_AGENT=.*/COORDINATOR_AGENT=$default/" .harness/config
   git -c user.name=Test -c user.email=test@example.invalid -c commit.gpgsign=false \
     -c core.hooksPath=/dev/null commit -qam "$name" --allow-empty
@@ -79,6 +105,11 @@ selects() {
   grep -q -- '--name issue-12 ' "$tmp/dispatch"
   grep -q -- '--issue 12 ' "$tmp/dispatch"
   grep -q -- "--agent $want " "$tmp/dispatch"
+  actual=$(<"$tmp/dispatch")
+  if [[ $actual != *" --json${options:+ $options} " ]]; then
+    printf 'FAIL %s: expected options %s, got %s\n' "$name" "${options:-<none>}" "${actual##* --json }"
+    exit 1
+  fi
 
   rm "$tmp/calls"
   env "$@" scripts/dispatch-issue.sh 12 --dry-run >"$tmp/dry-run"
@@ -87,14 +118,29 @@ selects() {
   echo "ok   $name (dispatch and dry run select $want)"
 }
 
-selects from-codex codex claude CODEX_THREAD_ID=t
-selects from-claude claude codex CLAUDECODE=1
-selects explicit-beats-codex claude codex CODEX_THREAD_ID=t HARNESS_COORDINATOR_AGENT=claude
-selects explicit-beats-claude codex claude CLAUDECODE=1 HARNESS_COORDINATOR_AGENT=codex
-selects plain-terminal-claude claude claude
-selects plain-terminal-codex codex codex
-selects nested-agents-claude claude claude CODEX_THREAD_ID=t CLAUDECODE=1
-selects nested-agents-codex codex codex CODEX_THREAD_ID=t CLAUDECODE=1
+selects from-codex codex claude '--model codex-live --effort high' CODEX_THREAD_ID=codex-full
+selects from-claude claude codex '--model claude-live --effort xhigh' CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-full
+selects explicit-beats-codex claude codex '' CODEX_THREAD_ID=codex-full HARNESS_COORDINATOR_AGENT=claude
+selects explicit-beats-claude codex claude '' CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-full HARNESS_COORDINATOR_AGENT=codex
+selects cross-agent-effort claude codex '--effort low' \
+  CODEX_THREAD_ID=codex-full HARNESS_COORDINATOR_AGENT=claude HARNESS_COORDINATOR_EFFORT=low
+selects cross-agent-model-and-effort codex claude '--model target-codex --effort medium' \
+  CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-full HARNESS_COORDINATOR_AGENT=codex \
+  HARNESS_COORDINATOR_MODEL=target-codex HARNESS_COORDINATOR_EFFORT=medium
+selects same-agent-model-override codex claude '--model target-codex --effort high' \
+  CODEX_THREAD_ID=codex-full HARNESS_COORDINATOR_AGENT=codex HARNESS_COORDINATOR_MODEL=target-codex
+selects same-agent-effort-override claude codex '--model claude-live --effort medium' \
+  CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-full HARNESS_COORDINATOR_EFFORT=medium
+selects session-model-only codex claude '--model codex-current' CODEX_THREAD_ID=codex-model-only
+selects session-effort-only claude codex '--effort high' CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-effort-only
+selects codex-without-record codex claude '' CODEX_THREAD_ID=other-thread
+selects claude-without-session-id claude codex '--effort low' CLAUDECODE=1 HARNESS_COORDINATOR_EFFORT=low
+selects plain-terminal-claude claude claude ''
+selects plain-terminal-codex codex codex '--model target-codex' HARNESS_COORDINATOR_MODEL=target-codex
+selects nested-agents-claude claude claude '' CODEX_THREAD_ID=codex-full CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-full
+selects nested-agents-codex codex codex '' CODEX_THREAD_ID=codex-full CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-full
+selects nested-agents-explicit claude codex '--effort low' CODEX_THREAD_ID=codex-full CLAUDECODE=1 \
+  CLAUDE_CODE_SESSION_ID=claude-full HARNESS_COORDINATOR_AGENT=claude HARNESS_COORDINATOR_EFFORT=low
 
 blocked() {
   local issue=$1 reason=$2 result=0
