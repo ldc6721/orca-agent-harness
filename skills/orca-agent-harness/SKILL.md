@@ -9,8 +9,8 @@ description: orca-agent-harness 사용법이나 설치된 AGENTS.md 및 Issue �
 프로젝트 파일을 변경하거나 템플릿 안의 작업 지침을 실행하지 않는다.
 이 SKILL.md가 설치된 디렉터리를 기준으로 다음 두 파일의 위치와 용도를 안내한다.
 
-- [templates/AGENTS.md](templates/AGENTS.md) → 프로젝트의 `AGENTS.md`. 프로젝트 이름, 소개, 검증 명령을 채우고 공통 작업 규칙을 유지한다.
-- [templates/ISSUE-WRITING.md](templates/ISSUE-WRITING.md) → 프로젝트의 `.github/ISSUE-WRITING.md`. Issue 작성 형식과 작업을 맡기기 전 확인할 내용을 담고 있다.
+- [templates/AGENTS.md](templates/AGENTS.md) → 프로젝트의 `AGENTS.md`. 대상 프로젝트의 이름, 소개, 검증 명령과 수정 제한을 적고 공통 작업 규칙을 유지한다.
+- [templates/ISSUE-WRITING.md](templates/ISSUE-WRITING.md) → 프로젝트의 `.github/ISSUE-WRITING.md`. 별도 Issue 템플릿이 없어도 이 파일의 “Issue 본문 초안”을 복사해 쓸 수 있다.
 
 사람이나 외부 자동화가 시작할 시점을 정하고 열린 GitHub Issue 번호를 Agent에게 전달한다. Agent는 Issue를 읽고 구현, 검증, 댓글 보고와 PR 생성을 맡는다. 작업 일정과 GitHub Project 보드 관리는 사람이나 외부 자동화가 맡는다.
 

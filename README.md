@@ -104,7 +104,7 @@ cp templates/ISSUE-WRITING.md /path/to/your-repo/.github/ISSUE-WRITING.md
 echo '@AGENTS.md' >> /path/to/your-repo/CLAUDE.md   # Claude Code를 쓸 때
 ```
 
-`AGENTS.md` 맨 위 두 줄에 프로젝트 이름, 소개, 검증 명령을 씁니다. `AGENTS.md`의 `harness:begin`부터 `harness:end`까지의 블록과 `.github/ISSUE-WRITING.md`는 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
+`AGENTS.md` 상단에 대상 프로젝트의 이름, 소개, 검증 명령과 수정 제한을 씁니다. `AGENTS.md`의 `harness:begin`부터 `harness:end`까지의 블록과 `.github/ISSUE-WRITING.md`는 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
 
 #### 3. Issue를 Agent에게 맡기기
 
@@ -114,7 +114,7 @@ echo '@AGENTS.md' >> /path/to/your-repo/CLAUDE.md   # Claude Code를 쓸 때
 GitHub issue #42를 AGENTS.md에 따라 처리해.
 ```
 
-Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. Agent는 Issue 분석, 구현, 검증, 댓글 보고와 PR 생성을 맡습니다. 사람이나 외부 자동화가 작업 일정과 GitHub Project 보드를 관리합니다.
+orca-agent-harness 개발 저장소에서 Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. Agent는 Issue 분석, 구현, 검증, 댓글 보고와 PR 생성을 맡습니다. 사람이나 외부 자동화가 작업 일정과 GitHub Project 보드를 관리합니다.
 
 ## 보고
 

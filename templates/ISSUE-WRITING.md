@@ -32,7 +32,7 @@
 - 항목에 번호를 붙인다.
 - 항목 하나에 조건 하나를 쓴다.
 - Agent가 혼자 확인할 수 있는 조건을 쓴다. "잘 동작한다"처럼 판단이 갈리는 조건은 쓰지 않는다.
-- 할 수 있으면 확인 명령과 기대 결과를 쓴다. 예: "확인: `scripts/verify.sh`가 exit 0으로 끝난다."
+- 할 수 있으면 확인 명령과 기대 결과를 쓴다. 검증 명령은 대상 저장소의 `AGENTS.md`를 따른다.
 - 사람만 확인할 수 있는 항목은 앞에 `(human)`을 붙인다.
 
 ### Constraints (선택)
@@ -42,11 +42,11 @@
 - 하지 말아야 할 것
 - 정해진 방법. 예: 쓸 도구, 바꾸지 않을 인터페이스
 - 범위 밖(Non-Goals): 관련 있어 보이지만 이 Issue에서 하지 않는 것. 다른 Issue가 맡으면 그 번호를 쓴다.
-- 이 Issue가 허용하는 harness 경로. `AGENTS.md`가 Issue 허용 없이는 고치지 못하게 한 경로를 고쳐야 할 때 쓴다. orca-agent-harness에서는 `.harness/`, `.github/`, `scripts/`, `templates/`가 그 경로다.
+- 대상 저장소의 `AGENTS.md`에서 수정을 제한한 경로를 확인한다. Issue에서 명시적으로 허용해야 하는 경로라면 이번에 수정할 경로를 적는다.
 
-### 예시
+### Issue 본문 초안
 
-`Depends on` 줄과 `## Constraints`는 필요할 때만 쓴다.
+아래 내용을 복사해 `<...>`를 실제 값으로 바꾼다. `Depends on` 줄과 `## Constraints`는 필요할 때만 쓴다.
 
 ```markdown
 Depends on #<N>
@@ -67,7 +67,7 @@ Depends on #<N>
 - <하지 말아야 할 것>
 - <정해진 방법>
 - 범위 밖(Non-Goals): <이 Issue에서 하지 않는 것>
-- 이 Issue는 `<harness 경로>`를 고치는 것을 허용한다.
+- 이 Issue는 `<수정을 허용할 경로>`를 고치는 것을 허용한다.
 ```
 
 ## 담당자, type, label, milestone, 관계
@@ -79,7 +79,7 @@ Issue를 만들 때 아래 값도 함께 정한다. Agent는 새 label, type, mi
 | 값 | 규칙 |
 |---|---|
 | 담당자 | 만드는 사람이 따로 말하지 않으면 본인이다. `--assignee @me`를 쓴다. `@me`는 `gh`에 로그인한 계정이다 |
-| type | repo에 있는 type 가운데 하나를 고른다. type이 없는 repo에서는 건너뛴다. 예: orca-agent-harness에는 `Bug`(잘못된 동작), `Feature`(새 기능이나 규칙), `Task`(그 밖의 작업)가 있다 |
+| type | repo에 있는 type 가운데 하나를 고른다. type이 없는 repo에서는 건너뛴다 |
 | label | `gh label list`에 있는 것 가운데 내용에 맞는 것만 고른다. 맞는 것이 없으면 붙이지 않는다 |
 | milestone | 열린 milestone이 있고 내용이 맞을 때만 정한다. 없으면 묻지 않고 건너뛴다 |
 | 관계 | 아래 "관계" 표에서 상황에 맞는 것을 고른다. 맞는 상황이 없으면 연결하지 않는다 |
@@ -104,7 +104,7 @@ Issue를 만들 때 아래 값도 함께 정한다. Agent는 새 label, type, mi
 
 ### 값을 설정하고 읽는 명령
 
-2026-12-15에 gh 2.107.0으로 읽는 명령과 `addRelatesTo`를 orca-agent-harness #26에 실행해 확인했다. `gh issue create`의 옵션은 `--help`로, 구버전 gh용 GraphQL mutation은 없는 id를 넣어 형식만 확인했다. `<...>`는 실제 값으로 바꾼다.
+아래 명령의 `<...>`는 실제 값으로 바꾼다. 구버전 gh용 GraphQL mutation은 형식만 확인했다.
 
 1. 고를 수 있는 값을 읽는다. `issueTypes`에 type이 없으면 type을 건너뛴다.
 
@@ -216,15 +216,8 @@ GitHub는 [사람을 담당자로 지정하면 상태를 `Todo`로 바꿀 수 �
 
 Agent가 범위 밖 작업의 Issue 초안을 쓸 때는 제안하는 type, label, milestone, 관계를 초안 위에 적는다. 값이 없는 항목은 뺀다. 초안은 지금 하는 Issue에서 나왔으므로 관계에는 보통 `relates to #<지금 Issue>`가 들어간다. 그 초안으로 Issue를 만드는 사람이나 Agent는 이 값을 제안값으로 쓴다.
 
-## dispatch 전과 후
+## 작업을 맡기기 전과 후
 
-dispatch는 Issue를 Coordinator 세션에 맡기는 일이다. orca-agent-harness에서는 `scripts/dispatch-issue.sh <N>`이 dispatch한다.
-
-- 열린 질문이 남은 Issue는 dispatch하지 않는다. 먼저 답을 정하고 본문에 반영한다.
-- 사람이나 외부 자동화가 작업을 시작할 때 열린 Issue 번호를 dispatch에 전달한다.
-- dispatch 후 본문을 고치면 바꾼 내용을 Issue 댓글로 알린다.
-
-## 형식 검사
-
-- orca-agent-harness의 `scripts/check-issues.sh`는 `## Problem`과 `## Acceptance Criteria` 제목이 있는지만 검사한다. 나머지 규칙은 Issue를 쓰는 사람과 Agent가 지킨다.
-- GitHub Issue Forms(`.yml` 템플릿)는 쓰지 않는다. Forms는 섹션 제목을 `###`로 만들어서 `check-issues.sh`가 찾지 못한다. Markdown 템플릿 `.github/ISSUE_TEMPLATE/task.md`를 쓴다.
+- 열린 질문이 있으면 먼저 답을 정하고 본문에 반영한다.
+- 사람이나 외부 자동화가 작업을 시작할 때 열린 Issue 번호를 Coordinator에게 전달한다.
+- 작업을 맡긴 뒤 본문을 고치면 바꾼 내용을 Issue 댓글로 알린다.
