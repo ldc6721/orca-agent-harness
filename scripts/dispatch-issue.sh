@@ -85,7 +85,7 @@ fi
 git diff --quiet "$base" -- AGENTS.md CLAUDE.md .harness .github scripts templates \
   || { echo "harness files differ from $base; commit them on $base before dispatch" >&2; exit 1; }
 
-prompt="You are the Coordinator for GitHub issue #$num. Read AGENTS.md and follow it. Start with: gh issue view $num --json title,body,comments"
+prompt="You are the Coordinator for GitHub issue #$num. Read AGENTS.md and follow it. The \"실행 목표\" section of AGENTS.md defines your goal, when you are done, and when to stop. Leave PR approval and merge to a human. Start with: gh issue view $num --json title,body,comments"
 
 cmd=(orca worktree create --repo "path:$root" --name "issue-$num" --base-branch "$base"
   --no-parent --setup "$setup" --agent "$agent" --issue "$num"
