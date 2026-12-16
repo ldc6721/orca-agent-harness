@@ -29,3 +29,4 @@
 | [ADR/31-external-issue-scheduling.md](ADR/31-external-issue-scheduling.md) | ADR | 작업 일정과 GitHub Project 관리를 외부에 맡긴다 |
 | [ADR/35-resolve-rebase-conflicts.md](ADR/35-resolve-rebase-conflicts.md) | ADR | 첫 push 전 rebase 충돌 해결과 중단 기준 |
 | [ADR/48-coordinator-skill.md](ADR/48-coordinator-skill.md) | ADR | 설치된 스킬로 Coordinator 절차를 직접 또는 dispatch로 호출 |
+| [ADR/45-independent-review-before-push.md](ADR/45-independent-review-before-push.md) | ADR | push 전에 구현 의도를 모르는 Agent가 diff를 리뷰한다 |
