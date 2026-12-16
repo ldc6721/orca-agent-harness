@@ -7,7 +7,7 @@ fail=0
 check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 
 harness_scripts=(dispatch-issue check-issues check-docs harness-check harness-config verify pstack-test)
-for opt in install-pstack check-issues-test dispatch-issue-test; do
+for opt in install-pstack install-skill install-skill-test check-issues-test dispatch-issue-test; do
   [ ! -f "scripts/$opt.sh" ] || harness_scripts+=("$opt")
 done
 harness_files=()
@@ -31,10 +31,8 @@ for key in BASE_BRANCH SETUP COORDINATOR_AGENT; do
   check config_set "$key"
 done
 
-# AGENTS.md carries the same harness block as templates/AGENTS.md, the file other repos copy.
-block() { sed -n '/<!-- harness:begin -->/,/<!-- harness:end -->/p' "$1"; }
-block_matches() { [ -n "$(block templates/AGENTS.md)" ] && diff -q <(block AGENTS.md) <(block templates/AGENTS.md) >/dev/null; }
-check block_matches
+# The repo points to the same Coordinator procedure the installer packages.
+check grep -Fq '(skills/orca-agent-harness/references/coordinator.md)' AGENTS.md
 check grep -qx '@AGENTS.md' CLAUDE.md
 # .github/ISSUE-WRITING.md is a copy of templates/ISSUE-WRITING.md, the file other repos copy.
 check cmp -s templates/ISSUE-WRITING.md .github/ISSUE-WRITING.md

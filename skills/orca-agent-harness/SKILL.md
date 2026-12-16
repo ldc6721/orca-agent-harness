@@ -1,19 +1,22 @@
 ---
 name: orca-agent-harness
-description: orca-agent-harness 사용법이나 설치된 AGENTS.md 및 Issue 작성 템플릿의 위치를 확인할 때 사용한다.
+description: 열린 GitHub Issue 번호와 함께 명시적으로 호출되면 현재 작업 위치에서 Coordinator 절차를 수행한다. 인수조건 검증, Issue 댓글 보고, rebase와 PR 생성을 처리하며, 사용법이나 템플릿 위치도 안내한다.
 ---
 
-# orca-agent-harness 사용 안내
+# orca-agent-harness
 
-사용 안내만 요청받으면 도구를 호출하지 않고 아래 내용으로 답한다.
-프로젝트 파일을 변경하거나 템플릿 안의 작업 지침을 실행하지 않는다.
-이 SKILL.md가 설치된 디렉터리를 기준으로 다음 두 파일의 위치와 용도를 안내한다.
+## Issue 번호로 명시적으로 호출한 경우
 
-- [templates/AGENTS.md](templates/AGENTS.md) → 프로젝트의 `AGENTS.md`. 대상 프로젝트의 이름, 소개, 검증 명령과 수정 제한을 적고 공통 작업 규칙을 유지한다.
-- [templates/ISSUE-WRITING.md](templates/ISSUE-WRITING.md) → 프로젝트의 `.github/ISSUE-WRITING.md`. 별도 Issue 템플릿이 없어도 이 파일의 “Issue 본문 초안”을 복사해 쓸 수 있다.
+1. 이 파일과 같은 설치 디렉터리의 [Coordinator 절차](references/coordinator.md)를 끝까지 읽는다. 파일이 없거나, 비어 있거나, 읽을 수 없으면 경로와 이유를 사용자에게 알리고 구현과 PR 작업을 시작하기 전에 멈춘다.
+2. 전달받은 Issue 번호로 절차를 수행한다. 현재 작업 위치에 적용되는 `AGENTS.md`, `CLAUDE.md` 등 저장소 자체 지침을 함께 따른다. 기존 작업 위치를 사용한다. Orca worktree와 Agent 세션은 dispatch의 책임이다.
 
-사람이나 외부 자동화가 시작할 시점을 정하고 열린 GitHub Issue 번호를 Agent에게 전달한다. Agent는 Issue를 읽고 구현, 검증, 댓글 보고와 PR 생성을 맡는다. 작업 일정과 GitHub Project 보드 관리는 사람이나 외부 자동화가 맡는다.
+## 사용 안내 또는 Issue 번호 없는 호출
 
-Codex와 Claude Code는 세션의 스킬 목록이나 `~/.agents/plugins/pstack`에서 pstack 지침을 자동으로 찾는다. pstack은 선택 사항이다. 미설치 시 Agent 기본 기능으로 같은 절차를 따르고, 설치가 손상되면 원인을 알리고 기본 기능으로 계속한다. 설치나 갱신을 원하면 하네스 저장소 README의 선택 설치 절차를 안내한다.
+작업을 시작하려면 현재 작업 위치의 Agent 세션에서 Issue 번호를 넘긴다.
 
-스킬 설치만으로 프로젝트가 초기화되지 않는다고 알린다. 안내를 읽는 데 Orca는 필요 없다.
+- Codex: `$orca-agent-harness 42`
+- Claude Code: `/orca-agent-harness 42`
+
+두 Agent 모두 일반 입력으로도 스킬 이름과 번호를 명시할 수 있다. 예를 들어 “설치된 orca-agent-harness 스킬로 GitHub issue #42를 처리해”라고 요청한다. 스킬을 찾거나 읽을 수 없으면 이유를 알리고 작업을 멈춘다.
+
+프로젝트에 템플릿을 복사할 필요는 없다. 프로젝트 자체 지침이나 Issue 작성 규칙이 필요하면 이 파일과 같은 설치 디렉터리의 [AGENTS.md 예시](templates/AGENTS.md)와 [Issue 작성 규칙](templates/ISSUE-WRITING.md)을 안내한다.

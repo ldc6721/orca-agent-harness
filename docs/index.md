@@ -7,7 +7,7 @@
 | 문서 | 종류 | 요약 |
 |---|---|---|
 | [wiki/INTERNAL-orca-dev-environment.md](wiki/INTERNAL-orca-dev-environment.md) | wiki | orca-agent-harness Orca 개발 환경의 구성과 흐름 |
-| [wiki/INTERNAL-agents-md-porting.md](wiki/INTERNAL-agents-md-porting.md) | wiki | 새 repo에 Agent 지침 적용하기 |
+| [wiki/INTERNAL-agents-md-porting.md](wiki/INTERNAL-agents-md-porting.md) | wiki | 다른 저장소에서 Coordinator 스킬 사용하기 |
 | [wiki/8-issue-writing-research.md](wiki/8-issue-writing-research.md) | wiki | Issue 작성 규칙을 정한 조사. Issue 템플릿, 설계 문서 템플릿, Copilot 문서 비교 |
 | [ADR/INTERNAL-local-issues-and-claude-coordinator.md](ADR/INTERNAL-local-issues-and-claude-coordinator.md) | ADR | 로컬 Issue 파일과 Claude Coordinator (대체됨) |
 | [ADR/INTERNAL-orca-workers-as-subagents.md](ADR/INTERNAL-orca-workers-as-subagents.md) | ADR | Orca Worker를 subagent로 사용 (대체됨) |
@@ -28,3 +28,4 @@
 | [ADR/33-dispatch-session-settings.md](ADR/33-dispatch-session-settings.md) | ADR | 같은 Agent로 dispatch할 때 현재 세션의 모델과 effort를 상속한다 |
 | [ADR/31-external-issue-scheduling.md](ADR/31-external-issue-scheduling.md) | ADR | 작업 일정과 GitHub Project 관리를 외부에 맡긴다 |
 | [ADR/35-resolve-rebase-conflicts.md](ADR/35-resolve-rebase-conflicts.md) | ADR | 첫 push 전 rebase 충돌 해결과 중단 기준 |
+| [ADR/48-coordinator-skill.md](ADR/48-coordinator-skill.md) | ADR | 설치된 스킬로 Coordinator 절차를 직접 또는 dispatch로 호출 |

@@ -15,7 +15,7 @@
 
 ## 무엇을 하나
 
-- **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, 계획, 구현, 테스트, 최종 리뷰 때마다 짧은 보고를 Issue 댓글로 남깁니다.
+- **Coordinator 스킬**은 현재 작업 위치에서 GitHub Issue를 읽고 구현, 검증, 댓글 보고와 PR 생성을 맡습니다.
 - **[pstack](https://github.com/cursor/plugins/tree/main/pstack) 선택 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
 - **문서 규칙과 검사**: `docs/index.md`, `docs/ADR/`, `docs/wiki/` 구조와 frontmatter 스키마. `scripts/check-docs.sh`가 규칙을 검사합니다.
 - **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 열린 Issue #N을 맡을 Coordinator 세션과 Orca worktree를 만듭니다.
@@ -25,8 +25,8 @@
 ```mermaid
 flowchart LR
     I["사람 또는 외부 자동화<br/>열린 GitHub Issue #N 전달"] --> D["dispatch-issue.sh N<br/>Orca worktree 생성"]
-    I -->|직접 전달| A["Agent 세션<br/>AGENTS.md 로드"]
-    D --> A
+    I -->|스킬 이름과 번호| A["Agent 세션<br/>설치된 Coordinator 절차 읽기"]
+    D -->|스킬 이름과 번호| A
     A --> R["요구사항 분석<br/>왜, 무엇을, 인수조건"]
     R --> W["관련 wiki 확인<br/>frontmatter paths"]
     W --> D42{pstack 지침을 읽을 수 있나?}
@@ -55,7 +55,7 @@ flowchart LR
 
 저장소 읽기 권한이 있는 계정으로 GitHub CLI에 로그인합니다(`gh auth login`). Bash, tar, 심볼릭 링크를 지원하는 파일시스템과 Codex 또는 Claude Code가 필요합니다. 스킬 설치와 안내 확인에는 Orca와 pstack이 필요 없습니다.
 
-Bash에서 다음 명령을 한 번 실행합니다. 임시 디렉터리에 받은 `master`의 설치 스크립트가 사용자 홈에 스킬과 두 템플릿을 설치합니다.
+Bash에서 다음 명령을 한 번 실행합니다. 임시 디렉터리에 받은 `master`의 설치 스크립트가 사용자 홈에 스킬과 Coordinator 절차, 선택 템플릿을 설치합니다.
 
 ```bash
 (
@@ -68,59 +68,28 @@ Bash에서 다음 명령을 한 번 실행합니다. 임시 디렉터리에 받�
 )
 ```
 
-`설치 완료`가 표시되면 다른 프로젝트에서 새 세션을 열고 입력합니다.
+`설치 완료`가 표시되면 대상 저장소의 작업 위치에서 새 Agent 세션을 열고 Issue 번호를 전달합니다.
 
-| 에이전트 | 입력 |
+| Agent | 입력 |
 |---|---|
-| Codex | `$orca-agent-harness 사용법을 알려줘` |
-| Claude Code | `/orca-agent-harness` |
+| Codex | `$orca-agent-harness 42` |
+| Claude Code | `/orca-agent-harness 42` |
 
-두 에이전트 모두 `AGENTS.md`와 `ISSUE-WRITING.md`의 위치와 용도를 안내합니다. 설치와 안내 호출은 프로젝트 파일을 바꾸지 않습니다.
+두 Agent에서 일반 입력으로 “설치된 orca-agent-harness 스킬로 GitHub issue #42를 처리해”라고 요청할 수도 있습니다. 대상 저장소의 작업 지침과 전체 검증 명령을 함께 적용합니다. 사용 안내만 받으려면 Issue 번호 없이 스킬을 호출합니다.
 
-설치 위치는 `~/.agents/skills/orca-agent-harness`입니다. Claude Code는 `~/.claude/skills/orca-agent-harness` 링크로 같은 파일을 읽습니다. 두 경로 중 하나라도 이미 있으면 설치를 중단합니다.
+설치 위치는 `~/.agents/skills/orca-agent-harness`입니다. Claude Code는 `~/.claude/skills/orca-agent-harness` 링크로 같은 파일을 읽습니다. 두 경로 중 하나라도 이미 있으면 설치를 중단합니다. 이전 안내 전용 버전을 쓰고 있다면 기존 설치를 백업한 뒤 위 설치 절차를 실행하세요.
 
-### 프로젝트에 작업 규칙 적용하기
+이 저장소에서 Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. dispatch는 설치된 스킬 이름과 Issue 번호를 새 세션에 전달합니다. [설치 경로와 대상 저장소 준비 방법](docs/wiki/INTERNAL-agents-md-porting.md)을 참고하세요.
 
-Codex와 Claude Code는 세션의 스킬 목록과 기본 설치 경로에서 pstack 지침을 자동으로 찾습니다. 설치하지 않았다면 2단계부터 진행하세요. Agent는 기본 기능으로 같은 보고와 전체 검증, PR 절차를 따릅니다. 지침을 읽지 못하면 원인을 알리고 기본 기능으로 계속합니다.
+### pstack 설치 (선택)
 
-#### 1. 머신에 pstack 설치 (선택)
-
-Agent가 자동으로 설치하거나 갱신하지 않습니다. pstack을 쓰려면 머신마다 한 번 실행합니다. 다시 실행하면 최신 pstack으로 갱신합니다.
+Codex와 Claude Code는 세션의 스킬 목록과 기본 설치 경로에서 pstack 지침을 자동으로 찾습니다. 미설치 시 기본 기능으로 같은 절차를 수행합니다. 설치 흔적이 있는데 지침을 읽을 수 없으면 원인을 알리고 기본 기능으로 계속합니다.
 
 ```sh
 git clone https://github.com/ldc6721/orca-agent-harness.git
 cd orca-agent-harness
 scripts/install-pstack.sh
 ```
-
-| 결과 | 위치 |
-|---|---|
-| pstack 원본 사본 | `~/.agents/plugins/pstack/` |
-| Codex 전역 스킬 | `~/.agents/skills/<name>` (symlink) |
-| Claude Code 플러그인 | `pstack@agents-local` (user scope) |
-
-#### 2. 다른 repo에 지침 넣기
-
-이 저장소를 clone한 폴더나 설치한 스킬 폴더에서 실행합니다.
-
-```sh
-cp templates/AGENTS.md /path/to/your-repo/AGENTS.md
-mkdir -p /path/to/your-repo/.github
-cp templates/ISSUE-WRITING.md /path/to/your-repo/.github/ISSUE-WRITING.md
-echo '@AGENTS.md' >> /path/to/your-repo/CLAUDE.md   # Claude Code를 쓸 때
-```
-
-`AGENTS.md` 상단에 대상 프로젝트의 이름, 소개, 검증 명령과 수정 제한을 씁니다. `AGENTS.md`의 `harness:begin`부터 `harness:end`까지의 블록과 `.github/ISSUE-WRITING.md`는 고치지 않습니다. 자세한 절차는 [새 repo에 Agent 지침 적용하기](docs/wiki/INTERNAL-agents-md-porting.md)에 있습니다.
-
-#### 3. Issue를 Agent에게 맡기기
-
-[Issue 작성 규칙](.github/ISSUE-WRITING.md)에 따라 Issue를 씁니다. 사람이나 외부 자동화가 작업을 시작할 때 열린 Issue 번호를 Agent에게 전달합니다. 대상 저장소에서 Agent 세션을 열고 다음과 같이 요청합니다.
-
-```text
-GitHub issue #42를 AGENTS.md에 따라 처리해.
-```
-
-orca-agent-harness 개발 저장소에서 Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. Agent는 Issue 분석, 구현, 검증, 댓글 보고와 PR 생성을 맡습니다. 사람이나 외부 자동화가 작업 일정과 GitHub Project 보드를 관리합니다.
 
 ## 보고
 
@@ -134,7 +103,7 @@ Agent는 네 시점에 Issue 댓글로 짧게 보고하고, 작업을 멈추면 
 | `최종 리뷰` | PR을 만든 뒤 | 할 일 / 달라진 점 / 인수조건 / 남은 위험 |
 | `멈춤` | 멈출 때 | 이유 / 선택지 / 추천 |
 
-쓸 내용이 없는 요소는 뺍니다. 단, `최종 리뷰`의 `할 일`과 `인수조건`, `멈춤`의 모든 요소는 늘 씁니다. 흐름, 구조, 상태, schema가 바뀌면 `최종 리뷰`의 `달라진 점`에 그림을 넣습니다. PR을 만든 뒤 commit을 더하면 `최종 리뷰` 댓글을 고칩니다. PR 본문에는 요약, `최종 리뷰` 링크, `Closes #<N>`만 들어갑니다. 전체 지침과 예시는 [templates/AGENTS.md](templates/AGENTS.md)의 "보고" 절에 있습니다.
+쓸 내용이 없는 요소는 뺍니다. 단, `최종 리뷰`의 `할 일`과 `인수조건`, `멈춤`의 모든 요소는 늘 씁니다. 흐름, 구조, 상태, schema가 바뀌면 `최종 리뷰`의 `달라진 점`에 그림을 넣습니다. PR을 만든 뒤 commit을 더하면 `최종 리뷰` 댓글을 고칩니다. PR 본문에는 요약, `최종 리뷰` 링크, `Closes #<N>`만 들어갑니다. 전체 지침과 예시는 [Coordinator 절차의 보고 절](skills/orca-agent-harness/references/coordinator.md#보고)에 있습니다.
 
 ## 문서 구조
 
@@ -236,12 +205,13 @@ gitGraph
 
 ```
 .
-├── AGENTS.md                    이 repo의 Agent 지침 (orca-agent-harness 절 + 범용 블록)
+├── AGENTS.md                    이 repo의 작업 지침
 ├── CLAUDE.md                    @AGENTS.md
 ├── VERSION                      현재 버전
 ├── templates/
-│   ├── AGENTS.md                다른 repo의 AGENTS.md로 복사하는 범용 지침
-│   └── ISSUE-WRITING.md         다른 repo의 .github/ISSUE-WRITING.md로 복사하는 Issue 작성 규칙
+│   ├── AGENTS.md                프로젝트 자체 지침 예시
+│   └── ISSUE-WRITING.md         공통 Issue 작성 규칙
+├── skills/orca-agent-harness/   스킬과 공통 Coordinator 절차
 ├── .github/
 │   ├── ISSUE-WRITING.md         이 repo의 Issue 작성 규칙 (templates/ISSUE-WRITING.md와 같다)
 │   └── ISSUE_TEMPLATE/          Issue 형식

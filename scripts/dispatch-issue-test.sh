@@ -37,13 +37,13 @@ cat >"$claude_sessions/claude-effort-only.jsonl" <<'EOF'
 EOF
 printf 'model = "config-codex"\nmodel_reasoning_effort = "low"\n' >"$CODEX_HOME/config.toml"
 printf '{"model":"config-claude","effortLevel":"low"}\n' >"$CLAUDE_CONFIG_DIR/settings.json"
-cp AGENTS.md "$tmp/agents.md"
 mkdir -p "$tmp/bin" "$tmp/repo/scripts" "$tmp/repo/.harness"
 cp scripts/{dispatch-issue,harness-config,check-issues}.sh "$tmp/repo/scripts/"
 cp .harness/config "$tmp/repo/.harness/"
 base=$(scripts/harness-config.sh BASE_BRANCH)
 git init -q --initial-branch="$base" "$tmp/repo"
 cd "$tmp/repo"
+[[ ! -e AGENTS.md && ! -e CLAUDE.md && ! -e .github/ISSUE-WRITING.md ]]
 git add .
 git -c user.name=Test -c user.email=test@example.invalid -c commit.gpgsign=false \
   -c core.hooksPath=/dev/null commit -qm 'Set up dispatch fixtures'
@@ -97,6 +97,10 @@ printf '%s\n' 'gh issue view 12 --json state --jq .state' \
 cp "$tmp/issue-reads" "$tmp/dispatch-calls"
 echo 'orca worktree create' >>"$tmp/dispatch-calls"
 
+cat >"$tmp/expected-prompt" <<'EOF'
+Use the installed orca-agent-harness skill for GitHub issue #12 in this worktree. Read its SKILL.md and references/coordinator.md first. If either cannot be read or is empty, report why and stop before implementation or PR work.
+EOF
+
 # Each selection must work with the same Issue-only gh calls in both modes.
 selects() {
   local name=$1 want=$2 default=$3 options=$4 actual
@@ -111,6 +115,7 @@ selects() {
   grep -q -- '--name issue-12 ' "$tmp/dispatch"
   grep -q -- '--issue 12 ' "$tmp/dispatch"
   grep -q -- "--agent $want " "$tmp/dispatch"
+  diff -u "$tmp/expected-prompt" "$DISPATCH_TEST_PROMPT"
   actual=$(<"$tmp/dispatch")
   if [[ $actual != *" --json${options:+ $options} " ]]; then
     printf 'FAIL %s: expected options %s, got %s\n' "$name" "${options:-<none>}" "${actual##* --json }"
@@ -147,20 +152,6 @@ selects nested-agents-claude claude claude '' CODEX_THREAD_ID=codex-full CLAUDEC
 selects nested-agents-codex codex codex '' CODEX_THREAD_ID=codex-full CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-full
 selects nested-agents-explicit claude codex '--effort low' CODEX_THREAD_ID=codex-full CLAUDECODE=1 \
   CLAUDE_CODE_SESSION_ID=claude-full HARNESS_COORDINATOR_AGENT=claude HARNESS_COORDINATOR_EFFORT=low
-
-# The prompt Orca received names the issue and a goal section that AGENTS.md really has.
-prompt_has() {
-  if grep -Fq -- "$1" "$tmp/prompt"; then
-    echo "ok   prompt has: $1"
-  else
-    echo "FAIL prompt lacks: $1"; fail=1
-  fi
-}
-prompt_has 'GitHub issue #12.'
-prompt_has '"실행 목표" section of AGENTS.md'
-if ! grep -qx '### 실행 목표' "$tmp/agents.md"; then
-  echo "FAIL AGENTS.md has no 실행 목표 section for the prompt to name"; fail=1
-fi
 
 blocked() {
   local issue=$1 reason=$2 result=0

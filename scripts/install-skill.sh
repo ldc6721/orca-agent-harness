@@ -19,6 +19,8 @@ trap 'rm -rf "$skill"' EXIT
 mkdir "$skill/templates"
 cp "$root"/templates/{AGENTS,ISSUE-WRITING}.md "$skill/templates/"
 cp "$root/skills/$name/SKILL.md" "$skill/"
+mkdir "$skill/references"
+cp "$root/skills/$name/references/coordinator.md" "$skill/references/"
 ln -s "$skill" "$claude"
 trap - EXIT
 printf '설치 완료: %s\n' "$skill"

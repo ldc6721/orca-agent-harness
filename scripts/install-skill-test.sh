@@ -30,19 +30,29 @@ done
 (
   git init -q "$tmp/target"
   cd "$tmp/target"
-  mkdir .github
-  cp "$codex/templates/AGENTS.md" AGENTS.md
-  cp "$codex/templates/ISSUE-WRITING.md" .github/ISSUE-WRITING.md
-  if grep -nE 'scripts/|\.harness/|\.github/ISSUE_TEMPLATE/|check-issues\.sh' \
-      "$codex/SKILL.md" AGENTS.md .github/ISSUE-WRITING.md; then
-    exit 1
-  else
-    [[ $? == 1 ]]
-  fi
+  for dir in "$codex" "$claude"; do
+    # Resolve the Coordinator link from the installed entry point, with no repo templates.
+    entry="$dir/SKILL.md"
+    grep -qx "name: $name" "$entry"
+    workflow=$(sed -n 's/.*\[Coordinator 절차\](\([^)]*\)).*/\1/p' "$entry")
+    test -n "$workflow"
+    test -r "$dir/$workflow"
+    test -s "$dir/$workflow"
+    cmp "$root/skills/$name/references/coordinator.md" "$dir/$workflow"
+    grep -qx '## 실행 목표' "$dir/$workflow"
+    grep -Fq 'gh issue view <N> --comments' "$dir/$workflow"
+    if grep -nE 'scripts/|\.harness/|\.github/ISSUE_TEMPLATE/|check-issues\.sh' \
+        "$entry" "$dir/$workflow" "$dir/templates/"*.md; then
+      exit 1
+    else
+      [[ $? == 1 ]]
+    fi
+  done
 
   awk '/^```markdown$/ { draft=1; next } draft && /^```$/ { exit } draft' \
-    .github/ISSUE-WRITING.md > "$tmp/draft.md"
+    "$codex/templates/ISSUE-WRITING.md" > "$tmp/draft.md"
   grep '^## ' "$tmp/draft.md" | diff -u - <(printf '## Problem\n## Acceptance Criteria\n## Constraints\n')
+  [[ -z $(git status --porcelain) ]]
 )
 
 echo keep > "$codex/SKILL.md"
