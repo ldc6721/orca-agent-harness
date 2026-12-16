@@ -9,6 +9,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export PATH="$tmp/bin:$PATH"
 export DISPATCH_TEST_CALLS="$tmp/calls"
+export DISPATCH_TEST_PROMPT="$tmp/prompt"
 export CODEX_HOME="$tmp/codex"
 export CLAUDE_CONFIG_DIR="$tmp/claude"
 unset CODEX_THREAD_ID CLAUDECODE CLAUDE_CODE_SESSION_ID HARNESS_BASE_BRANCH HARNESS_SETUP
@@ -36,6 +37,7 @@ cat >"$claude_sessions/claude-effort-only.jsonl" <<'EOF'
 EOF
 printf 'model = "config-codex"\nmodel_reasoning_effort = "low"\n' >"$CODEX_HOME/config.toml"
 printf '{"model":"config-claude","effortLevel":"low"}\n' >"$CLAUDE_CONFIG_DIR/settings.json"
+cp AGENTS.md "$tmp/agents.md"
 mkdir -p "$tmp/bin" "$tmp/repo/scripts" "$tmp/repo/.harness"
 cp scripts/{dispatch-issue,harness-config,check-issues}.sh "$tmp/repo/scripts/"
 cp .harness/config "$tmp/repo/.harness/"
@@ -65,6 +67,10 @@ printf 'orca %s\n' "$1 $2" >>"$DISPATCH_TEST_CALLS"
 printf 'orca '
 printf '%q ' "$@"
 printf '\n'
+while [ $# -gt 0 ]; do
+  if [ "$1" = --prompt ]; then printf '%s\n' "$2" >"$DISPATCH_TEST_PROMPT"; fi
+  shift
+done
 STUB
 chmod +x "$tmp/bin/"{gh,orca}
 
@@ -141,6 +147,20 @@ selects nested-agents-claude claude claude '' CODEX_THREAD_ID=codex-full CLAUDEC
 selects nested-agents-codex codex codex '' CODEX_THREAD_ID=codex-full CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=claude-full
 selects nested-agents-explicit claude codex '--effort low' CODEX_THREAD_ID=codex-full CLAUDECODE=1 \
   CLAUDE_CODE_SESSION_ID=claude-full HARNESS_COORDINATOR_AGENT=claude HARNESS_COORDINATOR_EFFORT=low
+
+# The prompt Orca received names the issue and a goal section that AGENTS.md really has.
+prompt_has() {
+  if grep -Fq -- "$1" "$tmp/prompt"; then
+    echo "ok   prompt has: $1"
+  else
+    echo "FAIL prompt lacks: $1"; fail=1
+  fi
+}
+prompt_has 'GitHub issue #12.'
+prompt_has '"실행 목표" section of AGENTS.md'
+if ! grep -qx '### 실행 목표' "$tmp/agents.md"; then
+  echo "FAIL AGENTS.md has no 실행 목표 section for the prompt to name"; fail=1
+fi
 
 blocked() {
   local issue=$1 reason=$2 result=0
