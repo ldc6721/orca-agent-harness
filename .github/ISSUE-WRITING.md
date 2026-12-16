@@ -89,7 +89,7 @@ Issue를 만들 때 아래 값도 함께 정한다. Agent는 새 label, type, mi
 1. 만드는 사람이 이미 말한 값은 다시 묻지 않는다.
 2. 남은 값은 Agent가 제안값을 정해서 한 번에 묻는다. 하나씩 여러 번 묻지 않는다.
 3. 만드는 사람이 어떤 값에 답하지 않거나 알아서 하라고 하면 제안값으로 만든다. 물어볼 사람이 없는 세션에서도 제안값으로 만든다.
-4. Issue를 만든 뒤 정한 값을 알린다.
+4. Issue 링크와 설정한 값을 알린다. Planning Status는 아래 절차에서 마지막으로 확인한 값을 쓴다.
 
 ### 관계
 
@@ -104,7 +104,7 @@ Issue를 만들 때 아래 값도 함께 정한다. Agent는 새 label, type, mi
 
 ### 값을 설정하고 읽는 명령
 
-2026-12-15에 gh 2.107.0으로 읽는 명령과 `addRelatesTo`를 orca-agent-harness #26에 실행해 확인했다. `gh issue create`의 옵션은 `--help`로, 맨 아래 GraphQL mutation은 없는 id를 넣어 형식만 확인했다. `<...>`는 실제 값으로 바꾼다.
+2026-12-15에 gh 2.107.0으로 읽는 명령과 `addRelatesTo`를 orca-agent-harness #26에 실행해 확인했다. `gh issue create`의 옵션은 `--help`로, 구버전 gh용 GraphQL mutation은 없는 id를 넣어 형식만 확인했다. `<...>`는 실제 값으로 바꾼다.
 
 1. 고를 수 있는 값을 읽는다. `issueTypes`에 type이 없으면 type을 건너뛴다.
 
@@ -125,7 +125,9 @@ Issue를 만들 때 아래 값도 함께 정한다. Agent는 새 label, type, mi
    gh issue create --title <제목> --body-file <file> --assignee @me --type <type> --label <label> --milestone <milestone> --blocked-by <N> --parent <N>
    ```
 
-3. relates to를 연결한다. gh 2.107.0의 `gh issue create`와 `gh issue edit`에는 이 옵션이 없다. 한쪽에서만 연결하면 두 Issue에 모두 나온다. node id는 `gh issue view <N> --json id --jq .id`로 읽는다.
+3. 생성한 Issue의 URL과 번호를 보관한다. 담당자 지정을 마치면 즉시 아래 "새 Issue의 Planning Status" 절을 따른다.
+
+4. relates to를 연결한다. gh 2.107.0의 `gh issue create`와 `gh issue edit`에는 이 옵션이 없다. 한쪽에서만 연결하면 두 Issue에 모두 나온다. node id는 `gh issue view <N> --json id --jq .id`로 읽는다.
 
    ```sh
    gh api graphql -f issue=<issue-id> -f related=<related-issue-id> -f query='
@@ -134,13 +136,14 @@ Issue를 만들 때 아래 값도 함께 정한다. Agent는 새 label, type, mi
    }'
    ```
 
-4. 설정한 값을 읽어 확인한다. `gh issue view --json`에는 `relatesTo`가 없어서 GraphQL로 읽는다.
+5. 설정한 값을 읽어 확인한다. `gh issue view --json`에는 `relatesTo`가 없어서 GraphQL로 읽는다.
 
    ```sh
    gh api graphql -f owner=<owner> -f name=<repo> -F number=<N> --jq .data.repository.issue -f query='
    query($owner: String!, $name: String!, $number: Int!) {
      repository(owner: $owner, name: $name) {
        issue(number: $number) {
+         status { name }
          assignees(first: 10) { nodes { login } }
          issueType { name }
          labels(first: 20) { nodes { name } }
@@ -172,6 +175,42 @@ mutation($parent: ID!, $issue: ID!) {
   addSubIssue(input: {issueId: $parent, subIssueId: $issue}) { issue { number } }
 }'
 ```
+
+### 새 Issue의 Planning Status
+
+GitHub는 [사람을 담당자로 지정하면 상태를 `Todo`로 바꿀 수 있다](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses). 새 Issue를 만들 때만 담당자를 유지한 채 Issue 자체의 Planning Status를 `Backlog`로 맞춘다. GitHub Project API는 호출하지 않는다.
+
+1. 방금 만든 Issue의 번호로 `Issue.status.name`과 저장소의 상태 목록을 읽는다.
+
+   ```sh
+   gh api graphql --paginate -f owner=<owner> -f name=<repo> -F number=<N> -f query='
+   query($owner: String!, $name: String!, $number: Int!, $endCursor: String) {
+     repository(owner: $owner, name: $name) {
+       issue(number: $number) { id status { name } }
+       planningStatuses(first: 100, after: $endCursor) {
+         nodes { id name }
+         pageInfo { hasNextPage endCursor }
+       }
+     }
+   }'
+   ```
+
+2. 이미 `Backlog`이면 변경하지 않는다. 담당자 지정으로 `Todo`가 된 경우에만 아래 명령을 실행한다. 다른 상태이거나 사람이나 외부 자동화가 상태를 바꾼 흔적이 있으면 그대로 둔다.
+
+   `<issue-id>`는 1번의 `issue.id`다. `<backlog-id>`는 `planningStatuses.nodes`에서 `name`이 정확히 `Backlog`인 항목의 `id`다.
+
+   ```sh
+   gh api graphql -f issue=<issue-id> -f backlog=<backlog-id> -f query='
+   mutation($issue: ID!, $backlog: ID!) {
+     setIssueStatus(input: {issueId: $issue, statusId: $backlog}) {
+       issue { status { name } }
+     }
+   }'
+   ```
+
+3. 변경 후 1번을 다시 실행해 같은 Issue의 `status.name`이 `Backlog`인지 확인한다. 다른 값이면 다시 변경하지 않는다.
+
+저장소에 `Backlog`가 없거나 권한 부족 등으로 조회나 설정에 실패하면 상태 변경을 중단한다. 생성한 Issue 링크, 마지막으로 확인한 상태(조회하지 못했으면 `확인 불가`), 실패 이유를 알린다. 재시도할 때는 같은 Issue 번호를 사용한다. `gh issue create`를 다시 실행하지 않는다.
 
 ### 범위 밖 작업의 Issue 초안
 
