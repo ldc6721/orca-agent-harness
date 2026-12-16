@@ -4,8 +4,8 @@ issue: "INTERNAL"
 kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, templates/AGENTS.md]
 updated: 2026-12-15
-sources: ["#31", "#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", "#20", "#22", "#24", "#26", "#30", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 22-report-at-four-points, 24-split-reports-into-fixed-elements, 26-set-issue-metadata-at-creation, 30-dispatch-requesting-agent]
-related: [INTERNAL-agents-md-porting, 31-external-issue-scheduling]
+sources: ["#35", "#31", "#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", "#20", "#22", "#24", "#26", "#30", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 22-report-at-four-points, 24-split-reports-into-fixed-elements, 26-set-issue-metadata-at-creation, 30-dispatch-requesting-agent]
+related: [INTERNAL-agents-md-porting, 31-external-issue-scheduling, 35-resolve-rebase-conflicts]
 tags: [orca, harness, pstack]
 ---
 
@@ -49,9 +49,16 @@ flowchart TD
     PM -->|필요한 스킬| SK[~/.agents/plugins/pstack/skills/*/SKILL.md]
     PM -->|subagent 필요| AG[Claude Code Agent 도구<br/>같은 세션, 같은 worktree]
     PM -->|구현 전| SR[계획 보고]
-    PM --> V[commit, 구현 보고, git fetch,<br/>origin/master에 rebase, verify.sh]
+    PM --> G[commit, 구현 보고, git fetch,<br/>origin/master에 rebase]
+    G -->|충돌| C35{두 변경을 함께 보존할 수 있는가?}
+    C35 -->|가능| G35[해결, 검토, 스테이징, rebase 계속]
+    G35 -->|후속 충돌| C35
+    C35 -->|판단 필요| A35[rebase 취소]
+    A35 --> B
+    G -->|완료| V[scripts/verify.sh]
+    G35 -->|완료| V
     PM -->|모호한 Issue에 질문| B
-    V -->|충돌 또는 검증 실패| B[멈춤 보고, push 안 함]
+    V -->|검증 실패| B[멈춤 보고, push 안 함]
     B -->|재개 요청| R[이전 멈춤 이유와 새 댓글 확인]
     R --> PM
     V -->|통과| P[테스트 보고, push, PR 생성<br/>Closes #N]
@@ -62,7 +69,7 @@ flowchart TD
 1. 사람이나 사람의 요청을 받은 Agent가 Issue template으로 GitHub Issue를 쓴다. 담당자, type, label, milestone, 관계를 정한다. 작업 일정과 GitHub Project 보드 관리는 사람이나 외부 자동화가 맡는다.
 2. 사람이나 외부 자동화가 `scripts/dispatch-issue.sh N`에 열린 Issue 번호를 전달한다. dispatch는 Issue와 하네스 검사를 통과하면 `issue-N` worktree를 만들고 Coordinator 세션을 시작한다.
 3. Coordinator는 AGENTS.md를 따른다. Issue에서 왜, 무엇을, 인수조건을 뽑고, 관련 wiki를 `paths`로 찾는다. 전역 pstack의 어댑터와 `poteto-mode`를 읽고, playbook 단계마다 필요한 스킬을 읽는다. 구현을 시작하기 전에 `계획` 보고를 Issue 댓글로 남긴다. subagent는 Claude Code `Agent` 도구로 세션 안에서 띄운다. Orca Worker는 쓰지 않는다.
-4. 작업이 끝나면 Coordinator는 commit하고 `구현` 보고를 남긴다. `git fetch` 후 `origin/master`에 rebase한다. 그다음 `scripts/verify.sh`를 다시 실행하고, 통과하면 `테스트` 보고를 남긴다. 충돌하거나 검증이 실패하면 push하지 않고 `멈춤` 보고를 남기고 멈춘다. Issue가 모호해서 질문을 남기고 멈출 때도 같다. 재개 요청을 받으면 이전 멈춤 이유와 새 댓글을 확인한다. 멈춘 이유가 해소되었으면 그 단계부터 이어서 일한다.
+4. 작업이 끝나면 Coordinator는 commit하고 `구현` 보고를 남긴다. `git fetch` 후 `origin/master`에 rebase한다. 충돌하면 양쪽 변경과 요구사항을 확인한다. 두 변경을 함께 보존할 수 있으면 해결하고 rebase를 계속한다. 사람의 판단이 필요하면 rebase를 취소하고 `멈춤` 보고를 남긴다. rebase를 완료하면 `scripts/verify.sh`를 다시 실행한다. 통과하면 `테스트` 보고를 남긴다. 실패하면 push하지 않고 `멈춤` 보고를 남긴다. Issue가 모호해서 질문을 남기고 멈출 때도 같다. 재개 요청을 받으면 이전 멈춤 이유와 새 댓글을 확인한다. 멈춘 이유가 해소되었으면 그 단계부터 이어서 일한다. [rebase 충돌 판단 기준](../ADR/35-resolve-rebase-conflicts.md)
 5. Coordinator는 작업 브랜치를 push하고 `master`를 향하는 PR을 만든다. PR 본문에는 변경 요약과 `Closes #N`을 넣는다. `최종 리뷰` 보고를 Issue 댓글로 쓰고 PR 본문에 그 댓글 링크를 더한다. 인수조건 결과와 그림은 `최종 리뷰`에만 쓴다([22-report-at-four-points](../ADR/22-report-at-four-points.md)). 보고의 요소와 순서는 `AGENTS.md`의 보고 절에 있다([24-split-reports-into-fixed-elements](../ADR/24-split-reports-into-fixed-elements.md)). PR을 만든 뒤 commit을 더하면 Coordinator가 `최종 리뷰` 댓글을 고치고, 사람이 다시 봐야 할 변경이면 짧은 새 댓글도 남긴다. 이 머신의 WSL에는 Chrome이 없어서 archify의 `finalize`가 `browser-check`에서 멈춘다. `archify export-svg <type> <input.json> <output.svg> --theme light`는 브라우저 없이 SVG를 만든다(archify 3.3.5에서 확인). CI 단계는 `Skipped:` 한 줄로 넘긴다.
 6. 사람이 PR과 보고를 검토하고 `master`에 merge한다.
 
