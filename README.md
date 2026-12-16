@@ -223,6 +223,8 @@ gitGraph
 │   ├── verify.sh                검증 명령 (harness-check 포함)
 │   ├── harness-check.sh         하네스 일관성 검사
 │   ├── check-docs.sh            문서 규칙 검사
+│   ├── docs-index.sh            문서 목차 생성과 검사
+│   ├── docs-index-test.sh       docs-index.sh 회귀 검사
 │   ├── check-issues.sh          Issue 본문 형식 검사
 │   ├── check-issues-test.sh     check-issues.sh 회귀 검사
 │   └── harness-config.sh        설정 읽기

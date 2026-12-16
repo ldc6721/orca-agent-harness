@@ -24,16 +24,26 @@ err() { echo "$1: $2" >&2; fail=1; }
 
 frontmatter() { awk 'NR == 1 { if ($0 != "---") exit; next } $0 == "---" { exit } { print }' "$1"; }
 
-# Print one single-line frontmatter value without its YAML quotes, or nothing.
+# Print one single-line frontmatter value without its YAML quotes and comment.
+# Print nothing if the key is absent or its value continues on the next line.
 field() {
   frontmatter "$1" | awk -v key="$2" -v sq="'" '
-    !found && index($0, key ":") == 1 {
+    found { if ($0 ~ /^[ \t]+[^ \t#]/) continued = 1; exit }
+    index($0, key ":") == 1 {
       found = 1
-      sub("^" key ":[ \t]*", ""); sub(/[ \t]+$/, ""); gsub(/\t/, " ")
-      if ($0 ~ /^".*"$/) { $0 = substr($0, 2, length($0) - 2); gsub(/\\"/, "\"") }
-      else if ($0 ~ ("^" sq ".*" sq "$")) { $0 = substr($0, 2, length($0) - 2); gsub(sq sq, sq) }
-      print
-    }'
+      value = substr($0, length(key) + 2)
+      gsub(/\t/, " ", value); sub(/^ +/, "", value)
+      if (match(value, /^"([^"\\]|\\.)*"/)) {
+        value = substr(value, 2, RLENGTH - 2)
+        gsub(/\\\\/, "\001", value); gsub(/\\"/, "\"", value); gsub(/\001/, "\\", value)
+      } else if (match(value, "^" sq "([^" sq "]|" sq sq ")*" sq)) {
+        value = substr(value, 2, RLENGTH - 2)
+        gsub(sq sq, sq, value)
+      } else if (value ~ /^\[/) sub(/\] +#.*$/, "]", value)
+      else sub(/(^| +)#.*$/, "", value)
+      sub(/ +$/, "", value)
+    }
+    END { if (found && !continued) print value }'
 }
 
 # Print a one-line YAML list ([a, "b,c"]) as `a`, `b,c`.
@@ -67,8 +77,8 @@ documents() {
   local f
   for f in "docs/$1"/*.md; do
     [[ -e $f && $f != */README.md ]] || continue
-    if grep -qE '^(<<<<<<<|>>>>>>>)( |$)' <<<"$(frontmatter "$f")"; then
-      err "$f" "resolve the conflict in the frontmatter first"
+    if grep -qE '^(<<<<<<<|>>>>>>>)( |$)' "$f"; then
+      err "$f" "resolve the conflict in the document first"
     fi
     files+=("$f")
   done
@@ -83,7 +93,7 @@ documents wiki
 for f in "${files[@]}"; do
   base=${f##*/}
   need kind "$f" kind '^[a-z]+$'
-  need summary "$f" summary '.'
+  need summary "$f" summary '^[^|>]'
   need paths "$f" paths '^\[.*\]$'
   summary=$(cell "$summary")
   echo "| [${base%.md}]($base) | $kind | $summary | $(cell "$(code_list "$paths")") |" >>"$tmp/wiki-rows"
@@ -94,7 +104,7 @@ files=()
 documents ADR
 for f in "${files[@]}"; do
   base=${f##*/}
-  need title "$f" title '.'
+  need title "$f" title '^[^|>]'
   need date "$f" date '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
   need by "$f" superseded_by '^[A-Za-z0-9-]+$'
   title=$(cell "$title")

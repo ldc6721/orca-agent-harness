@@ -49,10 +49,10 @@ for f in docs/index.md docs/ADR/README.md docs/wiki/README.md; do
     '<!-- docs-index:begin (scripts/docs-index.sh) -->' '<!-- docs-index:end -->' >"$f"
 done
 adr 9-old 2026-01-01 'Old | one' 10-new
-adr 10-new 2026-01-02 '"Say \"hi\""'
+adr 10-new 2026-01-02 '"Say \"hi\" #1 \\\\ x" # note' 'null # note'
 adr INTERNAL-b 2026-01-01 B
 adr INTERNAL-B2 2026-01-01 B2
-wiki INTERNAL-z 'Z docs' '[a/**, "b,{c,d}"]'
+wiki INTERNAL-z "'Z''s docs'" '[a/**, "b,{c,d}"] # note'
 wiki 2-a 'A docs' '[x]'
 stale "never generated"
 generate
@@ -70,23 +70,23 @@ same docs/ADR/README.md <<'TABLE'
 | [9-old](9-old.md) | Old \| one | 2026-01-01 | 10-new |
 | [INTERNAL-B2](INTERNAL-B2.md) | B2 | 2026-01-01 | |
 | [INTERNAL-b](INTERNAL-b.md) | B | 2026-01-01 | |
-| [10-new](10-new.md) | Say "hi" | 2026-01-02 | |
+| [10-new](10-new.md) | Say "hi" #1 \ x | 2026-01-02 | |
 TABLE
 same docs/wiki/README.md <<'TABLE'
 | 문서 | 종류 | 내용 | paths |
 |---|---|---|---|
 | [2-a](2-a.md) | guide | A docs | `x` |
-| [INTERNAL-z](INTERNAL-z.md) | guide | Z docs | `a/**`, `b,{c,d}` |
+| [INTERNAL-z](INTERNAL-z.md) | guide | Z's docs | `a/**`, `b,{c,d}` |
 TABLE
 same docs/index.md <<'TABLE'
 | 문서 | 종류 | 요약 |
 |---|---|---|
 | [wiki/2-a.md](wiki/2-a.md) | wiki | A docs |
-| [wiki/INTERNAL-z.md](wiki/INTERNAL-z.md) | wiki | Z docs |
+| [wiki/INTERNAL-z.md](wiki/INTERNAL-z.md) | wiki | Z's docs |
 | [ADR/9-old.md](ADR/9-old.md) | ADR | Old \| one (대체됨) |
 | [ADR/INTERNAL-B2.md](ADR/INTERNAL-B2.md) | ADR | B2 |
 | [ADR/INTERNAL-b.md](ADR/INTERNAL-b.md) | ADR | B |
-| [ADR/10-new.md](ADR/10-new.md) | ADR | Say "hi" |
+| [ADR/10-new.md](ADR/10-new.md) | ADR | Say "hi" #1 \ x |
 TABLE
 ok "tables, order and surrounding text"
 
@@ -110,6 +110,11 @@ git checkout -q -- docs
 sed -i '/^summary:/d' docs/wiki/2-a.md
 refused "missing summary" '' 'docs/wiki/2-a.md: frontmatter field summary'
 git checkout -q -- docs
+for value in '>-' 'First line'; do
+  sed -i "s/^title: B\$/title: $value\n  next line/" docs/ADR/INTERNAL-b.md
+  refused "multi-line title ($value)" '' 'docs/ADR/INTERNAL-b.md: frontmatter field title'
+  git checkout -q -- docs
+done
 sed -i '/docs-index:end/d' docs/index.md
 refused "missing marker" '' 'docs/index.md: needs exactly one'
 git checkout -q -- docs
@@ -147,7 +152,10 @@ sed -i 's/^title: B$/title: L/' docs/ADR/INTERNAL-b.md; generate; commit left
 git switch -q main
 sed -i 's/^title: B$/title: R/' docs/ADR/INTERNAL-b.md; generate; commit right
 if git merge -q title-left >"$tmp/log" 2>&1; then die "merge was expected to conflict"; fi
-refused "conflict in frontmatter" '' 'docs/ADR/INTERNAL-b.md: resolve the conflict in the frontmatter'
+refused "conflict in frontmatter" '' 'docs/ADR/INTERNAL-b.md: resolve the conflict in the document'
+git merge --abort
+printf '<<<<<<< HEAD\na\n=======\nb\n>>>>>>> x\n' >>docs/wiki/2-a.md
+refused "conflict in document body" '' 'docs/wiki/2-a.md: resolve the conflict in the document'
 
 status=0
 "$gen" --chekc >"$tmp/log" 2>&1 || status=$?
