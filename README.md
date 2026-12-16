@@ -35,7 +35,7 @@ flowchart LR
     PM --> P[작업 수행]
     BF --> P
     P -->|그때그때| C["계획, 구현, 테스트 보고<br/>Issue 댓글"]
-    P --> F["rebase, 검증, push<br/>PR과 최종 리뷰"]
+    P --> F["rebase, 검증, 독립 리뷰<br/>push, PR과 최종 리뷰"]
     F --> H["사람이 검토 후<br/>PR merge"]
 ```
 
