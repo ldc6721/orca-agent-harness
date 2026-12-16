@@ -49,7 +49,7 @@ for f in docs/index.md docs/ADR/README.md docs/wiki/README.md; do
     '<!-- docs-index:begin (scripts/docs-index.sh) -->' '<!-- docs-index:end -->' >"$f"
 done
 adr 9-old 2026-01-01 'Old | one' 10-new
-adr 10-new 2026-01-02 '"Say \"hi\" #1 \\\\ x" # note' 'null # note'
+adr 10-new 2026-01-02 '"Say \"hi\" #1 \\ x" # note' 'null # note'
 adr INTERNAL-b 2026-01-01 B
 adr INTERNAL-B2 2026-01-01 B2
 wiki INTERNAL-z "'Z''s docs'" '[a/**, "b,{c,d}"] # note'
