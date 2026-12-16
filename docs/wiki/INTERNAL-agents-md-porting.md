@@ -1,5 +1,6 @@
 ---
 title: 다른 저장소에서 Coordinator 스킬 사용하기
+summary: Coordinator 직접 호출, 대상 저장소 준비, 선택 pstack 설치
 issue: "INTERNAL"
 kind: guide
 paths: [skills/orca-agent-harness/**, scripts/install-skill.sh, templates/AGENTS.md, templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, scripts/install-pstack.sh, scripts/check-docs.sh]
