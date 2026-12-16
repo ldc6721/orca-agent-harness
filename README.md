@@ -15,8 +15,8 @@
 
 ## 무엇을 하나
 
-- **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, [pstack](https://github.com/cursor/plugins/tree/main/pstack)으로 작업하고, 계획, 구현, 테스트, 최종 리뷰 때마다 짧은 보고를 Issue 댓글로 남깁니다.
-- **pstack 전역 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
+- **범용 `AGENTS.md` template**: 아무 repo에나 넣으면 Agent가 같은 방식으로 일합니다. GitHub Issue에서 요구사항을 뽑고, 계획, 구현, 테스트, 최종 리뷰 때마다 짧은 보고를 Issue 댓글로 남깁니다.
+- **[pstack](https://github.com/cursor/plugins/tree/main/pstack) 선택 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
 - **문서 규칙과 검사**: `docs/index.md`, `docs/ADR/`, `docs/wiki/` 구조와 frontmatter 스키마. `scripts/check-docs.sh`가 규칙을 검사합니다.
 - **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 열린 Issue #N을 맡을 Coordinator 세션과 Orca worktree를 만듭니다.
 
@@ -29,7 +29,11 @@ flowchart LR
     D --> A
     A --> R["요구사항 분석<br/>왜, 무엇을, 인수조건"]
     R --> W["관련 wiki 확인<br/>frontmatter paths"]
-    W --> P["pstack poteto-mode<br/>playbook 단계"]
+    W --> D42{pstack 지침을 읽을 수 있나?}
+    D42 -->|예| PM[poteto-mode와 playbook]
+    D42 -->|아니요| BF[Agent 기본 기능]
+    PM --> P[작업 수행]
+    BF --> P
     P -->|그때그때| C["계획, 구현, 테스트 보고<br/>Issue 댓글"]
     P --> F["rebase, 검증, push<br/>PR과 최종 리뷰"]
     F --> H["사람이 검토 후<br/>PR merge"]
@@ -77,11 +81,11 @@ Bash에서 다음 명령을 한 번 실행합니다. 임시 디렉터리에 받�
 
 ### 프로젝트에 작업 규칙 적용하기
 
-아래는 실제로 Issue 작업을 맡길 때 필요한 별도 설정입니다.
+Codex와 Claude Code는 세션의 스킬 목록과 기본 설치 경로에서 pstack 지침을 자동으로 찾습니다. 설치하지 않았다면 2단계부터 진행하세요. Agent는 기본 기능으로 같은 보고와 전체 검증, PR 절차를 따릅니다. 지침을 읽지 못하면 원인을 알리고 기본 기능으로 계속합니다.
 
-#### 1. 머신에 pstack 설치
+#### 1. 머신에 pstack 설치 (선택)
 
-머신마다 한 번 실행합니다. 다시 실행하면 최신 pstack으로 갱신합니다.
+Agent가 자동으로 설치하거나 갱신하지 않습니다. pstack을 쓰려면 머신마다 한 번 실행합니다. 다시 실행하면 최신 pstack으로 갱신합니다.
 
 ```sh
 git clone https://github.com/ldc6721/orca-agent-harness.git
@@ -96,6 +100,8 @@ scripts/install-pstack.sh
 | Claude Code 플러그인 | `pstack@agents-local` (user scope) |
 
 #### 2. 다른 repo에 지침 넣기
+
+이 저장소를 clone한 폴더나 설치한 스킬 폴더에서 실행합니다.
 
 ```sh
 cp templates/AGENTS.md /path/to/your-repo/AGENTS.md

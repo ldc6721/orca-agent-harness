@@ -10,6 +10,7 @@ check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 check scripts/install-skill-test.sh
 
 check scripts/harness-check.sh
+check scripts/pstack-test.sh
 check scripts/check-issues-test.sh
 check scripts/dispatch-issue-test.sh
 
