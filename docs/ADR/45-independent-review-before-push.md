@@ -23,10 +23,11 @@ related: [48-coordinator-skill, 24-split-reports-into-fixed-elements, INTERNAL-g
 - 리뷰는 PR마다 한 번 한다. 고친 내용은 전체 검증으로 확인한다. 리뷰를 반복하면 비용과 끝나는 시점을 예측할 수 없다.
 - subagent를 쓸 수 없어도 작업을 멈추지 않는다. 건너뛴 이유와 독립 리뷰가 없었다는 사실을 `최종 리뷰`에 남긴다.
 - 절차는 이 단계가 subagent 실행을 명시적으로 요청한다고 밝힌다. 사용자가 요청할 때만 subagent를 실행하는 Agent도 이 단계를 건너뛰지 않게 하려는 것이다.
+- 요청문과 subagent 종류는 pstack의 규칙보다 우선한다. pstack은 subagent 요청을 작업 목표로 시작하라고 하므로 그대로 따르면 의도가 전달된다.
 
 ## Consequences
 
 - PR마다 subagent 실행 한 번만큼 시간과 토큰이 더 든다.
 - 리뷰 뒤에 고친 commit은 독립 리뷰를 받지 않는다. 전체 검증과 사람의 PR 검토로 확인한다.
-- 의도를 완전히 숨기지는 못한다. diff에 든 문서와 주석, 브랜치 이름, Agent 실행 환경이 자동으로 넣는 정보(최근 commit 제목 등)에서 의도가 드러날 수 있다.
+- 의도를 완전히 숨기지는 못한다. diff에 든 문서와 주석, 브랜치 이름과 worktree 경로(dispatch는 `issue-<N>`으로 만든다), Agent 실행 환경이 자동으로 넣는 정보(최근 commit 제목 등)에서 의도가 드러날 수 있다.
 - 읽기 전용은 subagent 종류와 요청문으로 지킨다. Coordinator가 리뷰 전후의 작업 트리와 HEAD를 비교해 확인한다.
