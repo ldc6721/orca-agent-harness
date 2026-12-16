@@ -46,6 +46,7 @@ flowchart LR
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) 또는 [Codex CLI](https://github.com/openai/codex) | Agent | 2.1.337, 0.174.0 |
 | [GitHub CLI](https://cli.github.com/) (`gh auth login` 완료) | Issue 읽기, 댓글 보고, push와 PR | 2.4.0 |
 | Orca | Issue마다 worktree와 세션 만들기 (선택) | 1.4.299 |
+| [Node.js](https://nodejs.org/) (`npx`) | 스킬 설치와 갱신 | 24.14.1 (`skills` 1.11.0) |
 | git, bash | 스크립트 | |
 | jq | dispatch의 세션 값 상속, dispatch 테스트 | |
 
@@ -53,22 +54,25 @@ flowchart LR
 
 ### 스킬 설치와 호출
 
-저장소 읽기 권한이 있는 계정으로 GitHub CLI에 로그인합니다(`gh auth login`). Bash, tar, 심볼릭 링크를 지원하는 파일시스템과 Codex 또는 Claude Code가 필요합니다. 스킬 설치와 안내 확인에는 Orca와 pstack이 필요 없습니다.
+[`skills` CLI](https://github.com/vercel-labs/skills)로 설치합니다. Node.js 22.20 이상(`npx`)과 이 비공개 저장소를 읽을 수 있는 GitHub 계정이 필요합니다. 먼저 `gh auth login`으로 로그인합니다. 스킬 설치와 안내 확인에는 Orca와 pstack이 필요 없습니다.
 
-Bash에서 다음 명령을 한 번 실행합니다. `v0.2.0` 배포본의 설치 스크립트가 사용자 홈에 스킬과 Coordinator 절차, 선택 템플릿을 설치합니다.
-
-```bash
-(
-  set -euo pipefail
-  tmp=$(mktemp -d)
-  trap 'rm -rf "$tmp"' EXIT
-  gh api repos/ldc6721/orca-agent-harness/tarball/v0.2.0 |
-    tar -xz -C "$tmp" --strip-components=1
-  bash "$tmp/scripts/install-skill.sh"
-)
+```sh
+npx skills add ldc6721/orca-agent-harness -g -s orca-agent-harness -a codex claude-code -y
 ```
 
-`설치 완료`가 표시되면 대상 저장소의 작업 위치에서 새 Agent 세션을 열고 Issue 번호를 전달합니다.
+새 절차를 받으려면 갱신합니다. 실행 중인 Agent 세션은 다시 시작합니다.
+
+```sh
+npx skills update orca-agent-harness -g
+```
+
+- 설치와 갱신은 릴리스 태그가 아니라 기본 브랜치(`master`)의 최신 내용을 받습니다.
+- `skills` CLI는 사용 통계를 전송합니다. 전송하지 않으려면 명령 앞에 `DISABLE_TELEMETRY=1`을 붙입니다.
+- 예전 설치 스크립트로 설치했다면 위 설치 명령을 한 번 실행합니다. 기존 파일이 새 파일로 바뀌므로, 직접 고친 내용이 있으면 먼저 백업합니다. 그다음부터 갱신 명령을 씁니다.
+
+설치 위치는 `~/.agents/skills/orca-agent-harness`입니다. Claude Code는 `~/.claude/skills/orca-agent-harness` 링크로 같은 파일을 읽습니다.
+
+설치한 뒤 대상 저장소의 작업 위치에서 새 Agent 세션을 열고 Issue 번호를 전달합니다.
 
 | Agent | 입력 |
 |---|---|
@@ -76,8 +80,6 @@ Bash에서 다음 명령을 한 번 실행합니다. `v0.2.0` 배포본의 설�
 | Claude Code | `/orca-agent-harness 42` |
 
 두 Agent에서 일반 입력으로 “설치된 orca-agent-harness 스킬로 GitHub issue #42를 처리해”라고 요청할 수도 있습니다. 대상 저장소의 작업 지침과 전체 검증 명령을 함께 적용합니다. 사용 안내만 받으려면 Issue 번호 없이 스킬을 호출합니다.
-
-설치 위치는 `~/.agents/skills/orca-agent-harness`입니다. Claude Code는 `~/.claude/skills/orca-agent-harness` 링크로 같은 파일을 읽습니다. 두 경로 중 하나라도 이미 있으면 설치를 중단합니다. 이전 안내 전용 버전을 쓰고 있다면 기존 설치를 백업한 뒤 위 설치 절차를 실행하세요.
 
 이 저장소에서 Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. dispatch는 설치된 스킬 이름과 Issue 번호를 새 세션에 전달합니다. [설치 경로와 대상 저장소 준비 방법](docs/wiki/INTERNAL-agents-md-porting.md)을 참고하세요.
 
@@ -209,12 +211,14 @@ gitGraph
 ├── AGENTS.md                    이 repo의 작업 지침
 ├── CLAUDE.md                    @AGENTS.md
 ├── VERSION                      현재 버전
-├── templates/
-│   ├── AGENTS.md                프로젝트 자체 지침 예시
-│   └── ISSUE-WRITING.md         공통 Issue 작성 규칙
-├── skills/orca-agent-harness/   스킬과 공통 Coordinator 절차
+├── skills/orca-agent-harness/   사용자 홈에 설치하는 폴더
+│   ├── SKILL.md                 스킬 진입점
+│   ├── references/coordinator.md  공통 Coordinator 절차
+│   └── templates/
+│       ├── AGENTS.md            프로젝트 자체 지침 예시
+│       └── ISSUE-WRITING.md     공통 Issue 작성 규칙
 ├── .github/
-│   ├── ISSUE-WRITING.md         이 repo의 Issue 작성 규칙 (templates/ISSUE-WRITING.md와 같다)
+│   ├── ISSUE-WRITING.md         이 repo의 Issue 작성 규칙 (스킬의 templates/ISSUE-WRITING.md와 같다)
 │   └── ISSUE_TEMPLATE/          Issue 형식
 ├── .harness/config              dispatch 설정
 ├── scripts/
@@ -222,6 +226,7 @@ gitGraph
 │   ├── dispatch-issue.sh        Issue → Orca worktree + 세션
 │   ├── verify.sh                검증 명령 (harness-check 포함)
 │   ├── harness-check.sh         하네스 일관성 검사
+│   ├── skill-test.sh            스킬 폴더의 링크와 내용 검사
 │   ├── check-docs.sh            문서 규칙 검사
 │   ├── docs-index.sh            문서 목차 생성과 검사
 │   ├── docs-index-test.sh       docs-index.sh 회귀 검사

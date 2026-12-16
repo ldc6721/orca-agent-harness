@@ -24,7 +24,7 @@
 | [ADR/22-report-at-four-points.md](ADR/22-report-at-four-points.md) | ADR | 보고를 계획, 구현, 테스트, 최종 리뷰 네 번으로 나누고 큰 틀만 쓴다 |
 | [ADR/24-split-reports-into-fixed-elements.md](ADR/24-split-reports-into-fixed-elements.md) | ADR | 보고를 정해진 요소로 나누고 빈 요소는 뺀다 |
 | [ADR/26-set-issue-metadata-at-creation.md](ADR/26-set-issue-metadata-at-creation.md) | ADR | Issue를 만들 때 담당자, type, label, milestone, 관계를 정한다 |
-| [ADR/27-user-skill.md](ADR/27-user-skill.md) | ADR | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 |
+| [ADR/27-user-skill.md](ADR/27-user-skill.md) | ADR | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 (대체됨) |
 | [ADR/30-dispatch-requesting-agent.md](ADR/30-dispatch-requesting-agent.md) | ADR | dispatch를 실행한 Agent와 같은 종류의 Coordinator를 시작한다 |
 | [ADR/31-external-issue-scheduling.md](ADR/31-external-issue-scheduling.md) | ADR | 작업 일정과 GitHub Project 관리를 외부에 맡긴다 |
 | [ADR/33-dispatch-session-settings.md](ADR/33-dispatch-session-settings.md) | ADR | 같은 Agent로 dispatch할 때 현재 세션의 모델과 effort를 상속한다 |
@@ -33,4 +33,5 @@
 | [ADR/46-generate-docs-index.md](ADR/46-generate-docs-index.md) | ADR | 문서 목차를 frontmatter에서 생성한다 |
 | [ADR/48-coordinator-skill.md](ADR/48-coordinator-skill.md) | ADR | 설치된 스킬로 Coordinator 절차를 호출한다 |
 | [ADR/49-coordinator-work-branch.md](ADR/49-coordinator-work-branch.md) | ADR | Coordinator가 수정 전에 작업 브랜치를 확인한다 |
+| [ADR/55-install-skill-with-skills-cli.md](ADR/55-install-skill-with-skills-cli.md) | ADR | 하네스 스킬을 skills CLI로 설치하고 갱신한다 |
 <!-- docs-index:end -->
