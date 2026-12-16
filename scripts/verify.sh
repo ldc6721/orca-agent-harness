@@ -13,5 +13,7 @@ check scripts/harness-check.sh
 check scripts/pstack-test.sh
 check scripts/check-issues-test.sh
 check scripts/dispatch-issue-test.sh
+check scripts/docs-index-test.sh
+check scripts/docs-index.sh --check
 
 exit "$fail"

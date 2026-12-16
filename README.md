@@ -120,6 +120,7 @@ docs/
 - wiki frontmatter: `title`, `issue`, `kind`, `paths`, `updated`, `sources` (필수), `related`, `tags` (선택).
 - ADR frontmatter: `title`, `issue`, `date`, `supersedes`, `superseded_by` (필수), `related` (선택).
 - `scripts/check-docs.sh [docs-dir]`가 이름, 필드, 목차 등록을 검사합니다.
+- 이 저장소에서는 `scripts/docs-index.sh`가 frontmatter로 목차 표 세 개를 생성합니다. wiki frontmatter에 `summary`도 필요합니다. `scripts/verify.sh`가 목차가 최신인지 검사합니다.
 
 ## Orca로 Issue dispatch
 
@@ -222,6 +223,8 @@ gitGraph
 │   ├── verify.sh                검증 명령 (harness-check 포함)
 │   ├── harness-check.sh         하네스 일관성 검사
 │   ├── check-docs.sh            문서 규칙 검사
+│   ├── docs-index.sh            문서 목차 생성과 검사
+│   ├── docs-index-test.sh       docs-index.sh 회귀 검사
 │   ├── check-issues.sh          Issue 본문 형식 검사
 │   ├── check-issues-test.sh     check-issues.sh 회귀 검사
 │   └── harness-config.sh        설정 읽기
