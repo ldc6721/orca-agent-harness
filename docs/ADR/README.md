@@ -23,3 +23,4 @@
 | [33-dispatch-session-settings](33-dispatch-session-settings.md) | 같은 Agent로 dispatch할 때 현재 세션의 모델과 effort를 상속한다 | 2026-12-15 | |
 | [31-external-issue-scheduling](31-external-issue-scheduling.md) | 작업 일정과 GitHub Project 관리를 외부에 맡긴다 | 2026-12-15 | |
 | [35-resolve-rebase-conflicts](35-resolve-rebase-conflicts.md) | 첫 push 전 양립 가능한 rebase 충돌은 Coordinator가 해결한다 | 2026-12-15 | |
+| [48-coordinator-skill](48-coordinator-skill.md) | 설치된 스킬로 Coordinator 절차를 직접 또는 dispatch로 호출 | 2026-12-16 | |
