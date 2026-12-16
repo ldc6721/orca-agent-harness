@@ -18,15 +18,16 @@ check_links() {
   local dir=$1 doc target path links=0 bad=0
   while IFS= read -r -d '' doc; do
     while IFS= read -r target; do
-      case "$target" in '' | '#'* | [a-z]*:*) continue ;; esac
+      # Skip anchors in the same document and URLs with a scheme.
+      if [[ -z $target || $target =~ ^(#|[A-Za-z][A-Za-z0-9+.-]*:) ]]; then continue; fi
       links=$((links + 1))
       path=$(realpath -ms "$(dirname "$doc")/${target%%#*}")
       if [[ $path != "$dir"/* || ! -f $path || $(realpath -m "$path") != "$path" ]]; then
         echo "broken link in ${doc#"$dir"/}: $target" >&2
         bad=1
       fi
-    done < <(awk '/^ *```/ { fence = !fence; next } !fence' "$doc" | sed 's/`[^`]*`//g' |
-      grep -oE '\]\([^)]*\)' | sed -E 's/^\]\(//; s/\)$//; s/ .*//')
+    done < <(awk '/^ *(```|~~~)/ { fence = !fence; next } !fence' "$doc" | sed 's/`[^`]*`//g' |
+      grep -oE '\]\([^)]*\)|^ {0,3}\[[^]]+\]: *[^ ]+' | sed -E 's/^\]\(//; s/^ *\[[^]]+\]: *//; s/\)$//; s/ .*//')
   done < <(find "$dir" -name '*.md' -print0)
   [[ $links -gt 0 && $bad == 0 ]]
 }
@@ -40,6 +41,16 @@ for file in AGENTS.md ISSUE-WRITING.md; do
   rm "$tmp/broken/templates/$file"
   if check_links "$(realpath "$tmp/broken")" 2>/dev/null; then
     echo "link check missed a removed template: $file" >&2
+    exit 1
+  fi
+done
+for link in '[x](templates/a:b.md)' '[x](missing.md#a:b)' '[x]: missing.md' '[x](../outside.md)'; do
+  rm -rf "$tmp/broken"
+  cp -R "$dir" "$tmp/broken"
+  echo outside > "$tmp/outside.md"
+  printf '\n%s\n' "$link" >> "$tmp/broken/SKILL.md"
+  if check_links "$(realpath "$tmp/broken")" 2>/dev/null; then
+    echo "link check missed: $link" >&2
     exit 1
   fi
 done
