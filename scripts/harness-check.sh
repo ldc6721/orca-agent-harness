@@ -42,10 +42,21 @@ check cmp -s templates/ISSUE-WRITING.md .github/ISSUE-WRITING.md
 # A dangling link is evidence of a broken installation even when -e is false.
 pstack="$HOME/.agents/plugins/pstack"
 link="$HOME/.agents/skills/poteto-mode"
-if [[ -e $pstack || -L $pstack || -e $link || -L $link ]]; then
+broken_skill=0
+for skill in "$HOME/.agents/skills/"*; do
+  [[ -L $skill && ! -e $skill ]] || continue
+  case "$(readlink "$skill")" in
+    ../plugins/pstack/skills/*|"$pstack"/skills/*)
+      check test -e "$skill"
+      broken_skill=1
+      ;;
+  esac
+done
+if [[ $broken_skill == 1 || -e $pstack || -L $pstack || -e $link || -L $link ]]; then
   for file in "$pstack/skills/poteto-mode/SKILL.md" "$pstack/docs/harness/claude-code.md"; do
     check test -f "$file"
     check test -r "$file"
+    check test -s "$file"
   done
   check test -L "$link"
   check test "$link" -ef "$pstack/skills/poteto-mode"
