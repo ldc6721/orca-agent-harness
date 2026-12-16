@@ -55,6 +55,67 @@ done
   [[ -z $(git status --porcelain) ]]
 )
 
+# Run the installed branch check against local repositories. No GitHub access is needed.
+awk '/^## 작업 브랜치 확인$/ { section=1 } section && /^```sh$/ { block=1; next }
+     block && /^```$/ { exit } block' "$codex/references/coordinator.md" > "$tmp/check-branch.sh"
+test -s "$tmp/check-branch.sh"
+
+assert_branch_check() (
+  cd "$1"
+  actual=$(sh "$tmp/check-branch.sh")
+  if [[ $actual != "$2" ]]; then
+    printf 'Branch check in %s: expected %s, got %s\n' "$1" "$2" "$actual" >&2
+    exit 1
+  fi
+)
+
+repo="$tmp/branch-check"
+remote="$tmp/remote.git"
+git init -q -b master "$repo"
+git init -q --bare -b release/stable "$remote"
+(cd "$repo"
+  printf 'original\n' > tracked
+  git add tracked
+  git -c user.name=Test -c user.email=test@example.invalid commit -qm initial
+  git branch main
+  git branch release/stable
+
+  assert_branch_check "$repo" 'default master'
+  git switch -q main
+  assert_branch_check "$repo" 'default main'
+  git switch -qc manual-work
+  assert_branch_check "$repo" 'work manual-work'
+
+  git remote add origin "$remote"
+  git push -q origin release/stable master
+  git switch -q master
+  assert_branch_check "$repo" 'work master'
+  git switch -q release/stable
+  assert_branch_check "$repo" 'default release/stable'
+
+  printf 'staged\n' > tracked
+  git add tracked
+  printf 'unstaged\n' >> tracked
+  printf 'untracked\n' > scratch
+  before_switch=$(git status --porcelain)
+  git switch -qc new-work
+  assert_branch_check "$repo" 'work new-work'
+  git switch -q manual-work
+  assert_branch_check "$repo" 'work manual-work'
+  [[ $(git status --porcelain) == "$before_switch" ]]
+  [[ $(git show :tracked) == staged ]]
+  [[ $(cat tracked) == $'staged\nunstaged' && $(cat scratch) == untracked ]]
+
+  git --git-dir="$remote" symbolic-ref HEAD refs/heads/master
+  git switch -q master
+  assert_branch_check "$repo" 'default master'
+  git worktree add -qb issue-49 "$tmp/issue-49" HEAD
+  assert_branch_check "$tmp/issue-49" 'work issue-49'
+  assert_branch_check "$repo" 'default master'
+  git switch -q --detach
+  assert_branch_check "$repo" detached
+)
+
 echo keep > "$codex/SKILL.md"
 if "$root/scripts/install-skill.sh" 2>/dev/null; then exit 1; fi
 [[ $(cat "$claude/SKILL.md") == keep ]]
