@@ -4,7 +4,7 @@
 
 **GitHub Issue 하나를 Agent 세션 하나가 분석, 구현, 검증, 보고까지 끝내게 하는 작업 하네스**
 
-[![version](https://img.shields.io/badge/version-0.1.0-blue)](VERSION)
+[![version](https://img.shields.io/badge/version-0.2.0-blue)](VERSION)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-8A2BE2)](#요구-사항)
 [![orchestrator](https://img.shields.io/badge/orchestrator-Orca-orange)](#orca로-issue-dispatch)
@@ -55,14 +55,14 @@ flowchart LR
 
 저장소 읽기 권한이 있는 계정으로 GitHub CLI에 로그인합니다(`gh auth login`). Bash, tar, 심볼릭 링크를 지원하는 파일시스템과 Codex 또는 Claude Code가 필요합니다. 스킬 설치와 안내 확인에는 Orca와 pstack이 필요 없습니다.
 
-Bash에서 다음 명령을 한 번 실행합니다. 임시 디렉터리에 받은 `master`의 설치 스크립트가 사용자 홈에 스킬과 Coordinator 절차, 선택 템플릿을 설치합니다.
+Bash에서 다음 명령을 한 번 실행합니다. `v0.2.0` 배포본의 설치 스크립트가 사용자 홈에 스킬과 Coordinator 절차, 선택 템플릿을 설치합니다.
 
 ```bash
 (
   set -euo pipefail
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
-  gh api repos/ldc6721/orca-agent-harness/tarball/master |
+  gh api repos/ldc6721/orca-agent-harness/tarball/v0.2.0 |
     tar -xz -C "$tmp" --strip-components=1
   bash "$tmp/scripts/install-skill.sh"
 )
