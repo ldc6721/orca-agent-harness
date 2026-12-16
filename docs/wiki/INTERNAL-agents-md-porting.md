@@ -4,7 +4,7 @@ issue: "INTERNAL"
 kind: guide
 paths: [skills/orca-agent-harness/**, scripts/install-skill.sh, templates/AGENTS.md, templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, scripts/install-pstack.sh, scripts/check-docs.sh]
 updated: 2026-12-16
-sources: ["#48", "#42", "#40", "#31", "#27", "#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
+sources: ["#49", "#48", "#42", "#40", "#31", "#27", "#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
 related: [31-external-issue-scheduling, INTERNAL-orca-dev-environment, 8-copy-issue-writing-rules, 12-coordinator-opens-pr-from-ready-issues]
 tags: [pstack, agents-md]
 ---
@@ -15,7 +15,8 @@ tags: [pstack, agents-md]
 
 ## 대상 저장소 준비
 
-- 사람이 준비한 작업 브랜치에서 세션을 시작한다. `gh auth status`를 확인한다. Issue 읽기, 댓글 작성, 작업 브랜치 push, PR 생성 권한이 필요하다.
+- 작업 브랜치에서 스킬을 호출하면 Coordinator는 파일 수정 전에 브랜치를 확인하고 바로 진행한다. 기본 브랜치에서 호출하면 새 작업 브랜치를 만들지 기존 작업 브랜치로 이동할지 답한다. Coordinator는 답을 받은 뒤 미커밋 변경을 보존하는 방식으로 전환한다.
+- `gh auth status`를 확인한다. Issue 읽기, 댓글 작성, 작업 브랜치 push, PR 생성 권한이 필요하다.
 - 저장소의 지침에 수정 제한과 전체 검증 명령을 적어 둘 수 있다. 설치본 `templates/AGENTS.md`는 이때 참고하는 예시다.
 - 대상 저장소에 `.github/ISSUE-WRITING.md`가 있으면 해당 규칙을 따른다. 파일이 없으면 설치본 `templates/ISSUE-WRITING.md`를 읽는다.
 - 설치본의 `SKILL.md`나 `references/coordinator.md`를 읽을 수 없으면 스킬을 설치하거나 복구한 뒤 새 세션에서 다시 호출한다.
