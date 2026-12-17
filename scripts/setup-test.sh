@@ -17,8 +17,9 @@ mkdir -p "$HOME" "$tmp/bin"
 
 git init -q "$SETUP_TEST_REPO"
 src="$SETUP_TEST_REPO/harness/pstack/claude-code"
-mkdir -p "$src/skills/poteto-mode" "$src/.claude-plugin"
+mkdir -p "$src/skills/poteto-mode" "$src/.claude-plugin" "$src/docs/harness"
 echo fixture > "$src/skills/poteto-mode/SKILL.md"
+echo fixture > "$src/docs/harness/claude-code.md"
 echo '{"version": "fixture"}' > "$src/.claude-plugin/plugin.json"
 git -C "$SETUP_TEST_REPO" add .
 git -C "$SETUP_TEST_REPO" -c user.name=fixture -c user.email=fixture@example.invalid -c commit.gpgSign=false commit -qm fixture
@@ -106,8 +107,9 @@ echo 'ok   setup: existing Claude Code plugin registration is preserved'
 export HOME="$tmp/incomplete home"
 export CODEX_HOME="$HOME/.codex"
 export CLAUDE_CONFIG_DIR="$HOME/.claude"
-mkdir -p "$HOME/.agents/plugins/pstack"
+mkdir -p "$HOME/.agents/plugins/pstack/skills/poteto-mode"
 echo keep > "$HOME/.agents/plugins/pstack/local-file"
+echo partial > "$HOME/.agents/plugins/pstack/skills/poteto-mode/SKILL.md"
 if scripts/setup.sh; then
   echo 'FAIL setup: incomplete pstack unexpectedly accepted' >&2
   exit 1

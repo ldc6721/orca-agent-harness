@@ -22,16 +22,22 @@ skills="$HOME/.agents/skills"
 
 if "$if_missing"; then
   claude_config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
-  for skill in "$dest/skills" "$skills" "${CODEX_HOME:-$HOME/.codex}/skills" "$claude_config/skills"; do
+  managed_skill="$dest/skills/poteto-mode"
+  adapter="$dest/docs/harness/claude-code.md"
+  for skill in "$skills" "${CODEX_HOME:-$HOME/.codex}/skills" "$claude_config/skills"; do
     entry="$skill/poteto-mode/SKILL.md"
     if [[ -f $entry && -r $entry && -s $entry ]]; then
+      if [[ $entry -ef $managed_skill/SKILL.md ]]; then
+        [[ -f $adapter && -r $adapter && -s $adapter ]] || continue
+        [[ "$skills/poteto-mode" -ef $managed_skill ]] || continue
+      fi
       echo "pstack already available at $entry"
       exit 0
     fi
   done
   registry="$claude_config/plugins/installed_plugins.json"
   if [[ -r $registry ]] && grep -Eq '"pstack@[^"[:space:]]+"[[:space:]]*:' "$registry"; then
-    echo "pstack already registered in $registry"
+    echo "Preserving the pstack registration in $registry. Use Claude Code to check or repair that installation."
     exit 0
   fi
   for path in "$dest" "$skills/poteto-mode"; do
