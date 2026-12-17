@@ -17,8 +17,9 @@ mkdir -p "$HOME" "$tmp/bin"
 
 git init -q "$SETUP_TEST_REPO"
 src="$SETUP_TEST_REPO/harness/pstack/claude-code"
-mkdir -p "$src/skills/poteto-mode" "$src/.claude-plugin" "$src/docs/harness"
+mkdir -p "$src/skills/"{poteto-mode,tdd} "$src/.claude-plugin" "$src/docs/harness"
 echo fixture > "$src/skills/poteto-mode/SKILL.md"
+echo bundled-tdd > "$src/skills/tdd/SKILL.md"
 echo fixture > "$src/docs/harness/claude-code.md"
 echo '{"version": "fixture"}' > "$src/.claude-plugin/plugin.json"
 git -C "$SETUP_TEST_REPO" add .
@@ -72,6 +73,13 @@ cp "$tmp/bin/orca" "$tmp/bin/npx"
 chmod +x "$tmp/bin/"*
 export PATH="$tmp/bin:$PATH"
 
+external_tdd="$HOME/.agents/external-skills/tdd"
+tdd_link="$HOME/.agents/skills/tdd"
+mkdir -p "$external_tdd" "${tdd_link%/*}"
+echo external-tdd > "$external_tdd/SKILL.md"
+cp "$external_tdd/SKILL.md" "$tmp/original-tdd.md"
+ln -s ../external-skills/tdd "$tdd_link"
+
 scripts/setup.sh
 grep -qx pinned-fetch "$SETUP_TEST_CALLS"
 grep -qx 'claude plugin install pstack@agents-local --scope user' "$SETUP_TEST_CALLS"
@@ -83,6 +91,12 @@ dest="$HOME/.agents/plugins/pstack"
 cmp "$dest/skills/poteto-mode/SKILL.md" "$HOME/.agents/skills/poteto-mode/SKILL.md"
 grep -Fx "commit: $SETUP_TEST_REVISION" "$HOME/.agents/plugins/UPSTREAM"
 echo 'ok   setup: pinned first install with no Orca or skills CLI calls'
+test -L "$tdd_link"
+test "$(readlink "$tdd_link")" = ../external-skills/tdd
+cmp "$tmp/original-tdd.md" "$external_tdd/SKILL.md"
+cmp "$tmp/original-tdd.md" "$tdd_link/SKILL.md"
+grep -qx bundled-tdd "$dest/skills/tdd/SKILL.md"
+echo 'ok   setup: first install preserves an external tdd symlink and its target'
 
 echo local-edit > "$dest/skills/poteto-mode/SKILL.md"
 cp -a "$HOME/.agents" "$tmp/installed"

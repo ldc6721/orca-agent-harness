@@ -129,11 +129,20 @@ fi
 src="$tmp/plugins/harness/pstack/claude-code"
 [ -f "$src/.claude-plugin/plugin.json" ] || { echo "no Claude Code tree at $ref" >&2; exit 1; }
 
-# Refuse to replace a real skill folder that is not ours.
+skill_names=()
 for d in "$src"/skills/*/; do
   name=$(basename "$d")
   link="$skills/$name"
-  if [ -e "$link" ] && [ ! -L "$link" ]; then echo "refusing to replace non-link $link" >&2; exit 1; fi
+  if [[ -L $link ]]; then
+    if "$if_missing"; then
+      echo "Preserving existing skill link at $link"
+      continue
+    fi
+  elif [[ -e $link ]]; then
+    echo "refusing to replace non-link $link" >&2
+    exit 1
+  fi
+  skill_names+=("$name")
 done
 
 mkdir -p "$root" "$skills"
@@ -152,11 +161,18 @@ printf 'repo: https://github.com/cursor/plugins\npath: harness/pstack/claude-cod
 # Codex: one link per skill. Drop links to skills that upstream removed.
 for link in "$skills"/*; do
   [ -L "$link" ] || continue
-  case "$(readlink "$link")" in ../plugins/pstack/skills/*) [ -e "$link" ] || rm "$link" ;; esac
+  target=$(readlink "$link")
+  if "$if_missing" && [[ $target != "../plugins/pstack/skills/${link##*/}" ]]; then
+    continue
+  fi
+  case "$target" in ../plugins/pstack/skills/*) [ -e "$link" ] || rm "$link" ;; esac
 done
-for d in "$dest"/skills/*/; do
-  name=$(basename "$d")
-  ln -sfn "../plugins/pstack/skills/$name" "$skills/$name"
+for name in "${skill_names[@]}"; do
+  if "$if_missing"; then
+    ln -sn "../plugins/pstack/skills/$name" "$skills/$name"
+  else
+    ln -sfn "../plugins/pstack/skills/$name" "$skills/$name"
+  fi
 done
 
 # Claude Code: user-scope plugin from the same copy.
