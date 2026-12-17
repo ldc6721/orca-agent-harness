@@ -22,7 +22,7 @@ Coordinator는 Issue를 맡은 Agent 세션이다. 목표는 Issue 본문과 댓
 1. 사람이나 외부 자동화가 전달한 번호로 열린 GitHub Issue를 읽는다: `gh issue view <N> --comments`. 이 명령이 실패하면 `gh issue view <N> --json title,body,comments`를 쓴다(아래 gh 절). 본문과 댓글에서 왜(문제와 목적), 무엇을(범위), 인수조건을 뽑는다. 인수조건이 없으면 검증할 수 있는 초안을 쓰고 `계획` 보고의 `해석한 점`에 넣는다(아래 보고 절). 판단할 수 없을 만큼 모호하면 추측하지 않는다. 질문을 Issue 댓글로 남기고 멈춘다(아래 멈출 때와 다시 시작할 때 절).
 2. 대상 저장소의 작업 지침을 함께 적용한다. 코드 작업 전에 관련 wiki와 `docs/index.md`가 있으면 읽는다. wiki에 frontmatter의 `paths`가 있으면 바꿀 파일과 맞춰 본다. 작업 계획에 저장소의 전체 검증 명령을 포함한다. 지침에 명령이 없으면 README와 프로젝트 설정에서 찾는다. 전체 검증 방법을 판단할 근거가 없으면 Issue에 질문하고 멈춘다.
 3. 처음 파일을 수정하기 전에 아래 작업 브랜치 확인 절을 따른다.
-4. 아래 pstack 절에 따라 작업 방법을 자동으로 선택한다. 작업하면서 `계획`, `구현`, `테스트` 보고를 그때그때 Issue 댓글로 남긴다(아래 보고 절).
+4. 아래 pstack 절에 따라 작업 방법을 자동으로 선택한다. 구현 단위마다 아래 빠른 검사 절을 따른다. 작업하면서 `계획`, `구현`, `테스트` 보고를 그때그때 Issue 댓글로 남긴다(아래 보고 절).
 5. 끝나면 PR을 만들고 PR의 검사 결과를 확인한다(아래 PR 절, 검사 확인 절).
 6. 검사를 확인한 뒤 `최종 리뷰` 보고를 Issue 댓글로 남기고 PR 본문에 그 댓글 링크를 더한다(아래 보고 절, PR 절).
 
@@ -69,6 +69,17 @@ fi
 - 첫 push 전 rebase에서 충돌하면 PR 절의 절차에 따라 해결을 먼저 시도한다. 요구사항이 상충하거나 안전하게 해결할 근거가 부족하면 `git rebase --abort`로 원래 커밋을 보존하고 push하지 않는다. `멈춤` 보고에 충돌 파일, 사람의 판단이 필요한 이유, 선택지와 추천안을 적는다.
 - 재개 요청을 받으면 이전 `멈춤` 보고에서 멈춘 이유를 확인하고, 그 뒤 달린 Issue 댓글을 읽는다. 멈춘 이유가 해소되었으면 그 단계부터 이어서 일한다.
 
+## 빠른 검사
+
+빠른 검사 명령은 구현하는 동안 자주 실행하는 짧은 검사다. 예: 바뀐 파일의 lint, `tsc --noEmit` 같은 타입 검사. 전체 검증 명령과는 따로 다룬다. 전체 검증 명령 규칙은 바뀌지 않는다.
+
+- 구현 단위는 파일 하나나 서로 묶인 작은 변경 하나를 끝낸 시점이다.
+- 대상 저장소의 지침에 빠른 검사 명령이 있으면 구현 단위마다 실행한다. 명령이 파일을 인자로 받으면(예: `npx eslint <바뀐 파일>`) 그 단위에서 바뀐 파일을 넘긴다. 바뀐 파일은 `git status --porcelain` 등으로 찾고, 지운 파일은 넘기지 않는다.
+- 오류가 나오면 오류가 없어질 때까지 고친 뒤 다음 단위로 넘어간다. 검사를 끄거나 규칙을 약하게 바꿔서 통과시키지 않는다.
+- 고칠 수 없는 오류가 남으면 다음 단위로 넘어가지 않고 `멈춤` 보고를 남긴다. `이유`에 명령과 남은 오류를 쓴다.
+- 지침에 빠른 검사 명령이 없으면 명령을 추측해서 만들지 않는다. 이 단계를 건너뛴다.
+- 명령과 마지막 결과, 또는 건너뛴 이유를 `최종 리뷰`의 맨 끝 `<details>`에 쓴다(아래 보고 절).
+
 ## pstack
 
 Codex와 Claude Code는 사소하지 않은 작업을 시작할 때 현재 세션의 스킬 목록에서 `poteto-mode`를 찾는다. 목록에 없거나 읽을 수 없으면 `~/.agents/plugins/pstack`도 확인한다. 사용자에게 설정이나 선택을 요구하지 않고 pstack을 자동 설치하거나 갱신하지 않는다.
@@ -88,7 +99,8 @@ pstack playbook의 단계가 구현, 조사와 수정, 기계적 수정을 subag
 - subagent의 종류와 모델은 `<pstack>/skills/poteto-mode/SKILL.md`의 Subagents 절과 `<pstack>/docs/harness/claude-code.md`를 따른다.
 - subagent는 지금 worktree에서 작업한다. 새 worktree나 다른 Agent 세션을 만들지 않는다. 위 규칙대로 파일을 바꾸는 subagent는 한 번에 하나만 돌린다.
 - playbook이 파일을 바꾸는 subagent 여러 개를 함께 돌리거나 새 worktree를 만들라고 하면 이 절차의 규칙을 따른다. 예는 `arena` 스킬이다. subagent 하나에 위임하고, `최종 리뷰`의 맨 끝 `<details>`에 `Skipped: <step>. <reason>.`을 기록한다.
-- subagent가 끝나면 Coordinator가 `git status`와 `git diff`로 변경을 직접 확인한다. commit, 전체 검증, Issue 보고는 Coordinator가 한다. 그래서 위임 요청에 commit, push, Issue 댓글을 하지 말라고 쓴다.
+- 저장소 지침에 빠른 검사 명령이 있으면 위임 요청에 그 명령을 넣는다. 구현 단위마다 그 명령을 실행하고 오류가 없어질 때까지 고친다고 쓴다. 고칠 수 없는 오류가 남으면 멈추고 그 오류를 결과에 쓰라고 한다(위 빠른 검사 절).
+- subagent가 끝나면 Coordinator가 `git status`와 `git diff`로 변경을 직접 확인한다. 빠른 검사 명령이 있으면 subagent가 바꾼 파일에 그 명령을 직접 다시 실행한다. subagent의 결과 보고만 믿지 않는다. commit, 전체 검증, Issue 보고는 Coordinator가 한다. 그래서 위임 요청에 commit, push, Issue 댓글을 하지 말라고 쓴다.
 - 독립 리뷰는 구현 subagent와 다른 새 subagent로 아래 독립 리뷰 절대로 실행한다. 구현 subagent를 리뷰어로 다시 쓰지 않는다.
 - `git diff`로 확인한 결과가 틀렸거나 덜 끝났으면 수정을 새 subagent에 맡긴다. 위임 요청에 원래 요청, 그 뒤에 더한 지시, 이전 결과를 넣는다. pstack Subagents 절의 "Fresh subagents by default" 규칙을 따른다.
 - subagent를 실행할 수 없거나 결과를 받지 못했을 때만 Coordinator가 직접 구현한다. 이때 `최종 리뷰`의 맨 끝 `<details>`에 `Skipped: 구현 위임. <reason>.`을 기록하고, `남은 위험`에도 쓴다.
@@ -99,6 +111,7 @@ pstack playbook의 단계가 구현, 조사와 수정, 기계적 수정을 subag
 - PR 제목, PR 본문, Issue 댓글(보고, 질문, 멈춘 이유 포함)은 한국어로 쓴다. 코드, 경로, 명령, 로그, 인용 원문은 그대로 둔다. commit 메시지는 이 규칙에 들지 않는다.
 - PR의 CI 검사는 아래 검사 확인 절을 따른다. pstack playbook의 CI 단계(예: `<pstack>/skills/poteto-mode/playbooks/babysit.md`의 CI 처리)도 이 절을 따른다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
+- git hook을 건너뛰지 않는다. `git commit --no-verify`(`-n`)를 쓰지 않는다. hook을 건너뛰는 다른 방법도 쓰지 않는다. 예: `git push --no-verify`, `core.hooksPath` 변경, `HUSKY=0` 같은 환경 변수. pre-commit hook이 실패하면 오류를 고치고 다시 commit한다. hook이 파일을 자동으로 고쳤으면 `git status`로 확인하고 그 변경을 스테이징해 commit에 포함한다. hook 오류를 고칠 수 없으면 `멈춤` 보고를 남긴다.
 - Issue를 쓰거나 고치기 전에 대상 저장소의 `.github/ISSUE-WRITING.md`를 읽고 따른다. 파일이 없으면 [설치본의 Issue 작성 규칙](../templates/ISSUE-WRITING.md)을 쓴다.
 - 범위 밖 작업을 찾으면 Issue를 직접 만들지 않는다. 위 Issue 작성 규칙에 맞춰 초안을 써서 `최종 리뷰` 보고의 `남은 위험`에 넣는다.
 
@@ -215,7 +228,7 @@ gh 2.4.0에서 아래 명령은 Projects (classic) GraphQL 오류(`projectCards`
 
 - `인수조건`: 충족하지 못했거나 사람이 확인해야 하는 인수조건. 모두 충족했으면 한 줄로 쓴다. 인수조건별 증거는 `<details>`에 넣는다.
 - `남은 위험`: 검증 실패, 건너뛴 검증, 다시 실행해서 통과한 검사의 처음 실패, 독립 리뷰에서 나왔지만 고치지 않은 차이와 이유, 남은 위험, 열린 질문, 범위 밖 작업의 Issue 초안.
-- 맨 끝의 `<details>`: commit, 검증 명령과 결과, 독립 리뷰 결과와 처리(고친 뒤 다시 실행한 검증 포함), PR 검사의 이름과 결과 또는 `Skipped: CI` 사유, 실제 작업 방법(pstack이면 playbook, 읽은 스킬, 위임한 단계와 subagent 종류, Agent 기본 기능이면 사용 이유), 전환 사유와 건너뛴 단계. 요소가 아니므로 `###` 제목을 붙이지 않는다.
+- 맨 끝의 `<details>`: commit, 검증 명령과 결과, 빠른 검사 명령과 마지막 결과 또는 건너뛴 이유(예: `Skipped: 빠른 검사. 지침에 빠른 검사 명령이 없음.`), 독립 리뷰 결과와 처리(고친 뒤 다시 실행한 검증 포함), PR 검사의 이름과 결과 또는 `Skipped: CI` 사유, 실제 작업 방법(pstack이면 playbook, 읽은 스킬, 위임한 단계와 subagent 종류, Agent 기본 기능이면 사용 이유), 전환 사유와 건너뛴 단계. 요소가 아니므로 `###` 제목을 붙이지 않는다.
 - 설치 수명주기 검증 대상이면 위 `<details>`에 격리 환경을 준비하는 명령과 단계별 재현 명령 및 결과를 남긴다. 해당하지 않거나 실행하지 못한 단계는 단계별로 이유를 적는다.
 
 그림은 흐름, 구조, 상태, schema가 바뀐 작업의 `최종 리뷰`에만, `달라진 점`에 넣는다. PR 본문에는 넣지 않는다.
@@ -265,6 +278,7 @@ PR을 만든 뒤 commit을 더하면 push하고 검사를 다시 확인한 뒤(�
 
 - commit: `a1b2c3d`
 - 1, 2번: `npm test -- refresh` 12개 통과. 4번: `npm run verify` exit 0
+- 빠른 검사: `npx eslint <바뀐 파일>`, `npx tsc --noEmit` 마지막 실행에서 오류 없음
 - 독립 리뷰: 달라진 동작 2개가 `구현` 보고와 일치. 결함 없음
 - 검사(`a1b2c3d`): `verify` pass (`gh pr checks 57`)
 - pstack: Bug fix playbook, `tdd`. 3단계 구현을 `pstack:poteto-agent`에 위임.
