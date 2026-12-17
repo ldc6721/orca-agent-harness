@@ -49,6 +49,7 @@ flowchart LR
 | [Node.js](https://nodejs.org/) (`npx`) | 스킬 설치와 갱신 | 24.14.1 (`skills` 1.11.0) |
 | git, bash | 스크립트 | |
 | jq | 기존 Claude Code marketplace에 pstack 추가, dispatch의 세션 값 상속, 검증 | |
+| `realpath` (`-m`, `-s` 지원. GNU coreutils 방식) | 검증(`scripts/skill-test.sh`의 링크 검사) | |
 
 ## 빠른 시작
 
@@ -81,6 +82,16 @@ npx skills update orca-agent-harness -g
 
 두 Agent에서 일반 입력으로 “설치된 orca-agent-harness 스킬로 GitHub issue #42를 처리해”라고 요청할 수도 있습니다. 대상 저장소의 작업 지침과 전체 검증 명령을 함께 적용합니다. 사용 안내만 받으려면 Issue 번호 없이 스킬을 호출합니다.
 
+Coordinator는 작업 브랜치에서 호출합니다. Coordinator는 처음 파일을 고치기 전에 현재 브랜치를 확인합니다.
+
+- 작업 브랜치이면 질문 없이 진행합니다.
+- 기본 브랜치이면 저장소 경로와 현재 브랜치를 알리고 기다립니다. 새 작업 브랜치를 만들지, 기존 작업 브랜치로 옮길지 사용자가 정하면 그 브랜치로 전환한 뒤 작업을 시작합니다. 기본 브랜치는 `origin`이 알려 주는 이름입니다. 그 이름을 확인할 수 없으면 `main`과 `master`를 기본 브랜치로 봅니다.
+- detached HEAD이면 현재 상태를 알리고, 작업 브랜치를 확인할 때까지 파일을 고치지 않습니다.
+
+Coordinator는 미커밋 변경을 그대로 둡니다. 브랜치 전환이 그 변경을 덮어쓸 수 있어 실패하면 오류를 알리고 멈춥니다.
+
+설치된 `SKILL.md`나 `references/coordinator.md`를 읽을 수 없거나 파일이 비어 있으면, Coordinator는 이유를 알리고 구현과 PR 작업을 시작하기 전에 멈춥니다. 직접 호출한 세션과 dispatch가 시작한 세션 모두 같습니다.
+
 이 저장소에서 Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. dispatch는 설치된 스킬 이름과 Issue 번호를 새 세션에 전달합니다. [설치 경로와 대상 저장소 준비 방법](docs/wiki/INTERNAL-agents-md-porting.md)을 참고하세요.
 
 ### Orca CLI와 `orca-cli` 스킬 수동 설치 (선택)
@@ -95,7 +106,9 @@ npx skills add https://github.com/stablyai/orca --skill orca-cli --global
 
 ### pstack 초기 설정 (선택)
 
-이 저장소를 clone한 뒤 초기 설정 명령을 실행합니다.
+pstack은 [cursor/plugins](https://github.com/cursor/plugins) 저장소의 `harness/pstack/claude-code` 경로에서 받습니다. pstack은 MIT 라이선스(Lauren Tan)를 따르며, 이 repo에는 들어 있지 않습니다.
+
+초기 설정은 이 저장소를 clone한 뒤 `scripts/setup.sh`로 합니다.
 
 ```sh
 git clone https://github.com/ldc6721/orca-agent-harness.git
@@ -103,15 +116,26 @@ cd orca-agent-harness
 scripts/setup.sh
 ```
 
-`scripts/setup.sh`는 기존 pstack을 발견하면 그대로 사용합니다. pstack이 없으면 검증한 업스트림 커밋에서 설치합니다. 이 명령은 Orca 없이 실행할 수 있습니다.
+`scripts/setup.sh`는 검증한 업스트림 커밋을 고정해 `scripts/install-pstack.sh --if-missing`을 실행합니다. 기존 pstack을 발견하면 그대로 사용합니다. pstack이 없으면 그 커밋에서 설치합니다. 이 명령은 Orca 없이 실행할 수 있습니다.
 
 기존 `agents-local` marketplace에 pstack을 추가하려면 `jq`가 필요합니다. 최초 설치 중 Claude Code 플러그인 등록에 실패하면 `scripts/setup.sh`를 다시 실행합니다. 기존 pstack 사본을 사용해 등록을 재시도합니다.
 
-최신 pstack을 받으려면 갱신 명령을 직접 실행합니다.
+최신 pstack을 받으려면 수동 갱신 명령 `scripts/install-pstack.sh`를 실행합니다. 인수가 없으면 `main`을 받습니다. 브랜치나 태그 이름을 인수로 주면 그 ref를 받습니다. 갱신은 기존 `~/.agents/plugins/pstack/`을 새 사본으로 바꿉니다.
 
 ```sh
-scripts/install-pstack.sh
+scripts/install-pstack.sh                  # main
+scripts/install-pstack.sh <branch-or-tag>
 ```
+
+두 명령은 사용자 홈에 다음을 설치합니다. Claude Code와 Codex가 같은 사본을 씁니다.
+
+| 위치 | 내용 |
+|---|---|
+| `~/.agents/plugins/pstack/` | 업스트림 `harness/pstack/claude-code`의 수정하지 않은 사본 |
+| `~/.agents/plugins/.claude-plugin/marketplace.json` | 로컬 marketplace `agents-local` |
+| `~/.agents/plugins/UPSTREAM` | 받은 커밋과 버전 |
+| `~/.agents/skills/<name>` | `../plugins/pstack/skills/<name>` 링크. Codex는 `~/.agents/skills`를 읽습니다. |
+| Claude Code 플러그인 `pstack@agents-local` | user scope 등록. `claude` 명령이 없으면 건너뜁니다. |
 
 새 Agent 세션에서 Coordinator를 호출하면 기존 pstack 지침을 찾습니다. pstack 지침을 읽을 수 없으면 Agent 기본 기능을 사용합니다. `npx skills update orca-agent-harness -g`는 Coordinator 스킬을 갱신합니다.
 
@@ -157,7 +181,7 @@ dispatch는 다음을 확인한 뒤 `BASE_BRANCH`에서 worktree `issue-42`를 �
 
 1. Issue가 OPEN 상태입니다.
 2. 본문에 `## Problem`과 `## Acceptance Criteria`가 있습니다.
-3. 하네스 파일이 `BASE_BRANCH`에 commit되어 있습니다.
+3. `AGENTS.md`, `CLAUDE.md`, `.harness/`, `.github/`, `scripts/`, `skills/` 아래 추적 파일이 `BASE_BRANCH`와 같습니다. 미커밋 수정도 비교하며, 다르면 dispatch를 거부합니다. 추적하지 않는 파일은 비교하지 않습니다.
 
 `--dry-run`은 같은 검사를 실행하고 Orca 명령을 출력합니다.
 
@@ -246,9 +270,12 @@ gitGraph
 ├── scripts/
 │   ├── install-pstack.sh        pstack 전역 설치
 │   ├── setup.sh                 pstack 최초 설치
+│   ├── setup-test.sh            setup.sh와 install-pstack.sh 회귀 검사
 │   ├── dispatch-issue.sh        Issue → Orca worktree + 세션
+│   ├── dispatch-issue-test.sh   dispatch-issue.sh 회귀 검사
 │   ├── verify.sh                검증 명령 (harness-check 포함)
 │   ├── harness-check.sh         하네스 일관성 검사
+│   ├── pstack-test.sh           harness-check.sh의 pstack 설치 검사 회귀 검사
 │   ├── skill-test.sh            스킬 폴더의 링크와 내용 검사
 │   ├── check-docs.sh            문서 규칙 검사
 │   ├── docs-index.sh            문서 목차 생성과 검사
@@ -265,6 +292,17 @@ gitGraph
 scripts/verify.sh
 ```
 
+`scripts/verify.sh`는 다음 검사를 차례로 실행합니다. 하나라도 실패하면 0이 아닌 상태로 끝납니다.
+
+- `scripts/skill-test.sh`
+- `scripts/harness-check.sh` (`scripts/check-docs.sh` 포함)
+- `scripts/pstack-test.sh`
+- `scripts/setup-test.sh`
+- `scripts/check-issues-test.sh`
+- `scripts/dispatch-issue-test.sh`
+- `scripts/docs-index-test.sh`
+- `scripts/docs-index.sh --check`
+
 ## 라이선스
 
-[MIT](LICENSE). pstack은 [cursor/plugins](https://github.com/cursor/plugins)의 MIT 라이선스(Lauren Tan)를 따르며, 이 repo에는 들어 있지 않습니다.
+[MIT](LICENSE)
