@@ -85,11 +85,13 @@ fi
 git diff --quiet "$base" -- AGENTS.md CLAUDE.md .harness .github scripts skills \
   || { echo "harness files differ from $base; commit them on $base before dispatch" >&2; exit 1; }
 
-prompt="Use the installed orca-agent-harness skill for GitHub issue #$num in this worktree. Read its SKILL.md and references/coordinator.md first. If either cannot be read or is empty, report why and stop before implementation or PR work."
+prompt="이 worktree의 작업 대상은 GitHub Issue #$num입니다. 설치된 orca-agent-harness 스킬로 이 이슈를 처리하세요.
+먼저 설치된 스킬의 SKILL.md와 references/coordinator.md를 읽으세요. 두 파일 중 하나라도 읽을 수 없거나 비어 있으면 이유를 알리고 구현이나 PR 작업을 시작하기 전에 멈추세요.
+진행 상황, 질문, 중단 사유, 최종 안내는 한국어로 작성하세요. 코드, 명령, 경로, 오류 메시지는 원문 그대로 인용할 수 있습니다."
 
 cmd=(orca worktree create --repo "path:$root" --name "issue-$num" --base-branch "$base"
   --no-parent --setup "$setup" --agent "$agent" --issue "$num"
-  --comment "issue #$num: coordinator started" --prompt "$prompt" --json)
+  --comment "이슈 #$num: 코디네이터 시작" --prompt "$prompt" --json)
 
 model=${HARNESS_COORDINATOR_MODEL:-}
 effort=${HARNESS_COORDINATOR_EFFORT:-}

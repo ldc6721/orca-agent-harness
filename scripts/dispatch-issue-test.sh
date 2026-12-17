@@ -10,6 +10,7 @@ trap 'rm -rf "$tmp"' EXIT
 export PATH="$tmp/bin:$PATH"
 export DISPATCH_TEST_CALLS="$tmp/calls"
 export DISPATCH_TEST_PROMPT="$tmp/prompt"
+export DISPATCH_TEST_COMMENT="$tmp/comment"
 export CODEX_HOME="$tmp/codex"
 export CLAUDE_CONFIG_DIR="$tmp/claude"
 unset CODEX_THREAD_ID CLAUDECODE CLAUDE_CODE_SESSION_ID HARNESS_BASE_BRANCH HARNESS_SETUP
@@ -70,7 +71,10 @@ printf 'orca '
 printf '%q ' "$@"
 printf '\n'
 while [ $# -gt 0 ]; do
-  if [ "$1" = --prompt ]; then printf '%s\n' "$2" >"$DISPATCH_TEST_PROMPT"; fi
+  case "$1" in
+    --prompt) printf '%s\n' "$2" >"$DISPATCH_TEST_PROMPT"; shift ;;
+    --comment) printf '%s\n' "$2" >"$DISPATCH_TEST_COMMENT"; shift ;;
+  esac
   shift
 done
 STUB
@@ -100,8 +104,11 @@ cp "$tmp/issue-reads" "$tmp/dispatch-calls"
 echo 'orca worktree create' >>"$tmp/dispatch-calls"
 
 cat >"$tmp/expected-prompt" <<'EOF'
-Use the installed orca-agent-harness skill for GitHub issue #12 in this worktree. Read its SKILL.md and references/coordinator.md first. If either cannot be read or is empty, report why and stop before implementation or PR work.
+이 worktree의 작업 대상은 GitHub Issue #12입니다. 설치된 orca-agent-harness 스킬로 이 이슈를 처리하세요.
+먼저 설치된 스킬의 SKILL.md와 references/coordinator.md를 읽으세요. 두 파일 중 하나라도 읽을 수 없거나 비어 있으면 이유를 알리고 구현이나 PR 작업을 시작하기 전에 멈추세요.
+진행 상황, 질문, 중단 사유, 최종 안내는 한국어로 작성하세요. 코드, 명령, 경로, 오류 메시지는 원문 그대로 인용할 수 있습니다.
 EOF
+printf '%s\n' '이슈 #12: 코디네이터 시작' >"$tmp/expected-comment"
 
 # Each selection must work with the same Issue-only gh calls in both modes.
 selects() {
@@ -111,13 +118,14 @@ selects() {
   git -c user.name=Test -c user.email=test@example.invalid -c commit.gpgsign=false \
     -c core.hooksPath=/dev/null commit -qam "$name" --allow-empty
 
-  rm -f "$tmp/calls"
+  rm -f "$tmp/calls" "$DISPATCH_TEST_PROMPT" "$DISPATCH_TEST_COMMENT"
   env "$@" scripts/dispatch-issue.sh 12 >"$tmp/dispatch"
   diff -u "$tmp/dispatch-calls" "$tmp/calls"
   grep -q -- '--name issue-12 ' "$tmp/dispatch"
   grep -q -- '--issue 12 ' "$tmp/dispatch"
   grep -q -- "--agent $want " "$tmp/dispatch"
   diff -u "$tmp/expected-prompt" "$DISPATCH_TEST_PROMPT"
+  diff -u "$tmp/expected-comment" "$DISPATCH_TEST_COMMENT"
   actual=$(<"$tmp/dispatch")
   if [[ $actual != *" --json${options:+ $options} " ]]; then
     printf 'FAIL %s: expected options %s, got %s\n' "$name" "${options:-<none>}" "${actual##* --json }"
