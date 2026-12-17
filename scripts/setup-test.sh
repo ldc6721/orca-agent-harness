@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export HOME="$tmp/test home"
+export CODEX_HOME="$HOME/.codex"
+export CLAUDE_CONFIG_DIR="$HOME/.claude"
+export GIT_CONFIG_NOSYSTEM=1
+export GIT_CONFIG_GLOBAL=/dev/null
+SETUP_TEST_GIT=$(command -v git)
+export SETUP_TEST_GIT
+export SETUP_TEST_REPO="$tmp/upstream"
+export SETUP_TEST_CALLS="$tmp/calls"
+mkdir -p "$HOME" "$tmp/bin"
+
+git init -q "$SETUP_TEST_REPO"
+src="$SETUP_TEST_REPO/harness/pstack/claude-code"
+mkdir -p "$src/skills/poteto-mode" "$src/.claude-plugin"
+echo fixture > "$src/skills/poteto-mode/SKILL.md"
+echo '{"version": "fixture"}' > "$src/.claude-plugin/plugin.json"
+git -C "$SETUP_TEST_REPO" add .
+git -C "$SETUP_TEST_REPO" -c user.name=fixture -c user.email=fixture@example.invalid -c commit.gpgSign=false commit -qm fixture
+SETUP_TEST_REVISION=$(git -C "$SETUP_TEST_REPO" rev-parse HEAD)
+export SETUP_TEST_REVISION
+
+cat > "$tmp/bin/git" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    https://github.com/cursor/plugins) args+=("file://$SETUP_TEST_REPO") ;;
+    e8c120c934bfba4e95da2644a9fa573181c92bff)
+      echo pinned-fetch >> "$SETUP_TEST_CALLS"
+      args+=("$SETUP_TEST_REVISION")
+      ;;
+    *) args+=("$arg") ;;
+  esac
+done
+exec "$SETUP_TEST_GIT" -c protocol.allow=never -c protocol.file.allow=always "${args[@]}"
+EOF
+cat > "$tmp/bin/claude" <<'EOF'
+#!/usr/bin/env bash
+echo "claude $*" >> "$SETUP_TEST_CALLS"
+case "$*" in
+  'plugin marketplace list'|'plugin list') exit 0 ;;
+  'plugin marketplace add '*|'plugin install pstack@agents-local --scope user') exit 0 ;;
+  *) exit 1 ;;
+esac
+EOF
+cat > "$tmp/bin/orca" <<'EOF'
+#!/usr/bin/env bash
+echo "unexpected ${0##*/} $*" >> "$SETUP_TEST_CALLS"
+exit 1
+EOF
+cp "$tmp/bin/orca" "$tmp/bin/npx"
+chmod +x "$tmp/bin/"*
+export PATH="$tmp/bin:$PATH"
+
+scripts/setup.sh
+grep -qx pinned-fetch "$SETUP_TEST_CALLS"
+grep -qx 'claude plugin install pstack@agents-local --scope user' "$SETUP_TEST_CALLS"
+if grep -q '^unexpected ' "$SETUP_TEST_CALLS"; then
+  cat "$SETUP_TEST_CALLS" >&2
+  exit 1
+fi
+dest="$HOME/.agents/plugins/pstack"
+cmp "$dest/skills/poteto-mode/SKILL.md" "$HOME/.agents/skills/poteto-mode/SKILL.md"
+grep -Fx "commit: $SETUP_TEST_REVISION" "$HOME/.agents/plugins/UPSTREAM"
+echo 'ok   setup: pinned first install with no Orca or skills CLI calls'
+
+echo local-edit > "$dest/skills/poteto-mode/SKILL.md"
+cp -a "$HOME/.agents" "$tmp/installed"
+: > "$SETUP_TEST_CALLS"
+scripts/setup.sh
+test ! -s "$SETUP_TEST_CALLS"
+diff -r "$tmp/installed" "$HOME/.agents"
+echo 'ok   setup: rerun preserves the installed copy and skips downloads'
+
+export HOME="$tmp/external home"
+export CODEX_HOME="$HOME/custom codex"
+export CLAUDE_CONFIG_DIR="$HOME/.claude"
+mkdir -p "$CODEX_HOME/skills/poteto-mode"
+echo external > "$CODEX_HOME/skills/poteto-mode/SKILL.md"
+scripts/setup.sh
+test ! -s "$SETUP_TEST_CALLS"
+test ! -e "$HOME/.agents"
+grep -qx external "$CODEX_HOME/skills/poteto-mode/SKILL.md"
+echo 'ok   setup: existing standalone skill skips installation'
+
+export HOME="$tmp/claude home"
+export CODEX_HOME="$HOME/.codex"
+export CLAUDE_CONFIG_DIR="$HOME/custom claude"
+mkdir -p "$CLAUDE_CONFIG_DIR/plugins"
+registry="$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json"
+printf '%s\n' '{"version":2,"plugins":{"pstack@custom":[{"scope":"user"}]}}' > "$registry"
+cp "$registry" "$tmp/registry"
+scripts/setup.sh
+test ! -s "$SETUP_TEST_CALLS"
+test ! -e "$HOME/.agents"
+cmp "$tmp/registry" "$registry"
+echo 'ok   setup: existing Claude Code plugin registration is preserved'
+
+export HOME="$tmp/incomplete home"
+export CODEX_HOME="$HOME/.codex"
+export CLAUDE_CONFIG_DIR="$HOME/.claude"
+mkdir -p "$HOME/.agents/plugins/pstack"
+echo keep > "$HOME/.agents/plugins/pstack/local-file"
+if scripts/setup.sh; then
+  echo 'FAIL setup: incomplete pstack unexpectedly accepted' >&2
+  exit 1
+fi
+test ! -s "$SETUP_TEST_CALLS"
+grep -qx keep "$HOME/.agents/plugins/pstack/local-file"
+echo 'ok   setup: incomplete pstack is preserved'

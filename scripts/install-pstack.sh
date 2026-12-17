@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install or update pstack for this machine's user, shared by Claude Code and Codex.
-# Usage: scripts/install-pstack.sh [git-ref]   (default: main)
+# Usage: scripts/install-pstack.sh [--if-missing] [git-ref]   (default: main)
 #
 #   ~/.agents/plugins/pstack/                    unmodified cursor/plugins harness/pstack/claude-code
 #   ~/.agents/plugins/.claude-plugin/marketplace.json   local marketplace "agents-local"
@@ -9,15 +9,52 @@
 #   Claude Code: plugin pstack@agents-local, user scope
 set -euo pipefail
 
+if_missing=false
+if [[ ${1:-} == --if-missing ]]; then
+  if_missing=true
+  shift
+fi
+
 ref=${1:-main}
 root="$HOME/.agents/plugins"
 dest="$root/pstack"
 skills="$HOME/.agents/skills"
+
+if "$if_missing"; then
+  claude_config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+  for skill in "$dest/skills" "$skills" "${CODEX_HOME:-$HOME/.codex}/skills" "$claude_config/skills"; do
+    entry="$skill/poteto-mode/SKILL.md"
+    if [[ -f $entry && -r $entry && -s $entry ]]; then
+      echo "pstack already available at $entry"
+      exit 0
+    fi
+  done
+  registry="$claude_config/plugins/installed_plugins.json"
+  if [[ -r $registry ]] && grep -Eq '"pstack@[^"[:space:]]+"[[:space:]]*:' "$registry"; then
+    echo "pstack already registered in $registry"
+    exit 0
+  fi
+  for path in "$dest" "$skills/poteto-mode"; do
+    if [[ -e $path || -L $path ]]; then
+      echo "Existing pstack path needs attention: $path. Inspect it before running scripts/install-pstack.sh to repair the installation." >&2
+      exit 1
+    fi
+  done
+fi
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-git clone -q --depth 1 --branch "$ref" --filter=blob:none --sparse https://github.com/cursor/plugins "$tmp/plugins"
-git -C "$tmp/plugins" sparse-checkout set harness/pstack/claude-code
+upstream=https://github.com/cursor/plugins
+if [[ $ref =~ ^[0-9a-fA-F]{40}$ ]]; then
+  git init -q "$tmp/plugins"
+  git -C "$tmp/plugins" fetch -q --depth 1 "$upstream" "$ref"
+  git -C "$tmp/plugins" sparse-checkout set harness/pstack/claude-code
+  git -C "$tmp/plugins" checkout -q --detach FETCH_HEAD
+else
+  git clone -q --depth 1 --branch "$ref" --filter=blob:none --sparse "$upstream" "$tmp/plugins"
+  git -C "$tmp/plugins" sparse-checkout set harness/pstack/claude-code
+fi
 src="$tmp/plugins/harness/pstack/claude-code"
 [ -f "$src/.claude-plugin/plugin.json" ] || { echo "no Claude Code tree at $ref" >&2; exit 1; }
 
@@ -29,8 +66,13 @@ for d in "$src"/skills/*/; do
 done
 
 mkdir -p "$root/.claude-plugin" "$skills"
-rm -rf "$dest"
-cp -a "$src" "$dest"
+if "$if_missing"; then
+  # Claim the destination without replacing an installation created during the fetch.
+  mkdir "$dest"
+else
+  rm -rf "$dest"
+fi
+cp -a "$src/." "$dest"
 cat > "$root/.claude-plugin/marketplace.json" <<'EOF'
 {
   "name": "agents-local",

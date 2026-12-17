@@ -3,9 +3,9 @@ title: 다른 저장소에서 Coordinator 스킬 사용하기
 summary: Coordinator 직접 호출, 대상 저장소 준비, 선택 pstack 설치
 issue: "INTERNAL"
 kind: guide
-paths: [skills/orca-agent-harness/**, .github/ISSUE-WRITING.md, scripts/install-pstack.sh, scripts/check-docs.sh]
-updated: 2026-12-16
-sources: ["#55", "#49", "#48", "#42", "#40", "#31", "#27", "#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
+paths: [skills/orca-agent-harness/**, .github/ISSUE-WRITING.md, scripts/setup.sh, scripts/install-pstack.sh, scripts/check-docs.sh]
+updated: 2026-12-17
+sources: ["#57", "#55", "#49", "#48", "#42", "#40", "#31", "#27", "#8", "#12", "#20", INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 8-copy-issue-writing-rules]
 related: [55-install-skill-with-skills-cli, 31-external-issue-scheduling, INTERNAL-orca-dev-environment, 8-copy-issue-writing-rules, 12-coordinator-opens-pr-from-ready-issues]
 tags: [pstack, agents-md]
 ---
@@ -25,11 +25,11 @@ tags: [pstack, agents-md]
 
 ## 머신에 pstack 설치 (선택)
 
-Agent는 자동 설치나 갱신을 하지 않는다. 설치하려면 이 repo를 clone한 폴더에서 실행한다.
+이 repo를 clone한 폴더에서 `scripts/setup.sh`를 실행하면 pstack이 없을 때 고정 커밋에서 설치한다. 기존 설치를 갱신하려면 다음 명령을 직접 실행한다.
 
 ```sh
 scripts/install-pstack.sh          # main
-scripts/install-pstack.sh <ref>    # 특정 commit이나 branch
+scripts/install-pstack.sh <ref>    # 특정 커밋 SHA, 브랜치 또는 태그
 ```
 
 | 결과 | 위치 |
@@ -39,7 +39,7 @@ scripts/install-pstack.sh <ref>    # 특정 commit이나 branch
 | Codex 전역 스킬 | `~/.agents/skills/<name>` → `../plugins/pstack/skills/<name>` |
 | Claude Code 플러그인 | `pstack@agents-local` (user scope, marketplace `~/.agents/plugins`) |
 
-다시 실행하면 갱신된다. 실행 중인 Claude Code와 Codex 세션은 다시 시작해야 새 스킬을 읽는다. 역할별 모델을 바꾸려면 Claude Code에서 `/pstack:setup-pstack`을 실행한다.
+실행 중인 Claude Code와 Codex 세션은 다시 시작해야 새 스킬을 읽는다. 역할별 모델을 바꾸려면 Claude Code에서 `/pstack:setup-pstack`을 실행한다.
 
 ## 하네스 개발 저장소의 도구
 

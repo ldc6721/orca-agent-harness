@@ -29,4 +29,5 @@
 | [48-coordinator-skill](48-coordinator-skill.md) | 설치된 스킬로 Coordinator 절차를 호출한다 | 2026-12-16 | |
 | [49-coordinator-work-branch](49-coordinator-work-branch.md) | Coordinator가 수정 전에 작업 브랜치를 확인한다 | 2026-12-16 | |
 | [55-install-skill-with-skills-cli](55-install-skill-with-skills-cli.md) | 하네스 스킬을 skills CLI로 설치하고 갱신한다 | 2026-12-16 | |
+| [57-install-pstack-on-first-setup](57-install-pstack-on-first-setup.md) | 초기 설정에서 pstack이 비어 있는 환경만 준비한다 | 2026-12-17 | |
 <!-- docs-index:end -->
