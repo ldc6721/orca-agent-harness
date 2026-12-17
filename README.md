@@ -86,11 +86,11 @@ Coordinator는 작업 브랜치에서 호출합니다. Coordinator는 처음 파
 
 - 작업 브랜치이면 질문 없이 진행합니다.
 - 기본 브랜치이면 저장소 경로와 현재 브랜치를 알리고 기다립니다. 새 작업 브랜치를 만들지, 기존 작업 브랜치로 옮길지 사용자가 정하면 그 브랜치로 전환한 뒤 작업을 시작합니다. 기본 브랜치는 `origin`이 알려 주는 이름입니다. 그 이름을 확인할 수 없으면 `main`과 `master`를 기본 브랜치로 봅니다.
-- detached HEAD이면 현재 상태를 알리고, 작업 브랜치를 확인할 때까지 파일을 고치지 않습니다.
+- detached HEAD이거나 브랜치 확인 명령이 실패하면 현재 상태를 알리고, 작업 브랜치를 확인할 때까지 파일을 고치지 않습니다.
 
 Coordinator는 미커밋 변경을 그대로 둡니다. 브랜치 전환이 그 변경을 덮어쓸 수 있어 실패하면 오류를 알리고 멈춥니다.
 
-설치된 `SKILL.md`나 `references/coordinator.md`를 읽을 수 없거나 파일이 비어 있으면, Coordinator는 이유를 알리고 구현과 PR 작업을 시작하기 전에 멈춥니다. 직접 호출한 세션과 dispatch가 시작한 세션 모두 같습니다.
+dispatch가 시작한 Coordinator는 설치된 `SKILL.md`나 `references/coordinator.md`를 읽을 수 없거나 파일이 비어 있으면 이유를 알리고 구현과 PR 작업을 시작하기 전에 멈춥니다. 직접 호출하면 `SKILL.md`의 1단계가 `references/coordinator.md`에 대해 같은 지시를 합니다.
 
 이 저장소에서 Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. dispatch는 설치된 스킬 이름과 Issue 번호를 새 세션에 전달합니다. [설치 경로와 대상 저장소 준비 방법](docs/wiki/INTERNAL-agents-md-porting.md)을 참고하세요.
 
@@ -127,7 +127,7 @@ scripts/install-pstack.sh                  # main
 scripts/install-pstack.sh <branch-or-tag>
 ```
 
-두 명령은 사용자 홈에 다음을 설치합니다. Claude Code와 Codex가 같은 사본을 씁니다.
+설치를 진행하면 두 명령은 사용자 홈에 다음을 씁니다. `~/.agents/skills/<name>`에 링크가 이미 있으면 그대로 둡니다. Claude Code와 Codex가 같은 사본을 씁니다.
 
 | 위치 | 내용 |
 |---|---|
