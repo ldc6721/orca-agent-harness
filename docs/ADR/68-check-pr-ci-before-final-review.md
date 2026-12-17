@@ -27,9 +27,12 @@ gh 2.107.0에서 이 저장소의 PR로 확인한 동작은 아래와 같다.
 - `gh pr checks <PR>`이 `no checks reported`를 출력하면 10초마다 다시 실행한다. PR을 만들거나 push한 때부터 2분 안에 검사가 나오지 않으면 검사가 없는 것으로 본다. 이때 `최종 리뷰`의 맨 끝 `<details>`에 `Skipped: CI. <reason>.`을 기록한다. 인증 오류나 네트워크 오류는 검사가 없다는 근거로 쓰지 않는다. 2분이 지나도 계속되면 `멈춤` 보고를 남긴다.
 - 결과를 읽기 전에 PR의 `headRefOid`가 로컬 `HEAD`와 같은지 확인한다. push 직후 PR이 아직 이전 commit을 가리키면 이전 commit의 검사 결과를 읽기 때문이다.
 - `gh pr checks <PR> --watch`로 모든 검사가 끝날 때까지 기다린다. Agent의 명령 시간 제한으로 끊기면 다시 실행한다. `--watch`가 없는 gh에서는 30초마다 다시 확인한다.
+- workflow가 여럿이면 일부 검사만 등록된 채 `--watch`가 끝날 수 있다. 그래서 기다림이 끝나면 `gh pr checks <PR>`을 한 번 더 실행하고, 새로 등록된 검사가 `pending`이면 다시 기다린다.
 - `bucket`이 `pass` 또는 `skipping`이면 통과다. `fail` 또는 `cancel`이면 실패다. GitHub Actions 검사의 실패 로그는 `link`의 run id로 `gh run view <run-id> --log-failed`를 실행해 읽는다.
 - 이번 변경이 원인인 실패는 고쳐서 commit하고, 전체 검증을 통과시킨 뒤 push하고, 처음부터 다시 확인한다. 한 번 push한 브랜치를 rebase하지 않는 규칙(ADR 12)과 독립 리뷰를 PR마다 한 번만 하는 규칙([45-independent-review-before-push](45-independent-review-before-push.md))은 그대로 둔다.
 - 이번 변경과 관계없는 실패, 원인을 판단할 수 없는 실패, 고칠 수 없는 실패는 `멈춤` 보고로 넘긴다. `이유`에 검사 이름, run 링크, 실패 로그 요약을 쓴다. `최종 리뷰`는 남기지 않는다.
+- 이때 이전 push에서 남긴 `최종 리뷰` 댓글이 있으면 맨 위에 이 commit의 검사가 실패해 멈췄다는 줄과 `멈춤` 댓글 링크를 넣는다. 옛 댓글의 검사 통과 기록을 보고 사람이 merge하지 않게 하기 위해서다.
+- 이번 변경과 관계없는 일시 실패로 보이면 `멈춤` 전에 검사를 한 번 다시 실행할 수 있다. pstack Babysit playbook의 "Flake earns one fresh build"와 같다. 다시 실행해도 실패하면 `멈춤` 보고를 남긴다.
 - 검사를 다시 실행해서 통과해도 처음 실패를 해결한 것으로 보고하지 않는다. 다시 실행했으면 그 사실과 이유, 처음 실패 내용을 `최종 리뷰`의 `<details>`와 `남은 위험`에 쓴다.
 - `최종 리뷰`의 맨 끝 `<details>`에 확인한 commit과 검사마다 이름과 결과를 적는다. 검사가 없었으면 `Skipped: CI` 사유를 적는다.
 - pstack playbook의 CI 단계(예: Babysit playbook의 CI 처리)도 이 절차를 따른다.
