@@ -3,7 +3,7 @@ title: Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다
 issue: "27"
 date: 2026-12-15
 supersedes: []
-superseded_by: null
+superseded_by: 55-install-skill-with-skills-cli
 related: [INTERNAL-agents-md-porting]
 ---
 

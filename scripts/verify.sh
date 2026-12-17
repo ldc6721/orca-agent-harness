@@ -7,7 +7,7 @@ cd "$(git rev-parse --show-toplevel)"
 fail=0
 check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 
-check scripts/install-skill-test.sh
+check scripts/skill-test.sh
 
 check scripts/harness-check.sh
 check scripts/pstack-test.sh

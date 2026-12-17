@@ -19,7 +19,7 @@
 | [22-report-at-four-points](22-report-at-four-points.md) | 보고를 계획, 구현, 테스트, 최종 리뷰 네 번으로 나누고 큰 틀만 쓴다 | 2026-12-15 | |
 | [24-split-reports-into-fixed-elements](24-split-reports-into-fixed-elements.md) | 보고를 정해진 요소로 나누고 빈 요소는 뺀다 | 2026-12-15 | |
 | [26-set-issue-metadata-at-creation](26-set-issue-metadata-at-creation.md) | Issue를 만들 때 담당자, type, label, milestone, 관계를 정한다 | 2026-12-15 | |
-| [27-user-skill](27-user-skill.md) | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 | 2026-12-15 | |
+| [27-user-skill](27-user-skill.md) | Codex와 Claude Code가 사용자 홈의 하네스 스킬을 공유한다 | 2026-12-15 | 55-install-skill-with-skills-cli |
 | [30-dispatch-requesting-agent](30-dispatch-requesting-agent.md) | dispatch를 실행한 Agent와 같은 종류의 Coordinator를 시작한다 | 2026-12-15 | |
 | [31-external-issue-scheduling](31-external-issue-scheduling.md) | 작업 일정과 GitHub Project 관리를 외부에 맡긴다 | 2026-12-15 | |
 | [33-dispatch-session-settings](33-dispatch-session-settings.md) | 같은 Agent로 dispatch할 때 현재 세션의 모델과 effort를 상속한다 | 2026-12-15 | |
@@ -28,4 +28,5 @@
 | [46-generate-docs-index](46-generate-docs-index.md) | 문서 목차를 frontmatter에서 생성한다 | 2026-12-16 | |
 | [48-coordinator-skill](48-coordinator-skill.md) | 설치된 스킬로 Coordinator 절차를 호출한다 | 2026-12-16 | |
 | [49-coordinator-work-branch](49-coordinator-work-branch.md) | Coordinator가 수정 전에 작업 브랜치를 확인한다 | 2026-12-16 | |
+| [55-install-skill-with-skills-cli](55-install-skill-with-skills-cli.md) | 하네스 스킬을 skills CLI로 설치하고 갱신한다 | 2026-12-16 | |
 <!-- docs-index:end -->

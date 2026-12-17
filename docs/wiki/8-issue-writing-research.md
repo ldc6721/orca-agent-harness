@@ -3,7 +3,7 @@ title: Issue 작성 규칙을 정한 조사
 summary: Issue 작성 규칙을 정한 조사, 섹션 비교, 출처 URL, GitHub Project 명령 확인
 issue: "8"
 kind: rule
-paths: [templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, .github/ISSUE_TEMPLATE/task.md]
+paths: [skills/orca-agent-harness/templates/ISSUE-WRITING.md, .github/ISSUE-WRITING.md, .github/ISSUE_TEMPLATE/task.md]
 updated: 2026-12-11
 sources: ["#8",
   "https://github.com/facebook/react/tree/main/.github/ISSUE_TEMPLATE",
