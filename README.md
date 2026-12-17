@@ -16,7 +16,7 @@
 ## 무엇을 하나
 
 - **Coordinator 스킬**은 현재 작업 위치에서 GitHub Issue를 읽고 구현, 검증, 댓글 보고와 PR 생성을 맡습니다.
-- **[pstack](https://github.com/cursor/plugins/tree/main/pstack) 선택 설치**: `scripts/install-pstack.sh` 한 번으로 Claude Code와 Codex가 같은 pstack 사본을 씁니다. repo에는 pstack을 넣지 않습니다.
+- **pstack 선택 설치**: `scripts/setup.sh`는 pstack이 없을 때만 설치합니다. Claude Code와 Codex가 같은 사본을 씁니다.
 - **문서 규칙과 검사**: `docs/index.md`, `docs/ADR/`, `docs/wiki/` 구조와 frontmatter 스키마. `scripts/check-docs.sh`가 규칙을 검사합니다.
 - **Orca dispatch**: `scripts/dispatch-issue.sh <N>`이 열린 Issue #N을 맡을 Coordinator 세션과 Orca worktree를 만듭니다.
 
@@ -48,7 +48,7 @@ flowchart LR
 | Orca | Issue마다 worktree와 세션 만들기 (선택) | 1.4.299 |
 | [Node.js](https://nodejs.org/) (`npx`) | 스킬 설치와 갱신 | 24.14.1 (`skills` 1.11.0) |
 | git, bash | 스크립트 | |
-| jq | dispatch의 세션 값 상속, dispatch 테스트 | |
+| jq | 기존 Claude Code marketplace에 pstack 추가, dispatch의 세션 값 상속, 검증 | |
 
 ## 빠른 시작
 
@@ -83,15 +83,37 @@ npx skills update orca-agent-harness -g
 
 이 저장소에서 Orca로 세션을 시작하려면 `scripts/dispatch-issue.sh 42`에 번호를 전달합니다. dispatch는 설치된 스킬 이름과 Issue 번호를 새 세션에 전달합니다. [설치 경로와 대상 저장소 준비 방법](docs/wiki/INTERNAL-agents-md-porting.md)을 참고하세요.
 
-### pstack 설치 (선택)
+### Orca CLI와 `orca-cli` 스킬 수동 설치 (선택)
 
-Codex와 Claude Code는 세션의 스킬 목록과 기본 설치 경로에서 pstack 지침을 자동으로 찾습니다. 미설치 시 기본 기능으로 같은 절차를 수행합니다. 설치 흔적이 있는데 지침을 읽을 수 없으면 원인을 알리고 기본 기능으로 계속합니다.
+Orca로 Issue를 dispatch하려면 [Orca 설치 안내](https://orca.dev/docs/install)를 따르고, Settings → General → Orca CLI에서 CLI를 등록합니다. Linux에서는 Orca 터미널을 열어 `orca` 명령을 사용합니다. [Orca CLI 안내](https://orca.dev/docs/cli/overview)를 참고하세요.
+
+`orca-cli` 스킬은 다음 명령으로 직접 설치합니다. [Orca 스킬 설치 안내](https://orca.dev/docs/cli/skills)에서 설치 대상을 확인할 수 있습니다.
+
+```sh
+npx skills add https://github.com/stablyai/orca --skill orca-cli --global
+```
+
+### pstack 초기 설정 (선택)
+
+이 저장소를 clone한 뒤 초기 설정 명령을 실행합니다.
 
 ```sh
 git clone https://github.com/ldc6721/orca-agent-harness.git
 cd orca-agent-harness
+scripts/setup.sh
+```
+
+`scripts/setup.sh`는 기존 pstack을 발견하면 그대로 사용합니다. pstack이 없으면 검증한 업스트림 커밋에서 설치합니다. 이 명령은 Orca 없이 실행할 수 있습니다.
+
+기존 `agents-local` marketplace에 pstack을 추가하려면 `jq`가 필요합니다. 최초 설치 중 Claude Code 플러그인 등록에 실패하면 `scripts/setup.sh`를 다시 실행합니다. 기존 pstack 사본을 사용해 등록을 재시도합니다.
+
+최신 pstack을 받으려면 갱신 명령을 직접 실행합니다.
+
+```sh
 scripts/install-pstack.sh
 ```
+
+새 Agent 세션에서 Coordinator를 호출하면 기존 pstack 지침을 찾습니다. pstack 지침을 읽을 수 없으면 Agent 기본 기능을 사용합니다. `npx skills update orca-agent-harness -g`는 Coordinator 스킬을 갱신합니다.
 
 ## 보고
 
@@ -223,6 +245,7 @@ gitGraph
 ├── .harness/config              dispatch 설정
 ├── scripts/
 │   ├── install-pstack.sh        pstack 전역 설치
+│   ├── setup.sh                 pstack 최초 설치
 │   ├── dispatch-issue.sh        Issue → Orca worktree + 세션
 │   ├── verify.sh                검증 명령 (harness-check 포함)
 │   ├── harness-check.sh         하네스 일관성 검사

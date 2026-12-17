@@ -34,4 +34,5 @@
 | [ADR/48-coordinator-skill.md](ADR/48-coordinator-skill.md) | ADR | 설치된 스킬로 Coordinator 절차를 호출한다 |
 | [ADR/49-coordinator-work-branch.md](ADR/49-coordinator-work-branch.md) | ADR | Coordinator가 수정 전에 작업 브랜치를 확인한다 |
 | [ADR/55-install-skill-with-skills-cli.md](ADR/55-install-skill-with-skills-cli.md) | ADR | 하네스 스킬을 skills CLI로 설치하고 갱신한다 |
+| [ADR/57-install-pstack-on-first-setup.md](ADR/57-install-pstack-on-first-setup.md) | ADR | 초기 설정에서 pstack이 비어 있는 환경만 준비한다 |
 <!-- docs-index:end -->

@@ -7,7 +7,7 @@ fail=0
 check() { if "$@"; then echo "ok   $*"; else echo "FAIL $*"; fail=1; fi; }
 
 harness_scripts=(dispatch-issue check-issues check-docs harness-check harness-config verify pstack-test)
-for opt in install-pstack skill-test check-issues-test dispatch-issue-test docs-index docs-index-test; do
+for opt in install-pstack setup setup-test skill-test check-issues-test dispatch-issue-test docs-index docs-index-test; do
   [ ! -f "scripts/$opt.sh" ] || harness_scripts+=("$opt")
 done
 harness_files=()
