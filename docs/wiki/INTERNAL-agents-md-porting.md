@@ -29,7 +29,7 @@ tags: [pstack, agents-md]
 
 ```sh
 scripts/install-pstack.sh          # main
-scripts/install-pstack.sh <ref>    # 특정 커밋 SHA, 브랜치 또는 태그
+scripts/install-pstack.sh <ref>    # 특정 브랜치 또는 태그
 ```
 
 | 결과 | 위치 |

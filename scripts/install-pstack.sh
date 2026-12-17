@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Install or update pstack for this machine's user, shared by Claude Code and Codex.
-# Usage: scripts/install-pstack.sh [--if-missing] [git-ref]   (default: main)
+# Usage: scripts/install-pstack.sh [branch-or-tag]   (default: main)
+#        scripts/install-pstack.sh --if-missing <full-commit-sha>
 #
 #   ~/.agents/plugins/pstack/                    unmodified cursor/plugins harness/pstack/claude-code
 #   ~/.agents/plugins/.claude-plugin/marketplace.json   local marketplace "agents-local"
@@ -21,6 +22,10 @@ dest="$root/pstack"
 skills="$HOME/.agents/skills"
 
 if "$if_missing"; then
+  if [[ ! $ref =~ ^[0-9a-fA-F]{40}$ ]]; then
+    echo 'Initial installation requires a full commit SHA.' >&2
+    exit 2
+  fi
   claude_config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
   managed_skill="$dest/skills/poteto-mode"
   adapter="$dest/docs/harness/claude-code.md"
@@ -52,7 +57,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 upstream=https://github.com/cursor/plugins
-if [[ $ref =~ ^[0-9a-fA-F]{40}$ ]]; then
+if "$if_missing"; then
   git init -q "$tmp/plugins"
   git -C "$tmp/plugins" fetch -q --depth 1 "$upstream" "$ref"
   git -C "$tmp/plugins" sparse-checkout set harness/pstack/claude-code
