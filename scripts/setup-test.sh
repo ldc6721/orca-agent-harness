@@ -16,14 +16,17 @@ export SETUP_TEST_CALLS="$tmp/calls"
 mkdir -p "$HOME" "$tmp/bin"
 
 git init -q "$SETUP_TEST_REPO"
+git -C "$SETUP_TEST_REPO" config uploadpack.allowFilter true
 src="$SETUP_TEST_REPO/harness/pstack/claude-code"
-mkdir -p "$src/skills/"{poteto-mode,tdd} "$src/.claude-plugin" "$src/docs/harness"
+mkdir -p "$src/skills/"{poteto-mode,tdd,retired} "$src/.claude-plugin" "$src/docs/harness"
 echo fixture > "$src/skills/poteto-mode/SKILL.md"
 echo bundled-tdd > "$src/skills/tdd/SKILL.md"
+echo retired > "$src/skills/retired/SKILL.md"
 echo fixture > "$src/docs/harness/claude-code.md"
 echo '{"version": "fixture"}' > "$src/.claude-plugin/plugin.json"
 git -C "$SETUP_TEST_REPO" add .
 git -C "$SETUP_TEST_REPO" -c user.name=fixture -c user.email=fixture@example.invalid -c commit.gpgSign=false commit -qm fixture
+git -C "$SETUP_TEST_REPO" branch -M main
 SETUP_TEST_REVISION=$(git -C "$SETUP_TEST_REPO" rev-parse HEAD)
 export SETUP_TEST_REVISION
 
@@ -54,7 +57,7 @@ case "$*" in
   'plugin marketplace add '*)
     mkdir -p "$CLAUDE_CONFIG_DIR"
     touch "$CLAUDE_CONFIG_DIR/test-marketplace" ;;
-  'plugin marketplace update agents-local') exit 0 ;;
+  'plugin marketplace update agents-local'|'plugin update pstack@agents-local --scope user') exit 0 ;;
   'plugin install pstack@agents-local --scope user')
     if [[ -e $CLAUDE_CONFIG_DIR/fail-install ]]; then
       rm "$CLAUDE_CONFIG_DIR/fail-install"
@@ -105,6 +108,38 @@ scripts/setup.sh
 test "$(cat "$SETUP_TEST_CALLS")" = 'claude plugin list'
 diff -r "$tmp/installed" "$HOME/.agents"
 echo 'ok   setup: rerun preserves the installed copy and skips downloads'
+: > "$SETUP_TEST_CALLS"
+
+test -L "$HOME/.agents/skills/retired"
+dangling_link="$HOME/.agents/skills/unavailable"
+dangling_target=../plugins/pstack/skills/../../../external-skills/unavailable
+ln -s "$dangling_target" "$dangling_link"
+rm "$src/skills/retired/SKILL.md"
+mkdir -p "$src/skills/replacement"
+echo replacement > "$src/skills/replacement/SKILL.md"
+echo updated-poteto-mode > "$src/skills/poteto-mode/SKILL.md"
+echo updated-bundled-tdd > "$src/skills/tdd/SKILL.md"
+echo '{"version": "fixture-update"}' > "$src/.claude-plugin/plugin.json"
+git -C "$SETUP_TEST_REPO" add -A
+git -C "$SETUP_TEST_REPO" -c user.name=fixture -c user.email=fixture@example.invalid -c commit.gpgSign=false commit -qm update
+updated_revision=$(git -C "$SETUP_TEST_REPO" rev-parse HEAD)
+
+scripts/install-pstack.sh
+test -L "$tdd_link"
+test "$(readlink "$tdd_link")" = ../external-skills/tdd
+cmp "$tmp/original-tdd.md" "$external_tdd/SKILL.md"
+cmp "$tmp/original-tdd.md" "$tdd_link/SKILL.md"
+test -L "$dangling_link"
+test "$(readlink "$dangling_link")" = "$dangling_target"
+test ! -L "$HOME/.agents/skills/retired"
+test "$HOME/.agents/skills/replacement" -ef "$dest/skills/replacement"
+test "$HOME/.agents/skills/poteto-mode" -ef "$dest/skills/poteto-mode"
+grep -qx updated-poteto-mode "$HOME/.agents/skills/poteto-mode/SKILL.md"
+grep -qx updated-bundled-tdd "$dest/skills/tdd/SKILL.md"
+grep -Fx "commit: $updated_revision" "$HOME/.agents/plugins/UPSTREAM"
+grep -qx 'version: fixture-update' "$HOME/.agents/plugins/UPSTREAM"
+grep -qx 'claude plugin update pstack@agents-local --scope user' "$SETUP_TEST_CALLS"
+echo 'ok   setup: manual update preserves external links and updates managed skills after first install'
 : > "$SETUP_TEST_CALLS"
 
 export HOME="$tmp/external home"
