@@ -38,4 +38,5 @@
 | [ADR/63-delegate-pstack-implementation.md](ADR/63-delegate-pstack-implementation.md) | ADR | pstack playbook이 요구하는 구현 위임을 절차가 명시적으로 요청한다 |
 | [ADR/67-run-verify-in-github-actions.md](ADR/67-run-verify-in-github-actions.md) | ADR | GitHub Actions에서 scripts/verify.sh를 실행하고 CI에서는 ShellCheck를 필수로 한다 |
 | [ADR/68-check-pr-ci-before-final-review.md](ADR/68-check-pr-ci-before-final-review.md) | ADR | Coordinator가 PR 검사 결과를 확인한 뒤 최종 리뷰를 남긴다 |
+| [ADR/71-run-fast-checks-per-unit.md](ADR/71-run-fast-checks-per-unit.md) | ADR | Coordinator가 구현 단위마다 빠른 검사를 실행하고 git hook을 건너뛰지 않는다 |
 <!-- docs-index:end -->
