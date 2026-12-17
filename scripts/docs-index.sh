@@ -88,6 +88,8 @@ documents() {
 : >"$tmp/wiki-rows"
 : >"$tmp/wiki-index-rows"
 
+# need() assigns these with printf -v.
+kind='' summary='' paths='' title='' date='' by=''
 files=()
 documents wiki
 for f in "${files[@]}"; do

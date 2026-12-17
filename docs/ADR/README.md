@@ -31,4 +31,5 @@
 | [55-install-skill-with-skills-cli](55-install-skill-with-skills-cli.md) | 하네스 스킬을 skills CLI로 설치하고 갱신한다 | 2026-12-16 | |
 | [57-install-pstack-on-first-setup](57-install-pstack-on-first-setup.md) | 초기 설정에서 pstack이 비어 있는 환경만 준비한다 | 2026-12-17 | |
 | [63-delegate-pstack-implementation](63-delegate-pstack-implementation.md) | pstack playbook이 요구하는 구현 위임을 절차가 명시적으로 요청한다 | 2026-12-17 | |
+| [67-run-verify-in-github-actions](67-run-verify-in-github-actions.md) | GitHub Actions에서 scripts/verify.sh를 실행하고 CI에서는 ShellCheck를 필수로 한다 | 2026-12-17 | |
 <!-- docs-index:end -->

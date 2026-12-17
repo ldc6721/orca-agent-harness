@@ -49,7 +49,7 @@ check_dir ADR title issue date supersedes superseded_by
 
 # kind is a closed set.
 for f in "$docs"/wiki/*.md; do
-  [ -e "$f" ] && [ "$(basename "$f")" != README.md ] || continue
+  [[ -e $f && $(basename "$f") != README.md ]] || continue
   case "$(field "$f" kind)" in
     architecture|rule|pattern|guide) ;;
     *) err "$f" "kind must be architecture | rule | pattern | guide" ;;
