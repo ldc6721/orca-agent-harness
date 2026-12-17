@@ -23,6 +23,7 @@ Coordinator 세션 기록을 보면 #8~#20의 Claude Coordinator는 구현을 su
 - 구현 subagent는 지금 worktree에서 일한다. 다른 Agent 세션과 새 worktree를 금지하는 규칙, 파일을 바꾸는 subagent는 한 번에 하나라는 규칙을 그대로 둔다.
 - 독립 리뷰는 구현 subagent와 다른 새 subagent가 한다. 구현 subagent는 구현 의도를 알기 때문이다.
 - subagent를 실행할 수 없거나 결과를 받지 못했을 때만 Coordinator가 직접 구현한다. `최종 리뷰`의 `<details>`와 `남은 위험`에 그 사실을 남긴다.
+- playbook이 `arena`처럼 파일을 바꾸는 subagent 여러 개나 새 worktree를 요구하면 절차의 규칙이 우선한다. subagent 하나에 위임하고 건너뛴 단계를 기록한다. 결과가 틀렸거나 덜 끝났으면 Coordinator가 직접 고치지 않고 새 subagent에 맡긴다.
 - subagent의 종류와 모델은 pstack의 Subagents 절과 Claude Code 어댑터를 따른다. playbook 내용은 절차에 복사하지 않고 경로로 가리킨다. 두 곳에 쓰면 pstack이 바뀔 때 어긋난다.
 
 ## Consequences

@@ -86,8 +86,10 @@ pstack playbook의 단계가 구현, 조사와 수정, 기계적 수정을 subag
 
 - subagent의 종류와 모델은 `<pstack>/skills/poteto-mode/SKILL.md`의 Subagents 절과 `<pstack>/docs/harness/claude-code.md`를 따른다.
 - subagent는 지금 worktree에서 작업한다. 새 worktree나 다른 Agent 세션을 만들지 않는다. 위 규칙대로 파일을 바꾸는 subagent는 한 번에 하나만 돌린다.
+- playbook이 파일을 바꾸는 subagent 여러 개를 함께 돌리거나 새 worktree를 만들라고 하면 이 절차의 규칙을 따른다. 예는 `arena` 스킬이다. subagent 하나에 위임하고, `최종 리뷰`의 맨 끝 `<details>`에 `Skipped: <step>. <reason>.`을 기록한다.
 - subagent가 끝나면 Coordinator가 `git status`와 `git diff`로 변경을 직접 확인한다. commit, 전체 검증, Issue 보고는 Coordinator가 한다. 그래서 위임 요청에 commit, push, Issue 댓글을 하지 말라고 쓴다.
 - 독립 리뷰는 구현 subagent와 다른 새 subagent로 아래 독립 리뷰 절대로 실행한다. 구현 subagent를 리뷰어로 다시 쓰지 않는다.
+- `git diff`로 확인한 결과가 틀렸거나 덜 끝났으면 수정을 새 subagent에 맡긴다. 위임 요청에 원래 요청, 그 뒤에 더한 지시, 이전 결과를 넣는다. pstack Subagents 절의 "Fresh subagents by default" 규칙을 따른다.
 - subagent를 실행할 수 없거나 결과를 받지 못했을 때만 Coordinator가 직접 구현한다. 이때 `최종 리뷰`의 맨 끝 `<details>`에 `Skipped: 구현 위임. <reason>.`을 기록하고, `남은 위험`에도 쓴다.
 
 ## 규칙
