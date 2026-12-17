@@ -20,6 +20,63 @@ ref=${1:-main}
 root="$HOME/.agents/plugins"
 dest="$root/pstack"
 skills="$HOME/.agents/skills"
+marketplace="$root/.claude-plugin/marketplace.json"
+plugin='{"name":"pstack","source":"./pstack","description":"cursor/plugins harness/pstack/claude-code (MIT, Lauren Tan)"}'
+default_marketplace='{"name":"agents-local","owner":{"name":"local"},"plugins":['"$plugin"']}'
+
+ensure_marketplace() {
+  if [[ ! -e $marketplace && ! -L $marketplace ]]; then
+    mkdir -p "${marketplace%/*}"
+    printf '%s\n' "$default_marketplace" > "$marketplace"
+    return
+  fi
+  if [[ -f $marketplace && -r $marketplace && $(< "$marketplace") == "$default_marketplace" ]]; then
+    return
+  fi
+
+  if ! command -v jq >/dev/null; then
+    echo "jq is required to preserve the existing marketplace at $marketplace." >&2
+    return 1
+  fi
+  if jq -e '.name == "agents-local" and (.plugins | type == "array" and any(.[]; .name == "pstack"))' "$marketplace" >/dev/null; then
+    return
+  fi
+
+  local updated
+  updated=$(mktemp "$marketplace.XXXXXX")
+  if cp -p "$marketplace" "$updated" && jq -e --argjson plugin "$plugin" '
+    if .name == "agents-local" and (.plugins | type == "array") then .plugins += [$plugin]
+    else error("expected an agents-local marketplace with a plugins array") end
+  ' "$marketplace" > "$updated" && mv -f "$updated" "$marketplace"; then
+    return
+  fi
+  rm -f "$updated"
+  echo "Could not add pstack to $marketplace." >&2
+  return 1
+}
+
+register_claude_plugin() {
+  local installed marketplaces
+  installed=$(claude plugin list)
+  if "$if_missing" && [[ $installed == *pstack@agents-local* ]]; then
+    return
+  fi
+
+  ensure_marketplace
+  if [[ $installed == *pstack@agents-local* ]]; then
+    claude plugin marketplace update agents-local >/dev/null
+    claude plugin update pstack@agents-local --scope user >/dev/null
+    return
+  fi
+
+  marketplaces=$(claude plugin marketplace list)
+  if [[ $marketplaces == *agents-local* ]]; then
+    claude plugin marketplace update agents-local >/dev/null
+  else
+    claude plugin marketplace add "$root" --scope user >/dev/null
+  fi
+  claude plugin install pstack@agents-local --scope user >/dev/null
+}
 
 if "$if_missing"; then
   if [[ ! $ref =~ ^[0-9a-fA-F]{40}$ ]]; then
@@ -35,6 +92,9 @@ if "$if_missing"; then
       if [[ $entry -ef $managed_skill/SKILL.md ]]; then
         [[ -f $adapter && -r $adapter && -s $adapter ]] || continue
         [[ "$skills/poteto-mode" -ef $managed_skill ]] || continue
+        if command -v claude >/dev/null; then
+          register_claude_plugin
+        fi
       fi
       echo "pstack already available at $entry"
       exit 0
@@ -76,7 +136,7 @@ for d in "$src"/skills/*/; do
   if [ -e "$link" ] && [ ! -L "$link" ]; then echo "refusing to replace non-link $link" >&2; exit 1; fi
 done
 
-mkdir -p "$root/.claude-plugin" "$skills"
+mkdir -p "$root" "$skills"
 if "$if_missing"; then
   # Claim the destination without replacing an installation created during the fetch.
   mkdir "$dest"
@@ -84,15 +144,6 @@ else
   rm -rf "$dest"
 fi
 cp -a "$src/." "$dest"
-cat > "$root/.claude-plugin/marketplace.json" <<'EOF'
-{
-  "name": "agents-local",
-  "owner": { "name": "local" },
-  "plugins": [
-    { "name": "pstack", "source": "./pstack", "description": "cursor/plugins harness/pstack/claude-code (MIT, Lauren Tan)" }
-  ]
-}
-EOF
 commit=$(git -C "$tmp/plugins" rev-parse HEAD)
 version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$dest/.claude-plugin/plugin.json" | head -1)
 printf 'repo: https://github.com/cursor/plugins\npath: harness/pstack/claude-code\ncommit: %s\nversion: %s\n' \
@@ -110,15 +161,9 @@ done
 
 # Claude Code: user-scope plugin from the same copy.
 if command -v claude >/dev/null; then
-  claude plugin marketplace list 2>/dev/null | grep -q 'agents-local' \
-    || claude plugin marketplace add "$root" --scope user >/dev/null
-  if claude plugin list 2>/dev/null | grep -q 'pstack@agents-local'; then
-    claude plugin marketplace update agents-local >/dev/null
-    claude plugin update pstack@agents-local --scope user >/dev/null
-  else
-    claude plugin install pstack@agents-local --scope user >/dev/null
-  fi
+  register_claude_plugin
 else
+  ensure_marketplace
   echo "skip Claude Code (claude not found)"
 fi
 

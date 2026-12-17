@@ -48,7 +48,7 @@ flowchart LR
 | Orca | Issue마다 worktree와 세션 만들기 (선택) | 1.4.299 |
 | [Node.js](https://nodejs.org/) (`npx`) | 스킬 설치와 갱신 | 24.14.1 (`skills` 1.11.0) |
 | git, bash | 스크립트 | |
-| jq | dispatch의 세션 값 상속, dispatch 테스트 | |
+| jq | 기존 Claude Code marketplace에 pstack 추가, dispatch의 세션 값 상속, 검증 | |
 
 ## 빠른 시작
 
@@ -104,6 +104,8 @@ scripts/setup.sh
 ```
 
 `scripts/setup.sh`는 기존 pstack을 발견하면 그대로 사용합니다. pstack이 없으면 검증한 업스트림 커밋에서 설치합니다. 이 명령은 Orca 없이 실행할 수 있습니다.
+
+기존 `agents-local` marketplace에 pstack을 추가하려면 `jq`가 필요합니다. 최초 설치 중 Claude Code 플러그인 등록에 실패하면 `scripts/setup.sh`를 다시 실행합니다. 기존 pstack 사본을 사용해 등록을 재시도합니다.
 
 최신 pstack을 받으려면 갱신 명령을 직접 실행합니다.
 

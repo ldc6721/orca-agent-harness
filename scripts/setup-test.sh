@@ -46,8 +46,20 @@ cat > "$tmp/bin/claude" <<'EOF'
 #!/usr/bin/env bash
 echo "claude $*" >> "$SETUP_TEST_CALLS"
 case "$*" in
-  'plugin marketplace list'|'plugin list') exit 0 ;;
-  'plugin marketplace add '*|'plugin install pstack@agents-local --scope user') exit 0 ;;
+  'plugin marketplace list')
+    if [[ -e $CLAUDE_CONFIG_DIR/test-marketplace ]]; then echo 'agents-local'; fi ;;
+  'plugin list')
+    if [[ -e $CLAUDE_CONFIG_DIR/test-installed ]]; then echo 'pstack@agents-local'; fi ;;
+  'plugin marketplace add '*)
+    mkdir -p "$CLAUDE_CONFIG_DIR"
+    touch "$CLAUDE_CONFIG_DIR/test-marketplace" ;;
+  'plugin marketplace update agents-local') exit 0 ;;
+  'plugin install pstack@agents-local --scope user')
+    if [[ -e $CLAUDE_CONFIG_DIR/fail-install ]]; then
+      rm "$CLAUDE_CONFIG_DIR/fail-install"
+      exit 1
+    fi
+    touch "$CLAUDE_CONFIG_DIR/test-installed" ;;
   *) exit 1 ;;
 esac
 EOF
@@ -76,9 +88,10 @@ echo local-edit > "$dest/skills/poteto-mode/SKILL.md"
 cp -a "$HOME/.agents" "$tmp/installed"
 : > "$SETUP_TEST_CALLS"
 scripts/setup.sh
-test ! -s "$SETUP_TEST_CALLS"
+test "$(cat "$SETUP_TEST_CALLS")" = 'claude plugin list'
 diff -r "$tmp/installed" "$HOME/.agents"
 echo 'ok   setup: rerun preserves the installed copy and skips downloads'
+: > "$SETUP_TEST_CALLS"
 
 export HOME="$tmp/external home"
 export CODEX_HOME="$HOME/custom codex"
@@ -117,3 +130,51 @@ fi
 test ! -s "$SETUP_TEST_CALLS"
 grep -qx keep "$HOME/.agents/plugins/pstack/local-file"
 echo 'ok   setup: incomplete pstack is preserved'
+
+export HOME="$tmp/marketplace home"
+export CODEX_HOME="$HOME/.codex"
+export CLAUDE_CONFIG_DIR="$HOME/.claude"
+marketplace="$HOME/.agents/plugins/.claude-plugin/marketplace.json"
+mkdir -p "$(dirname "$marketplace")" "$CLAUDE_CONFIG_DIR"
+cat > "$marketplace" <<'EOF'
+{
+  "name": "agents-local",
+  "owner": {"name": "Custom owner", "email": "owner@example.invalid"},
+  "metadata": {"description": "Local catalog"},
+  "plugins": [{"name": "other", "source": "./other", "description": "Keep me"}]
+}
+EOF
+cp "$marketplace" "$tmp/original-marketplace.json"
+echo '{"enabledPlugins":{"other@agents-local":true},"permissions":{"deny":["WebFetch"]}}' > "$CLAUDE_CONFIG_DIR/settings.json"
+cp "$CLAUDE_CONFIG_DIR/settings.json" "$tmp/original-settings.json"
+touch "$CLAUDE_CONFIG_DIR/test-marketplace"
+scripts/setup.sh
+jq -e --slurpfile original "$tmp/original-marketplace.json" '
+  ([.plugins[] | select(.name == "pstack" and .source == "./pstack")] | length) == 1
+  and (del(.plugins[] | select(.name == "pstack")) == $original[0])
+' "$marketplace" >/dev/null
+cmp "$tmp/original-settings.json" "$CLAUDE_CONFIG_DIR/settings.json"
+echo 'ok   setup: existing marketplace entries and settings are preserved'
+
+export HOME="$tmp/retry home"
+export CODEX_HOME="$HOME/.codex"
+export CLAUDE_CONFIG_DIR="$HOME/.claude"
+mkdir -p "$CLAUDE_CONFIG_DIR"
+touch "$CLAUDE_CONFIG_DIR/fail-install"
+: > "$SETUP_TEST_CALLS"
+if scripts/setup.sh; then
+  echo 'FAIL setup: first Claude plugin installation unexpectedly succeeded' >&2
+  exit 1
+fi
+grep -qx pinned-fetch "$SETUP_TEST_CALLS"
+grep -qx 'claude plugin install pstack@agents-local --scope user' "$SETUP_TEST_CALLS"
+test ! -e "$CLAUDE_CONFIG_DIR/test-installed"
+dest="$HOME/.agents/plugins/pstack"
+echo keep > "$dest/local-file"
+cp -a "$HOME/.agents" "$tmp/retry-before"
+: > "$SETUP_TEST_CALLS"
+scripts/setup.sh
+test -e "$CLAUDE_CONFIG_DIR/test-installed"
+if grep -qx pinned-fetch "$SETUP_TEST_CALLS"; then exit 1; fi
+diff -r "$tmp/retry-before" "$HOME/.agents"
+echo 'ok   setup: Claude registration retries without replacing pstack or downloading'
