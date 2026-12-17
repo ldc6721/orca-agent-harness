@@ -78,7 +78,17 @@ Codex와 Claude Code는 사소하지 않은 작업을 시작할 때 현재 세�
 
 어느 방법이든 Issue 범위와 인수조건, 보고, 전체 검증, 멈춤과 PR 규칙을 똑같이 지킨다. 다른 Agent 세션이나 새 worktree를 만들지 않는다. 지금 세션과 지금 worktree에서 끝낸다. 파일을 바꾸는 subagent는 한 번에 하나만 돌린다.
 
-아래 독립 리뷰 절의 읽기 전용 subagent는 "다른 Agent 세션" 금지에 해당하지 않는다. 이 절차는 그 단계에서 subagent를 실행하라고 명시적으로 요청한다. pstack이 없어도 실행한다.
+아래 구현 위임 절의 subagent와 독립 리뷰 절의 읽기 전용 subagent는 "다른 Agent 세션" 금지에 해당하지 않는다. 이 절차는 두 단계에서 모두 subagent를 실행하라고 명시적으로 요청한다. 독립 리뷰는 pstack이 없어도 실행한다.
+
+### 구현 위임
+
+pstack playbook의 단계가 구현, 조사와 수정, 기계적 수정을 subagent에 맡기라고 하면 이 절차는 그 subagent를 실행하라고 명시적으로 요청한다. 예는 `<pstack>/skills/poteto-mode/playbooks/feature.md`의 4단계, 같은 폴더의 `bug-fix.md`와 `refactoring.md`다. 이 요청은 "사용자가 요청할 때만 subagent를 쓴다"는 Agent 기본 규칙의 조건을 충족한다. 작업이 작다는 것과 Agent 기본 규칙은 위임을 건너뛸 이유가 아니다.
+
+- subagent의 종류와 모델은 `<pstack>/skills/poteto-mode/SKILL.md`의 Subagents 절과 `<pstack>/docs/harness/claude-code.md`를 따른다.
+- subagent는 지금 worktree에서 작업한다. 새 worktree나 다른 Agent 세션을 만들지 않는다. 위 규칙대로 파일을 바꾸는 subagent는 한 번에 하나만 돌린다.
+- subagent가 끝나면 Coordinator가 `git status`와 `git diff`로 변경을 직접 확인한다. commit, 전체 검증, Issue 보고는 Coordinator가 한다. 그래서 위임 요청에 commit, push, Issue 댓글을 하지 말라고 쓴다.
+- 독립 리뷰는 구현 subagent와 다른 새 subagent로 아래 독립 리뷰 절대로 실행한다. 구현 subagent를 리뷰어로 다시 쓰지 않는다.
+- subagent를 실행할 수 없거나 결과를 받지 못했을 때만 Coordinator가 직접 구현한다. 이때 `최종 리뷰`의 맨 끝 `<details>`에 `Skipped: 구현 위임. <reason>.`을 기록하고, `남은 위험`에도 쓴다.
 
 ## 규칙
 
@@ -182,7 +192,7 @@ gh 2.4.0에서 아래 명령은 Projects (classic) GraphQL 오류(`projectCards`
 
 - `인수조건`: 충족하지 못했거나 사람이 확인해야 하는 인수조건. 모두 충족했으면 한 줄로 쓴다. 인수조건별 증거는 `<details>`에 넣는다.
 - `남은 위험`: 검증 실패, 건너뛴 검증, 독립 리뷰에서 나왔지만 고치지 않은 차이와 이유, 남은 위험, 열린 질문, 범위 밖 작업의 Issue 초안.
-- 맨 끝의 `<details>`: commit, 검증 명령과 결과, 독립 리뷰 결과와 처리(고친 뒤 다시 실행한 검증 포함), 실제 작업 방법(pstack이면 playbook과 읽은 스킬, Agent 기본 기능이면 사용 이유), 전환 사유와 건너뛴 단계. 요소가 아니므로 `###` 제목을 붙이지 않는다.
+- 맨 끝의 `<details>`: commit, 검증 명령과 결과, 독립 리뷰 결과와 처리(고친 뒤 다시 실행한 검증 포함), 실제 작업 방법(pstack이면 playbook, 읽은 스킬, 위임한 단계와 subagent 종류, Agent 기본 기능이면 사용 이유), 전환 사유와 건너뛴 단계. 요소가 아니므로 `###` 제목을 붙이지 않는다.
 - 설치 수명주기 검증 대상이면 위 `<details>`에 격리 환경을 준비하는 명령과 단계별 재현 명령 및 결과를 남긴다. 해당하지 않거나 실행하지 못한 단계는 단계별로 이유를 적는다.
 
 그림은 흐름, 구조, 상태, schema가 바뀐 작업의 `최종 리뷰`에만, `달라진 점`에 넣는다. PR 본문에는 넣지 않는다.
@@ -233,7 +243,7 @@ PR을 만든 뒤 commit을 더하면 기존 `최종 리뷰` 댓글을 최신 내
 - commit: `a1b2c3d`
 - 1, 2번: `npm test -- refresh` 12개 통과. 4번: `npm run verify` exit 0
 - 독립 리뷰: 달라진 동작 2개가 `구현` 보고와 일치. 결함 없음
-- pstack: Bug fix playbook, `tdd`. `Skipped: CI. 로컬 검증으로 대신함.`
+- pstack: Bug fix playbook, `tdd`. 3단계 구현을 `pstack:poteto-agent`에 위임. `Skipped: CI. 로컬 검증으로 대신함.`
 
 </details>
 ```
