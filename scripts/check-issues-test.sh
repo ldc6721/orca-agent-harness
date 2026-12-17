@@ -32,10 +32,14 @@ expect 0 closing-hashes '## Problem ##\nx\n## Acceptance Criteria #\ny\n'
 expect 0 crlf '## Problem\r\nx\r\n## Acceptance Criteria\r\ny\r\n'
 
 # A fence closes only on the same character, at least as long, with nothing but spaces after it.
+# shellcheck disable=SC2016 # The backticks are literal Markdown fences.
 expect 1 backtick-info-does-not-close '## Problem\n```\n```js\n## Acceptance Criteria\n```\n'
 expect 1 tilde-info-does-not-close '## Problem\n~~~\n~~~ text\n## Acceptance Criteria\n~~~\n'
+# shellcheck disable=SC2016 # The backticks are literal Markdown fences.
 expect 1 shorter-does-not-close '## Problem\n````\n```\n## Acceptance Criteria\n````\n'
+# shellcheck disable=SC2016 # The backticks are literal Markdown fences.
 expect 1 other-char-does-not-close '## Problem\n```\n~~~\n## Acceptance Criteria\n```\n'
+# shellcheck disable=SC2016 # The backticks are literal Markdown fences.
 expect 0 longer-closes '## Problem\n```js\n## Acceptance Criteria\n`````\n## Acceptance Criteria\n'
 expect 0 trailing-space-closes '## Problem\n~~~\n~~~  \n## Acceptance Criteria\n'
 

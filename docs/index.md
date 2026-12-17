@@ -36,4 +36,5 @@
 | [ADR/55-install-skill-with-skills-cli.md](ADR/55-install-skill-with-skills-cli.md) | ADR | 하네스 스킬을 skills CLI로 설치하고 갱신한다 |
 | [ADR/57-install-pstack-on-first-setup.md](ADR/57-install-pstack-on-first-setup.md) | ADR | 초기 설정에서 pstack이 비어 있는 환경만 준비한다 |
 | [ADR/63-delegate-pstack-implementation.md](ADR/63-delegate-pstack-implementation.md) | ADR | pstack playbook이 요구하는 구현 위임을 절차가 명시적으로 요청한다 |
+| [ADR/67-run-verify-in-github-actions.md](ADR/67-run-verify-in-github-actions.md) | ADR | GitHub Actions에서 scripts/verify.sh를 실행하고 CI에서는 ShellCheck를 필수로 한다 |
 <!-- docs-index:end -->

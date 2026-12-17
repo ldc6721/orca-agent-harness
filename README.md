@@ -265,7 +265,8 @@ gitGraph
 │       └── ISSUE-WRITING.md     공통 Issue 작성 규칙
 ├── .github/
 │   ├── ISSUE-WRITING.md         이 repo의 Issue 작성 규칙 (스킬의 templates/ISSUE-WRITING.md와 같다)
-│   └── ISSUE_TEMPLATE/          Issue 형식
+│   ├── ISSUE_TEMPLATE/          Issue 형식
+│   └── workflows/verify.yml     PR과 master push에서 scripts/verify.sh 실행
 ├── .harness/config              dispatch 설정
 ├── scripts/
 │   ├── install-pstack.sh        pstack 전역 설치
@@ -302,6 +303,8 @@ scripts/verify.sh
 - `scripts/dispatch-issue-test.sh`
 - `scripts/docs-index-test.sh`
 - `scripts/docs-index.sh --check`
+
+GitHub Actions(`.github/workflows/verify.yml`)도 같은 `scripts/verify.sh`를 실행합니다. `master`를 향하는 PR과 `master` push마다 실행합니다. CI에서는 ShellCheck가 필수입니다. `shellcheck`가 없으면 `scripts/harness-check.sh`가 실패합니다. 로컬에서는 `shellcheck`가 없으면 `skip shellcheck (not installed)`를 출력하고 건너뜁니다.
 
 ## 라이선스
 

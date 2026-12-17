@@ -16,6 +16,8 @@ cp -R "$root/skills/$name" "$skill"
 # linked folders, so a path through a symbolic link fails too.
 check_links() {
   local dir=$1 doc target path links=0 bad=0
+  # shellcheck disable=SC2016 # The backticks are literal Markdown code spans, not command substitution.
+  local strip_code_spans='s/`[^`]*`//g'
   while IFS= read -r -d '' doc; do
     while IFS= read -r target; do
       # Skip anchors in the same document and URLs with a scheme.
@@ -26,7 +28,7 @@ check_links() {
         echo "broken link in ${doc#"$dir"/}: $target" >&2
         bad=1
       fi
-    done < <(awk '/^ *(```|~~~)/ { fence = !fence; next } !fence' "$doc" | sed 's/`[^`]*`//g' |
+    done < <(awk '/^ *(```|~~~)/ { fence = !fence; next } !fence' "$doc" | sed "$strip_code_spans" |
       grep -oE '\]\([^)]*\)|^ {0,3}\[[^]]+\]: *[^ ]+' | sed -E 's/^\]\(//; s/^ *\[[^]]+\]: *//; s/\)$//; s/ .*//')
   done < <(find "$dir" -name '*.md' -print0)
   [[ $links -gt 0 && $bad == 0 ]]

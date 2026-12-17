@@ -19,6 +19,9 @@ for s in "${harness_scripts[@]}"; do
 done
 if command -v shellcheck >/dev/null; then
   check shellcheck "${harness_files[@]}"
+elif [[ ${GITHUB_ACTIONS-} == true ]]; then
+  echo "FAIL shellcheck (required in CI, not installed)"
+  fail=1
 else
   echo "skip shellcheck (not installed)"
 fi
@@ -26,6 +29,7 @@ fi
 check grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' VERSION
 check test -f LICENSE
 
+# shellcheck disable=SC2317,SC2329 # Called through check, which takes the command as arguments.
 config_set() { scripts/harness-config.sh "$1" >/dev/null; }
 for key in BASE_BRANCH SETUP COORDINATOR_AGENT; do
   check config_set "$key"
