@@ -40,4 +40,5 @@
 | [ADR/68-check-pr-ci-before-final-review.md](ADR/68-check-pr-ci-before-final-review.md) | ADR | Coordinator가 PR 검사 결과를 확인한 뒤 최종 리뷰를 남긴다 |
 | [ADR/71-run-fast-checks-per-unit.md](ADR/71-run-fast-checks-per-unit.md) | ADR | Coordinator가 구현 단위마다 빠른 검사를 실행하고 git hook을 건너뛰지 않는다 |
 | [ADR/73-harness-pr-format-over-pstack.md](ADR/73-harness-pr-format-over-pstack.md) | ADR | PR 제목과 본문 형식은 pstack보다 하네스 규칙이 우선한다 |
+| [ADR/74-docs-rules-follow-repo-guidelines.md](ADR/74-docs-rules-follow-repo-guidelines.md) | ADR | 문서 목차와 frontmatter 규칙은 저장소 지침을 먼저 따른다 |
 <!-- docs-index:end -->
