@@ -247,7 +247,7 @@ gitGraph
 | `master` | 기본 브랜치 | 작업 브랜치의 PR merge |
 | `<작업 브랜치>` | Issue 하나 | `master`에서 만들기 |
 
-- `master`에 직접 commit하지 않습니다. GitHub 브랜치 보호는 아직 켜지 않았으므로, 지금은 이 규칙을 약속으로만 지킵니다.
+- `master`는 GitHub ruleset "master 보호"로 보호합니다. 직접 push, force push, 브랜치 삭제가 막히고, PR merge에는 CI `verify` 통과가 필요합니다. 필요한 승인 수는 0명이며 우회 허용은 없습니다.
 - 릴리스는 `VERSION`을 올린 commit에 `v<VERSION>` 태그를 붙여 표시합니다.
 
 ## Repo 구성
