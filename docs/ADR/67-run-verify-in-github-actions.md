@@ -4,7 +4,7 @@ issue: "67"
 date: 2026-12-17
 supersedes: []
 superseded_by: null
-related: [45-independent-review-before-push, INTERNAL-orca-dev-environment]
+related: [45-independent-review-before-push, INTERNAL-orca-dev-environment, 87-protect-master-with-ruleset]
 ---
 
 # GitHub Actions에서 scripts/verify.sh를 실행하고 CI에서는 ShellCheck를 필수로 한다

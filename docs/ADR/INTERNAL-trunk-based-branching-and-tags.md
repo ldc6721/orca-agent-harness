@@ -4,7 +4,7 @@ issue: "INTERNAL"
 date: 2026-12-09
 supersedes: [INTERNAL-stage-branch-and-versioning]
 superseded_by: null
-related: [INTERNAL-orca-dev-environment]
+related: [INTERNAL-orca-dev-environment, 87-protect-master-with-ruleset]
 ---
 
 # master 하나와 작업 브랜치, 태그로 릴리스

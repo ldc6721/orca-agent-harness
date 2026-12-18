@@ -5,8 +5,8 @@ issue: "INTERNAL"
 kind: architecture
 paths: [scripts/**, .harness/**, .github/**, AGENTS.md, skills/orca-agent-harness/**]
 updated: 2026-12-18
-sources: ["#77", "#71", "#68", "#67", "#63", "#55", "#46", "#45", "#48", "#43", "#42", "#40", "#38", "#35", "#31", "#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", "#20", "#22", "#24", "#26", "#30", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 22-report-at-four-points, 24-split-reports-into-fixed-elements, 26-set-issue-metadata-at-creation, 30-dispatch-requesting-agent]
-related: [INTERNAL-agents-md-porting, 71-run-fast-checks-per-unit, 68-check-pr-ci-before-final-review, 67-run-verify-in-github-actions, 31-external-issue-scheduling, 35-resolve-rebase-conflicts, 45-independent-review-before-push, 46-generate-docs-index, 55-install-skill-with-skills-cli, 63-delegate-pstack-implementation]
+sources: ["#87", "#77", "#71", "#68", "#67", "#63", "#55", "#46", "#45", "#48", "#43", "#42", "#40", "#38", "#35", "#31", "#1", "#2", "#3", "#8", "#10", "#12", "#14", "#18", "#20", "#22", "#24", "#26", "#30", 12-coordinator-opens-pr-from-ready-issues, INTERNAL-dispatch-from-github-issues, INTERNAL-local-issues-and-claude-coordinator, INTERNAL-global-pstack-and-minimal-agents-md, INTERNAL-github-issue-workflow-and-docs-schema, 22-report-at-four-points, 24-split-reports-into-fixed-elements, 26-set-issue-metadata-at-creation, 30-dispatch-requesting-agent]
+related: [87-protect-master-with-ruleset, INTERNAL-agents-md-porting, 71-run-fast-checks-per-unit, 68-check-pr-ci-before-final-review, 67-run-verify-in-github-actions, 31-external-issue-scheduling, 35-resolve-rebase-conflicts, 45-independent-review-before-push, 46-generate-docs-index, 55-install-skill-with-skills-cli, 63-delegate-pstack-implementation]
 tags: [orca, harness, pstack]
 ---
 
@@ -17,7 +17,7 @@ tags: [orca, harness, pstack]
 | 구성 요소 | 위치 | 역할 |
 |---|---|---|
 | Issue | GitHub Issue (`ldc6721/orca-agent-harness`), 형식은 `.github/ISSUE_TEMPLATE/task.md`, 작성 규칙은 `.github/ISSUE-WRITING.md` | Problem, Acceptance Criteria, Constraints. 만들 때 담당자, type, label, milestone, 다른 Issue와의 관계(relates to, blocked by, parent)도 정한다. 만드는 사람이 정하지 않은 값은 Agent의 제안값을 쓴다([26-set-issue-metadata-at-creation](../ADR/26-set-issue-metadata-at-creation.md)). 작업을 시작할 때 사람이나 외부 자동화가 열린 Issue 번호를 전달한다. 보고(`계획`, `구현`, `테스트`, `최종 리뷰`, `멈춤`)는 Issue 댓글로 남는다. #1, #2는 예전 로컬 `issues/` 파일을 옮긴 것이다 |
-| 브랜치와 버전 | `master`(기본), 작업 브랜치, 태그 `v<VERSION>`, `VERSION` | 작업 브랜치는 `master`에서 만든다. Coordinator가 `origin/master`에 rebase하고 push해서 PR을 만든다. merge는 사람이 한다. 릴리스는 태그로 표시. 브랜치 보호는 없고 약속으로 지킴 |
+| 브랜치와 버전 | `master`(기본), 작업 브랜치, 태그 `v<VERSION>`, `VERSION` | 작업 브랜치는 `master`에서 만든다. Coordinator가 `origin/master`에 rebase하고 push해서 PR을 만든다. merge는 사람이 한다. 릴리스는 태그로 표시. ruleset "master 보호"가 직접 push, force push, 삭제를 막고 PR merge에 `verify` 통과를 요구([87-protect-master-with-ruleset](../ADR/87-protect-master-with-ruleset.md)) |
 | 하네스 설정 | `.harness/config`, `scripts/harness-config.sh <KEY>` | `BASE_BRANCH`(지금 `master`), `SETUP`(run, skip, inherit), `COORDINATOR_AGENT`(dispatch를 실행한 Agent를 알 수 없을 때 쓸 Agent). 환경변수 `HARNESS_<KEY>`로 한 번만 바꿀 수 있음 |
 | Coordinator 지침 | 설치된 `orca-agent-harness` 스킬과 [Coordinator 절차](../../skills/orca-agent-harness/references/coordinator.md) | 실행 목표와 완료·멈춤 기준, Issue 분석, pstack, 보고, 검증, rebase, 독립 리뷰와 PR 절차. 루트 `AGENTS.md`는 이 저장소의 작업 지침을 제공하며 `CLAUDE.md`가 이를 가져온다 |
 | pstack | 머신 전역 `~/.agents/plugins/pstack` (repo 밖) | `scripts/install-pstack.sh`로 선택 설치. Codex는 `~/.agents/skills` 링크, Claude Code는 user 플러그인 `pstack@agents-local`. [INTERNAL-agents-md-porting](INTERNAL-agents-md-porting.md) |
