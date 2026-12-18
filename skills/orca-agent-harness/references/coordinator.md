@@ -119,6 +119,8 @@ pstack playbook의 단계가 구현, 조사와 수정, 기계적 수정을 subag
 10. PR 본문에 그 URL을 더한다: `gh pr edit <PR 번호> --body-file <file>`. 이 명령은 PR 본문 전체를 덮어쓴다. 그래서 `<file>`에 기존 변경 요약과 `Closes #<N>`도 넣는다.
 
 - 한 번 push한 브랜치는 다시 rebase하지 않는다. 고칠 것이 생기면 commit을 더해 push한다. 그다음 검사 결과를 다시 확인하고(아래 검사 확인 절) `최종 리뷰` 댓글을 고친다(아래 보고 절).
+- commit을 다시 나누는 일(`opening-a-pr`의 "Rebase into small, landable commits")은 2단계 rebase를 끝낸 뒤 4단계 전에만 한다. `git reset origin/<base>`로 변경을 작업 트리에 남기고 스테이징을 푼다. 그다음 한 단위의 파일만 `git add`하고 `git commit`한다. 이것을 단위마다 반복한다. 나누지 않았으면 `최종 리뷰`의 맨 끝 `<details>`에 이유를 적는다.
+- `/deslop`(`cursor-team-kit`)을 쓸 수 있으면 1단계 commit 전에 diff에 실행한다. 쓸 수 없으면 건너뛰고 `최종 리뷰`의 맨 끝 `<details>`에 `Skipped: deslop. <reason>.`을 적는다.
 
 ### 독립 리뷰
 
