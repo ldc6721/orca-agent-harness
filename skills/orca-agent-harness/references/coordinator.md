@@ -41,27 +41,12 @@ rebase 또는 리뷰 수정으로 설치 동작이나 공용 설치 경로가 �
 
 ## 작업 브랜치 확인
 
-Coordinator가 실제로 파일을 수정할 위치에서 다음 명령을 실행한다. `origin`이 알려 주는 기본 브랜치 이름을 우선한다. `main`과 `master`는 기본 브랜치 이름을 확인할 수 없을 때만 기본 브랜치로 취급한다.
+Coordinator가 파일을 고칠 위치에서 현재 브랜치와 기본 브랜치를 확인한다. 기본 브랜치는 `origin`이 알려 주는 이름을 우선한다. `main`과 `master`는 그 이름을 확인할 수 없을 때만 기본 브랜치로 본다.
 
-```sh
-branch=$(git branch --show-current) || exit 1
-remote_head=$(git ls-remote --symref origin HEAD 2>/dev/null) || remote_head=
-base=$(printf '%s\n' "$remote_head" | sed -n 's/^ref: refs\/heads\/\(.*\)[[:space:]]HEAD$/\1/p')
-
-if [ -z "$branch" ]; then
-    printf 'detached\n'
-elif [ "$branch" = "${base:-main}" ] || [ "$branch" = "${base:-master}" ]; then
-    printf 'default %s\n' "$branch"
-else
-    printf 'work %s\n' "$branch"
-fi
-```
-
-- `work`이면 질문 없이 진행한다. 수동으로 준비한 브랜치와 dispatch가 만든 브랜치 모두 실제 Coordinator 위치의 결과를 사용한다.
-- `default`이면 저장소 경로(`git rev-parse --show-toplevel`)와 현재 브랜치를 사용자에게 알린다. 어떤 이름으로 새 작업 브랜치를 만들지, 기존 어느 작업 브랜치로 이동할지 한 번 물어보고 답을 기다린다. 답을 받으면 `git switch -c <브랜치>` 또는 `git switch <브랜치>`로 전환한다. 전환 후 실제 체크아웃을 확인하고 `work`일 때 파일 수정과 커밋을 시작한다.
-- `detached`이거나 브랜치 확인 명령이 실패하면 현재 상태를 사용자에게 알리고 작업 브랜치를 확인할 때까지 기다린다.
-
-미커밋 변경을 보존한다. `git switch`가 변경을 덮어쓸 수 있어 실패하면 오류를 알리고 멈춘다. 강제 전환, reset, 자동 stash 없이 현재 작업 내용을 그대로 둔다.
+- 작업 브랜치이면 묻지 않고 진행한다.
+- 기본 브랜치이면 파일을 고치기 전에 저장소 경로와 현재 브랜치를 알린다. 새 작업 브랜치 이름이나 이동할 기존 브랜치를 한 번 묻고 답을 기다린다. 전환한 뒤 작업 브랜치인지 다시 확인한다.
+- detached HEAD이거나 확인에 실패하면 현재 상태를 알리고 작업 브랜치가 정해질 때까지 기다린다.
+- 미커밋 변경을 보존한다. 강제 전환, reset, 자동 stash를 하지 않는다. `git switch`가 변경 때문에 실패하면 오류를 알리고 멈춘다.
 
 ## 멈출 때와 다시 시작할 때
 
