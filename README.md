@@ -4,7 +4,7 @@
 
 **GitHub Issue 하나를 Agent 세션 하나가 분석, 구현, 검증, 보고까지 끝내게 하는 작업 하네스**
 
-[![version](https://img.shields.io/badge/version-0.2.0-blue)](VERSION)
+[![version](https://img.shields.io/badge/version-1.0.0-blue)](VERSION)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![agents](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-8A2BE2)](#요구-사항)
 [![orchestrator](https://img.shields.io/badge/orchestrator-Orca-orange)](#orca로-issue-dispatch)
@@ -239,7 +239,7 @@ gitGraph
     commit id: "fix"
     checkout master
     merge issue-42 id: "PR #43"
-    commit id: "bump VERSION" tag: "v0.2.0"
+    commit id: "bump VERSION" tag: "v1.0.0"
 ```
 
 | 브랜치 | 역할 | 변경 방법 |
@@ -247,7 +247,7 @@ gitGraph
 | `master` | 기본 브랜치 | 작업 브랜치의 PR merge |
 | `<작업 브랜치>` | Issue 하나 | `master`에서 만들기 |
 
-- `master`에 직접 commit하지 않습니다. 이 repo는 private 무료 계정이라 GitHub 브랜치 보호를 쓸 수 없으므로, 지금은 이 규칙을 약속으로만 지킵니다.
+- `master`에 직접 commit하지 않습니다. GitHub 브랜치 보호는 아직 켜지 않았으므로, 지금은 이 규칙을 약속으로만 지킵니다.
 - 릴리스는 `VERSION`을 올린 commit에 `v<VERSION>` 태그를 붙여 표시합니다.
 
 ## Repo 구성
