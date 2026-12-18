@@ -4,7 +4,7 @@ issue: "68"
 date: 2026-12-17
 supersedes: []
 superseded_by: null
-related: [67-run-verify-in-github-actions, 12-coordinator-opens-pr-from-ready-issues, 45-independent-review-before-push, INTERNAL-orca-dev-environment]
+related: [67-run-verify-in-github-actions, 12-coordinator-opens-pr-from-ready-issues, 45-independent-review-before-push, INTERNAL-orca-dev-environment, 87-protect-master-with-ruleset]
 ---
 
 # Coordinator가 PR 검사 결과를 확인한 뒤 최종 리뷰를 남긴다

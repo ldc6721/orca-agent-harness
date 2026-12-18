@@ -36,4 +36,5 @@
 | [71-run-fast-checks-per-unit](71-run-fast-checks-per-unit.md) | Coordinator가 구현 단위마다 빠른 검사를 실행하고 git hook을 건너뛰지 않는다 | 2026-12-17 | |
 | [73-harness-pr-format-over-pstack](73-harness-pr-format-over-pstack.md) | PR 제목과 본문 형식은 pstack보다 하네스 규칙이 우선한다 | 2026-12-18 | |
 | [74-docs-rules-follow-repo-guidelines](74-docs-rules-follow-repo-guidelines.md) | 문서 목차와 frontmatter 규칙은 저장소 지침을 먼저 따른다 | 2026-12-18 | |
+| [87-protect-master-with-ruleset](87-protect-master-with-ruleset.md) | master를 GitHub ruleset으로 보호한다 | 2026-12-18 | |
 <!-- docs-index:end -->
