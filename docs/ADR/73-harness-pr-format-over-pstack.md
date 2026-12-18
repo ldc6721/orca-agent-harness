@@ -15,7 +15,7 @@ Coordinator 절차의 PR 절 7단계는 PR 제목을 한국어로 쓰고, PR 본
 
 ## Decision
 
-- PR 절 7단계에 "PR 제목과 본문 형식은 pstack `opening-a-pr` playbook의 형식보다 이 절이 우선한다"는 문장을 더한다.
+- PR 절 7단계에 "PR 제목과 본문 형식은 pstack playbook의 PR 형식(`<pstack>/skills/poteto-mode/playbooks/opening-a-pr.md`)보다 이 절이 우선한다"는 문장을 더한다.
 - 이유: PR 설명의 원본은 Issue 댓글 보고다. 사람은 PR과 보고를 한국어로 읽는다.
 - 이 결정은 PR 제목과 본문 형식만 다룬다. `opening-a-pr`의 다른 지시(commit rebase, `/deslop`, draft 금지)는 다루지 않는다.
 - pstack 파일은 고치지 않는다.

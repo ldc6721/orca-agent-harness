@@ -130,7 +130,7 @@ pstack playbook의 단계가 구현, 조사와 수정, 기계적 수정을 subag
 4. rebase를 완료하면 저장소의 전체 검증 명령을 다시 실행한다. 통과하면 `테스트` 보고를 남긴다. 실패하면 push하지 않고 실패 내용과 함께 `멈춤` 보고를 남긴다.
 5. 독립 리뷰를 한 번 실행하고 결과를 처리한다(아래 독립 리뷰 절).
 6. 작업 브랜치를 push한다: `git push -u origin HEAD`.
-7. 기본 브랜치를 향하는 PR을 만든다: `gh pr create --base <base> --title <제목> --body-file <file>`. PR 제목과 본문은 한국어로 쓴다. commit 제목이 영어이면 그대로 PR 제목으로 쓰지 않고 한국어로 다시 쓴다. PR 본문에는 변경 요약, `최종 리뷰` 댓글 링크, `Closes #<N>`만 넣는다. 링크는 10단계에서 더한다. PR 제목과 본문 형식은 pstack `opening-a-pr` playbook의 형식보다 이 절이 우선한다.
+7. 기본 브랜치를 향하는 PR을 만든다: `gh pr create --base <base> --title <제목> --body-file <file>`. PR 제목과 본문은 한국어로 쓴다. commit 제목이 영어이면 그대로 PR 제목으로 쓰지 않고 한국어로 다시 쓴다. PR 본문에는 변경 요약, `최종 리뷰` 댓글 링크, `Closes #<N>`만 넣는다. 링크는 10단계에서 더한다. PR 제목과 본문 형식은 pstack playbook의 PR 형식(`<pstack>/skills/poteto-mode/playbooks/opening-a-pr.md`)보다 이 절이 우선한다.
 8. PR의 검사 결과를 확인한다(아래 검사 확인 절).
 9. `최종 리뷰` 보고를 Issue 댓글로 남긴다(아래 보고 절). `gh issue comment`가 댓글 URL을 출력한다.
 10. PR 본문에 그 URL을 더한다: `gh pr edit <PR 번호> --body-file <file>`. 이 명령은 PR 본문 전체를 덮어쓴다. 그래서 `<file>`에 기존 변경 요약과 `Closes #<N>`도 넣는다.
