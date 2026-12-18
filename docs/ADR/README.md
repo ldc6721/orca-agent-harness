@@ -34,4 +34,5 @@
 | [67-run-verify-in-github-actions](67-run-verify-in-github-actions.md) | GitHub Actions에서 scripts/verify.sh를 실행하고 CI에서는 ShellCheck를 필수로 한다 | 2026-12-17 | |
 | [68-check-pr-ci-before-final-review](68-check-pr-ci-before-final-review.md) | Coordinator가 PR 검사 결과를 확인한 뒤 최종 리뷰를 남긴다 | 2026-12-17 | |
 | [71-run-fast-checks-per-unit](71-run-fast-checks-per-unit.md) | Coordinator가 구현 단위마다 빠른 검사를 실행하고 git hook을 건너뛰지 않는다 | 2026-12-17 | |
+| [73-harness-pr-format-over-pstack](73-harness-pr-format-over-pstack.md) | PR 제목과 본문 형식은 pstack보다 하네스 규칙이 우선한다 | 2026-12-18 | |
 <!-- docs-index:end -->
