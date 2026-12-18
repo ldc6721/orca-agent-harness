@@ -97,6 +97,7 @@ pstack playbook의 단계가 구현, 조사와 수정, 기계적 수정을 subag
 - PR의 CI 검사는 아래 검사 확인 절을 따른다. pstack playbook의 CI 단계(예: `<pstack>/skills/poteto-mode/playbooks/babysit.md`의 CI 처리)도 이 절을 따른다.
 - 완료 전에 이 repo의 검증 명령을 실행한다. 검사를 지우거나 약하게 바꿔서 통과시키지 않는다.
 - 작업 브랜치에 commit하거나 push할 때 대상 저장소의 git hook을 건너뛰지 않는다. 테스트가 임시로 만든 저장소처럼 작업 commit이 아닌 곳은 이 규칙의 대상이 아니다. `git commit --no-verify`(`-n`)를 쓰지 않는다. hook을 건너뛰는 다른 방법도 쓰지 않는다. 예: `git push --no-verify`, `core.hooksPath` 변경, `HUSKY=0` 같은 환경 변수. pre-commit hook이 실패하면 오류를 고치고 다시 commit한다. hook이 파일을 자동으로 고쳤으면 `git status`로 확인하고 그 변경을 스테이징해 commit에 포함한다. hook 오류를 고칠 수 없으면 `멈춤` 보고를 남긴다.
+- commit, Issue, PR, 댓글, 첨부에 자격증명(토큰, 비밀번호, 키), 개인 절대 경로, 로컬 사용자명과 머신 이름, 비공개 링크를 넣지 않는다. 경로는 저장소 기준 상대 경로로 쓰고, 예시에는 가짜 값을 쓴다.
 - Issue를 쓰거나 고치기 전에 대상 저장소의 `.github/ISSUE-WRITING.md`를 읽고 따른다. 파일이 없으면 [설치본의 Issue 작성 규칙](../templates/ISSUE-WRITING.md)을 쓴다.
 - 범위 밖 작업을 찾으면 Issue를 직접 만들지 않는다. 위 Issue 작성 규칙에 맞춰 초안을 써서 `최종 리뷰` 보고의 `남은 위험`에 넣는다.
 
